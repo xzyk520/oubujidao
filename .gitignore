@@ -29,3 +29,6 @@ Thumbs.db
 *.tmp
 *.bak
 *.trim.mp4
+
+# 内部开发记录，不入库
+PROJECT_NOTES.md
