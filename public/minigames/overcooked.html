@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Game 3：Overcooked at Home（轻松版）</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #121016;
+            font-family: 'Noto Sans SC', sans-serif;
+            overflow: hidden;
+            color: #f3ece1;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #1e1b26 0%, #0d0b10 100%);
+        }
+
+        canvas {
+            display: block;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 230, 190, 0.12);
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        /* 温馨浮动动画 */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+
+        .animate-float {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 224, 178, 0.3);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <!-- 主画布 -->
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- 顶部状态与任务栏 HUD -->
+        <div id="hud-layer" class="pointer-events-none fixed inset-0 flex flex-col justify-between p-3 sm:p-5 transition-opacity duration-700">
+            <!-- 顶部栏 -->
+            <div class="flex flex-wrap items-start justify-between gap-2 w-full max-w-6xl mx-auto">
+                <!-- 左侧：时间与当前状态 -->
+                <div class="pointer-events-auto flex items-center gap-3 bg-[#1d1924]/90 backdrop-blur-md border border-amber-200/20 px-4 py-2.5 rounded-2xl shadow-lg">
+                    <div class="flex flex-col">
+                        <span class="text-[11px] text-amber-200/70 tracking-wider">下班后的夜晚 · 轻松模式</span>
+                        <div class="flex items-center gap-2">
+                            <span id="clock-display" class="text-lg sm:text-xl font-bold text-amber-100 tabular-nums">20:15</span>
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30" id="timer-display">剩余 03:00</span>
+                        </div>
+                    </div>
+                    <div class="h-8 w-[1px] bg-amber-100/15 mx-1"></div>
+                    <button id="btn-sound" class="p-2 rounded-xl bg-amber-100/10 hover:bg-amber-100/20 text-amber-200 transition active:scale-95" title="切换音效">
+                        🔊
+                    </button>
+                    <button id="btn-fast-ending" class="text-xs px-2.5 py-1.5 rounded-xl bg-amber-100/10 hover:bg-amber-100/20 text-amber-200/80 transition active:scale-95" title="直接查看结局演示">
+                        跳过日常
+                    </button>
+                </div>
+
+                
+            </div>
+
+                        <!-- 左下角：动态待办清单（挪出房间区域，别挡住书桌/电视这些物件） -->
+            <div id="todo-card" class="pointer-events-auto fixed left-3 sm:left-5 bottom-[104px] sm:bottom-[116px] bg-[#1d1924]/72 backdrop-blur-sm border border-amber-200/20 p-2.5 rounded-xl shadow-lg w-[196px] sm:w-[212px]">
+                <div class="flex items-center justify-between mb-1.5 pb-1 border-b border-amber-100/10">
+                    <span class="text-[11px] font-bold text-amber-200 flex items-center gap-1">
+                        <span>📋</span> 小吉的晚间待办
+                    </span>
+                    <span id="task-counter" class="text-[11px] text-amber-300/80 font-medium">0 / 5</span>
+                </div>
+                <ul id="task-list" class="space-y-1 text-[11px] leading-snug">
+                    <!-- 任务项由 JS 动态填充 -->
+                </ul>
+            </div>
+
+<!-- 底部操作提示与移动端虚拟交互键 -->
+            <div class="flex flex-col items-center gap-2 w-full max-w-2xl mx-auto mb-1">
+                <div id="hint-banner" class="bg-[#1d1924]/85 backdrop-blur-md border border-amber-200/20 px-4 py-1.5 rounded-full text-xs sm:text-sm text-amber-100/90 shadow-md text-center transition-all">
+                    点击地面移动，或使用 <span class="text-amber-300 font-bold">WASD / 方向键</span> 移动，<span class="text-amber-300 font-bold">空格 / E / 点击物品</span> 互动
+                </div>
+
+                <!-- 移动端快捷互动按钮 -->
+                <div class="pointer-events-auto sm:hidden flex gap-3 mt-1">
+                    <button id="mobile-action-btn" class="px-6 py-2.5 rounded-full bg-amber-500/90 text-stone-950 font-bold text-sm shadow-lg active:scale-95">
+                        ✨ 互动 / 处理事务
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 开场介绍浮层 -->
+        <div id="start-overlay" class="fixed inset-0 z-30 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+            <div class="max-w-md w-full bg-[#211c29] border border-amber-200/25 rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-5">
+                <div class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-medium tracking-wider">
+                    GAME 3 · 都市生活片段
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-amber-50 tracking-tight">
+                    Overcooked at Home<br>
+                    <span class="text-lg sm:text-xl font-normal text-amber-200/80">（轻松版）</span>
+                </h1>
+                <p class="text-sm text-stone-300 leading-relaxed text-left bg-black/25 p-4 rounded-2xl border border-white/5">
+                    时间跳转至工作后的夜晚。小吉一个人回到狭小却温暖的出租屋里，电视机正亮着微光。<br><br>
+                    桌上堆着未整理的文件，手机消息接连响起，肚子也饿了。请你帮小吉在轻松的节奏中安排顺序，完成今晚所有的生活琐事吧。
+                </p>
+                <div class="grid grid-cols-2 gap-2 text-xs text-amber-200/80 bg-amber-950/30 p-3 rounded-2xl">
+                    <div>🖱️ 点击房间任意处自动走过去</div>
+                    <div>⌨️ WASD / 方向键自由走动</div>
+                    <div>⚡ 空格 / E / 点击发光家具互动</div>
+                    <div>🍜 完成所有事务后享用晚餐</div>
+                </div>
+                <button id="btn-start-game" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-stone-950 font-bold text-base shadow-lg shadow-amber-500/20 transition transform active:scale-98">
+                    推开出租屋的门
+                </button>
+            </div>
+        </div>
+
+        <!-- 结局旁白与重玩浮层 -->
+        <div id="ending-overlay" class="hidden opacity-0 fixed bottom-6 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-2xl bg-[#181520]/88 border border-amber-200/20 rounded-2xl px-5 py-4 text-center shadow-2xl backdrop-blur-md transition-opacity duration-1000">
+            <p id="ending-narration" class="text-sm sm:text-base text-amber-100/95 leading-relaxed mb-4">
+                所有的琐事终于告一段落。小吉坐下来，安静地吃着热气腾腾的泡面。<br>
+                而你轻轻退出了小吉的身体，站在餐桌旁、电视机的侧后方，静静看着这一幕。
+            </p>
+            <p id="ending-stats" class="hidden text-sm text-amber-200/90 tracking-wide mb-3">完成 0 / 5 项</p>
+            <div id="ending-actions" class="hidden flex items-center justify-center gap-3">
+                <button id="ending-retry" type="button" class="px-5 py-2 rounded-xl text-sm font-bold bg-white/8 border border-amber-200/25 text-amber-100/90 hover:bg-white/14 transition">
+                    再来一次
+                </button>
+                <button id="ending-continue" type="button" class="px-6 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-amber-400 to-orange-400 text-stone-950 hover:from-amber-300 hover:to-orange-300 transition">
+                    继续
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Game 3：Overcooked at Home（轻松版）
+         * 单文件完整实现：俯视角出租屋场景、渐进式日常时间管理、Web Audio 温馨音效、脱离身体结局演出
+         */
+
+        // ==================== 1. Web Audio 温馨环境音效系统 ====================
+        class CozyAudio {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+                this.bgmTimer = null;
+                this.noteIndex = 0;
+                // 柔和的五声音阶/Lo-Fi和弦音符频率
+                this.melody = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 293.66, 349.23, 440.00, 523.25, 440.00, 349.23];
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+                this.startAmbientLoop();
+            }
+
+            toggle() {
+                this.enabled = !this.enabled;
+                if (!this.enabled && this.bgmTimer) {
+                    clearInterval(this.bgmTimer);
+                    this.bgmTimer = null;
+                } else if (this.enabled) {
+                    this.init();
+                }
+                return this.enabled;
+            }
+
+            playTone(freq, duration = 0.25, type = 'sine', volume = 0.08) {
+                if (!this.enabled || !this.ctx) return;
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+
+                    gain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(volume, this.ctx.currentTime + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration + 0.02);
+                } catch (e) {}
+            }
+
+            startAmbientLoop() {
+                if (this.bgmTimer) clearInterval(this.bgmTimer);
+                this.bgmTimer = setInterval(() => {
+                    if (!this.enabled) return;
+                    const freq = this.melody[this.noteIndex % this.melody.length];
+                    this.playTone(freq, 1.4, 'sine', 0.025);
+                    if (this.noteIndex % 4 === 0) {
+                        this.playTone(freq * 0.5, 1.8, 'triangle', 0.02);
+                    }
+                    this.noteIndex++;
+                }, 1300);
+            }
+
+            playStep() {
+                this.playTone(140 + Math.random() * 25, 0.06, 'triangle', 0.015);
+            }
+
+            playInteract() {
+                this.playTone(440, 0.12, 'sine', 0.06);
+                setTimeout(() => this.playTone(554.37, 0.15, 'sine', 0.06), 60);
+            }
+
+            playSuccess() {
+                this.playTone(523.25, 0.18, 'sine', 0.08);
+                setTimeout(() => this.playTone(659.25, 0.18, 'sine', 0.08), 90);
+                setTimeout(() => this.playTone(783.99, 0.32, 'sine', 0.09), 180);
+            }
+
+            playKettleWhistle() {
+                this.playTone(880, 0.4, 'sine', 0.05);
+                setTimeout(() => this.playTone(987.77, 0.5, 'sine', 0.05), 150);
+            }
+
+            playPhoneBuzz() {
+                this.playTone(320, 0.09, 'square', 0.025);
+                setTimeout(() => this.playTone(320, 0.09, 'square', 0.025), 120);
+            }
+        }
+
+        const audio = new CozyAudio();
+
+        // ==================== 2. 游戏全局状态与配置 ====================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // 逻辑坐标系尺寸（16:10 温馨出租屋俯视图）
+        const ROOM_W = 1000;
+        const ROOM_H = 640;
+        let scale = 1;
+
+        const GAME_STATE = {
+            MENU: 'MENU',
+            PLAYING: 'PLAYING',
+            ENDING_WALK: 'ENDING_WALK',       // 小吉端面走到餐桌坐下
+            ENDING_DETACH: 'ENDING_DETACH',   // 玩家灵魂脱离小吉身体，走到电视机侧后方
+            ENDING_FINAL: 'ENDING_FINAL'      // 静静观看吃面与晚间新闻
+        };
+
+        let currentState = GAME_STATE.MENU;
+        let elapsedPlayTime = 0;
+        const TOTAL_TIME_LIMIT = 180; // 3分钟充裕时间，体现“轻松版”
+
+        // 玩家/小吉实体
+        const xiaoJi = {
+            x: 500,
+            y: 350,
+            vx: 0,
+            vy: 0,
+            speed: 225,
+            radius: 20,
+            facing: 'down', // up, down, left, right
+            targetX: null,
+            targetY: null,
+            pendingInteractId: null,
+            holding: null, // null | 'dirty_mug' | 'clean_mug' | 'cooked_noodles'
+            walkCycle: 0,
+            isSitting: false,
+            eatingCycle: 0
+        };
+
+        // 结局中脱离身体的“玩家视角观察者”
+        const playerSpirit = {
+            active: false,
+            x: 0,
+            y: 0,
+            alpha: 0,
+            targetX: 295, // 餐桌旁，电视机侧后方
+            targetY: 455,
+            arrived: false
+        };
+
+        // 键盘输入状态
+        const keys = {};
+
+        // 粒子特效列表（蒸汽、闪光、音符、水滴）
+        let particles = [];
+        // 浮动提示气泡
+        let floatingTexts = [];
+
+        // ==================== 3. 房间家具与可交互工位定义 ====================
+        // 布局设计：
+        // 左上：迷你厨房区（电水壶、料理台/泡面、水槽洗杯子）
+        // 左中/左下：生活就餐区（小餐桌与椅子、电视柜与播放新闻的电视机）
+        // 右上：办公学习角（堆满文件的杂乱书桌、笔记本电脑工作邮箱）
+        // 右下：卧室休息区（单人床、床头嗡嗡响的手机、地上散落的杂物与脏杯子）
+
+        const stations = {
+            kettle: {
+                id: 'kettle',
+                name: '电水壶',
+                x: 115, y: 110, w: 68, h: 68,
+                interactX: 148, interactY: 205,
+                state: 'empty', // empty -> boiling -> boiled -> used
+                progress: 0,
+                duration: 4.5, // 自动烧水时间
+                unlocked: true
+            },
+            noodle_counter: {
+                id: 'noodle_counter',
+                name: '料理台（泡面）',
+                x: 205, y: 105, w: 96, h: 72,
+                interactX: 253, interactY: 205,
+                state: 'dry', // dry -> steeping -> ready -> taken
+                progress: 0,
+                duration: 4.0, // 自动焖面时间
+                unlocked: true
+            },
+            sink: {
+                id: 'sink',
+                name: '厨房水槽',
+                x: 325, y: 105, w: 95, h: 72,
+                interactX: 372, interactY: 205,
+                state: 'idle', // idle -> washing -> done
+                progress: 0,
+                duration: 2.2,
+                unlocked: true
+            },
+            dining_table: {
+                id: 'dining_table',
+                name: '小餐桌',
+                x: 330, y: 365, w: 120, h: 86,
+                interactX: 390, interactY: 335,
+                hasNoodles: false,
+                hasCleanMug: false,
+                unlocked: true
+            },
+            tv_stand: {
+                id: 'tv_stand',
+                name: '电视机',
+                x: 105, y: 375, w: 72, h: 125,
+                interactX: 205, interactY: 435,
+                channel: 0,
+                unlocked: true
+            },
+            work_laptop: {
+                id: 'work_laptop',
+                name: '笔记本（工作邮箱）',
+                x: 645, y: 105, w: 95, h: 75,
+                interactX: 692, interactY: 205,
+                state: 'unread', // unread -> replying -> done
+                progress: 0,
+                duration: 2.6,
+                unlocked: false // 第2波出现
+            },
+            messy_desk: {
+                id: 'messy_desk',
+                name: '杂乱桌面与文件',
+                x: 760, y: 105, w: 125, h: 75,
+                interactX: 822, interactY: 205,
+                state: 'messy', // messy -> sorting -> tidy
+                progress: 0,
+                duration: 2.4,
+                unlocked: true
+            },
+            dirty_mug_spot: {
+                id: 'dirty_mug_spot',
+                name: '用过的马克杯',
+                x: 565, y: 125, w: 50, h: 50,
+                interactX: 590, interactY: 200,
+                taken: false,
+                unlocked: false // 第2波出现
+            },
+            floor_clutter: {
+                id: 'floor_clutter',
+                name: '散落的衣物与快递盒',
+                x: 575, y: 465, w: 85, h: 70,
+                interactX: 615, interactY: 430,
+                state: 'messy', // messy -> tidying -> clean
+                progress: 0,
+                duration: 2.0,
+                unlocked: false // 第3波出现
+            },
+            phone_bed: {
+                id: 'phone_bed',
+                name: '床头手机（消息提醒）',
+                x: 745, y: 365, w: 145, h: 165,
+                interactX: 710, interactY: 435,
+                state: 'buzzing', // buzzing -> reading -> cleared
+                progress: 0,
+                duration: 2.2,
+                buzzTimer: 0,
+                unlocked: false // 第3波出现
+            }
+        };
+
+        // 碰撞障碍物矩形（墙壁与大型家具）
+        const obstacles = [
+            { x: 60, y: 60, w: 880, h: 35 },    // 上墙
+            { x: 60, y: 555, w: 880, h: 35 },   // 下墙
+            { x: 60, y: 60, w: 35, h: 530 },    // 左墙
+            { x: 905, y: 60, w: 35, h: 530 },   // 右墙
+            { x: 95, y: 95, w: 340, h: 85 },    // 厨房流理台整体
+            { x: 555, y: 95, w: 345, h: 85 },   // 右上书桌整体
+            { x: 95, y: 365, w: 82, h: 140 },   // 电视柜
+            { x: 330, y: 365, w: 120, h: 86 },  // 餐桌
+            { x: 745, y: 360, w: 155, h: 185 }  // 单人床
+        ];
+
+        // 5项核心晚间事务清单
+        let tasks = [];
+
+        function resetGameData() {
+            elapsedPlayTime = 0;
+            particles = [];
+            floatingTexts = [];
+
+            xiaoJi.x = 500;
+            xiaoJi.y = 310;
+            xiaoJi.vx = 0;
+            xiaoJi.vy = 0;
+            xiaoJi.facing = 'down';
+            xiaoJi.targetX = null;
+            xiaoJi.targetY = null;
+            xiaoJi.pendingInteractId = null;
+            xiaoJi.holding = null;
+            xiaoJi.isSitting = false;
+            xiaoJi.eatingCycle = 0;
+
+            playerSpirit.active = false;
+            playerSpirit.alpha = 0;
+            playerSpirit.arrived = false;
+
+            // 重置工位状态
+            stations.kettle.state = 'empty';
+            stations.kettle.progress = 0;
+            stations.kettle.unlocked = true;
+
+            stations.noodle_counter.state = 'dry';
+            stations.noodle_counter.progress = 0;
+            stations.noodle_counter.unlocked = true;
+
+            stations.sink.state = 'idle';
+            stations.sink.progress = 0;
+            stations.sink.unlocked = true;
+
+            stations.dining_table.hasNoodles = false;
+            stations.dining_table.hasCleanMug = false;
+
+            stations.messy_desk.state = 'messy';
+            stations.messy_desk.progress = 0;
+            stations.messy_desk.unlocked = true;
+
+            stations.work_laptop.state = 'unread';
+            stations.work_laptop.progress = 0;
+            stations.work_laptop.unlocked = false;
+
+            stations.dirty_mug_spot.taken = false;
+            stations.dirty_mug_spot.unlocked = false;
+
+            stations.floor_clutter.state = 'messy';
+            stations.floor_clutter.progress = 0;
+            stations.floor_clutter.unlocked = false;
+
+            stations.phone_bed.state = 'buzzing';
+            stations.phone_bed.progress = 0;
+            stations.phone_bed.unlocked = false;
+
+            // 初始化任务列表（渐进解锁，避免一开始手忙脚乱）
+            tasks = [
+                {
+                    id: 'dinner',
+                    title: '烧水泡面并端上餐桌',
+                    sub: '电水壶烧水 → 泡面 → 端到餐桌',
+                    unlocked: true,
+                    done: false
+                },
+                {
+                    id: 'desk',
+                    title: '整理书桌上的杂乱文件',
+                    sub: '前往右上角书桌整理纸张',
+                    unlocked: true,
+                    done: false
+                },
+                {
+                    id: 'email',
+                    title: '查看并回复重要工作邮件',
+                    sub: '打开笔记本处理加班消息',
+                    unlocked: false,
+                    done: false
+                },
+                {
+                    id: 'mug_room',
+                    title: '洗净马克杯并收拾房间',
+                    sub: '拿杯子去水槽清洗 + 整理地面杂物',
+                    unlocked: false,
+                    done: false
+                },
+                {
+                    id: 'phone',
+                    title: '处理手机上的消息和提醒',
+                    sub: '前往床边查看手机未读提醒',
+                    unlocked: false,
+                    done: false
+                }
+            ];
+
+            updateTaskHUD();
+            const endOverlay = document.getElementById('ending-overlay');
+            endOverlay.classList.add('hidden', 'opacity-0');
+            document.getElementById('hud-layer').classList.remove('opacity-0');
+        }
+
+        // ==================== 4. 辅助工具与碰撞检测 ====================
+        function addFloatingText(x, y, text, color = '#fde68a') {
+            floatingTexts.push({
+                x, y, text, color,
+                life: 1.6,
+                maxLife: 1.6
+            });
+        }
+
+        function spawnParticles(x, y, type, count = 6) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 15 + Math.random() * 35;
+                particles.push({
+                    x: x + (Math.random() - 0.5) * 20,
+                    y: y + (Math.random() - 0.5) * 14,
+                    vx: type === 'steam' ? (Math.random() - 0.5) * 12 : Math.cos(angle) * speed,
+                    vy: type === 'steam' ? -25 - Math.random() * 25 : Math.sin(angle) * speed - 15,
+                    size: type === 'steam' ? 4 + Math.random() * 5 : 2.5 + Math.random() * 3,
+                    life: 0.8 + Math.random() * 0.7,
+                    maxLife: 1.5,
+                    type
+                });
+            }
+        }
+
+        function rectCircleColliding(circle, rect) {
+            const distX = Math.abs(circle.x - rect.x - rect.w / 2);
+            const distY = Math.abs(circle.y - rect.y - rect.h / 2);
+            if (distX > (rect.w / 2 + circle.radius)) return false;
+            if (distY > (rect.h / 2 + circle.radius)) return false;
+            if (distX <= (rect.w / 2)) return true;
+            if (distY <= (rect.h / 2)) return true;
+            const dx = distX - rect.w / 2;
+            const dy = distY - rect.h / 2;
+            return (dx * dx + dy * dy <= (circle.radius * circle.radius));
+        }
+
+        function moveEntityWithCollision(entity, dx, dy) {
+            // X轴移动与检测
+            entity.x += dx;
+            for (const obs of obstacles) {
+                if (rectCircleColliding(entity, obs)) {
+                    entity.x -= dx;
+                    break;
+                }
+            }
+            // Y轴移动与检测
+            entity.y += dy;
+            for (const obs of obstacles) {
+                if (rectCircleColliding(entity, obs)) {
+                    entity.y -= dy;
+                    break;
+                }
+            }
+        }
+
+        // 获取小吉附近最近的可交互工位
+        function getNearestInteractableStation(maxDist = 85) {
+            let best = null;
+            let bestDist = maxDist;
+            for (const key in stations) {
+                const st = stations[key];
+                if (!st.unlocked) continue;
+                const cx = st.x + st.w / 2;
+                const cy = st.y + st.h / 2;
+                const d1 = Math.hypot(xiaoJi.x - cx, xiaoJi.y - cy);
+                const d2 = Math.hypot(xiaoJi.x - st.interactX, xiaoJi.y - st.interactY);
+                const dist = Math.min(d1, d2);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    best = st;
+                }
+            }
+            return best;
+        }
+
+        // ==================== 5. 任务波次与互动核心逻辑 ====================
+        function unlockWaveIfNeeded() {
+            // 第2波：8秒后或完成桌面整理后，解锁工作邮箱与洗杯子
+            const deskDone = tasks.find(t => t.id === 'desk')?.done;
+            const emailTask = tasks.find(t => t.id === 'email');
+            if (!emailTask.unlocked && (elapsedPlayTime > 8 || deskDone)) {
+                emailTask.unlocked = true;
+                tasks.find(t => t.id === 'mug_room').unlocked = true;
+                stations.work_laptop.unlocked = true;
+                stations.dirty_mug_spot.unlocked = true;
+                audio.playInteract();
+                addFloatingText(690, 140, '新消息：工作邮箱 & 洗杯子！', '#93c5fd');
+                updateTaskHUD();
+            }
+
+            // 第3波：18秒后或完成2项任务后，解锁手机提醒与收拾房间
+            const doneCount = tasks.filter(t => t.done).length;
+            const phoneTask = tasks.find(t => t.id === 'phone');
+            if (!phoneTask.unlocked && (elapsedPlayTime > 18 || doneCount >= 2)) {
+                phoneTask.unlocked = true;
+                stations.phone_bed.unlocked = true;
+                stations.floor_clutter.unlocked = true;
+                audio.playPhoneBuzz();
+                addFloatingText(790, 390, '叮咚！手机响个不停...', '#fcd34d');
+                updateTaskHUD();
+            }
+        }
+
+        function triggerStationInteraction(st) {
+            if (!st || currentState !== GAME_STATE.PLAYING) return;
+
+            switch (st.id) {
+                case 'kettle':
+                    if (st.state === 'empty') {
+                        st.state = 'boiling';
+                        st.progress = 0;
+                        audio.playInteract();
+                        addFloatingText(st.x + 34, st.y, '开始烧水...', '#bae6fd');
+                    } else if (st.state === 'boiled') {
+                        addFloatingText(st.x + 34, st.y, '水已烧开！快去旁边的泡面台倒水', '#fde047');
+                    } else if (st.state === 'boiling') {
+                        addFloatingText(st.x + 34, st.y, '水正在烧开，稍等一下~', '#e0f2fe');
+                    }
+                    break;
+
+                case 'noodle_counter':
+                    if (st.state === 'dry') {
+                        if (stations.kettle.state === 'boiled') {
+                            stations.kettle.state = 'used';
+                            st.state = 'steeping';
+                            st.progress = 0;
+                            audio.playInteract();
+                            spawnParticles(st.x + 48, st.y + 30, 'steam', 8);
+                            addFloatingText(st.x + 48, st.y, '倒入开水，焖面中...', '#fed7aa');
+                        } else if (stations.kettle.state === 'boiling') {
+                            addFloatingText(st.x + 48, st.y, '水还没烧开呢，再等几秒！', '#fca5a5');
+                        } else {
+                            addFloatingText(st.x + 48, st.y, '需要先用电水壶烧开水！', '#fca5a5');
+                        }
+                    } else if (st.state === 'ready') {
+                        if (!xiaoJi.holding) {
+                            st.state = 'taken';
+                            xiaoJi.holding = 'cooked_noodles';
+                            audio.playInteract();
+                            addFloatingText(xiaoJi.x, xiaoJi.y - 30, '端起热腾腾的泡面！快放到餐桌上', '#fde047');
+                        } else {
+                            addFloatingText(xiaoJi.x, xiaoJi.y - 30, '手里正拿着东西呢！', '#fca5a5');
+                        }
+                    }
+                    break;
+
+                case 'dining_table':
+                    if (xiaoJi.holding === 'cooked_noodles') {
+                        xiaoJi.holding = null;
+                        st.hasNoodles = true;
+                        audio.playSuccess();
+                        spawnParticles(st.x + 60, st.y + 40, 'sparkle', 12);
+                        addFloatingText(st.x + 60, st.y, '晚饭准备好啦！', '#86efac');
+                        completeTask('dinner');
+                    } else if (xiaoJi.holding === 'clean_mug') {
+                        xiaoJi.holding = null;
+                        st.hasCleanMug = true;
+                        audio.playInteract();
+                        addFloatingText(st.x + 60, st.y, '放好干净的杯子', '#bae6fd');
+                        checkMugAndRoomTask();
+                    } else {
+                        addFloatingText(st.x + 60, st.y, '小餐桌：等泡面做好端来这里吧', '#e5e7eb');
+                    }
+                    break;
+
+                case 'messy_desk':
+                    if (st.state === 'messy') {
+                        st.state = 'sorting';
+                        audio.playInteract();
+                    }
+                    break;
+
+                case 'work_laptop':
+                    if (st.state === 'unread') {
+                        st.state = 'replying';
+                        audio.playInteract();
+                    }
+                    break;
+
+                case 'dirty_mug_spot':
+                    if (!st.taken) {
+                        if (!xiaoJi.holding) {
+                            st.taken = true;
+                            xiaoJi.holding = 'dirty_mug';
+                            audio.playInteract();
+                            addFloatingText(xiaoJi.x, xiaoJi.y - 30, '拿起了用过的杯子，去厨房水槽洗洗', '#fde68a');
+                        } else {
+                            addFloatingText(xiaoJi.x, xiaoJi.y - 30, '先把当前拿着的东西放下吧', '#fca5a5');
+                        }
+                    }
+                    break;
+
+                case 'sink':
+                    if (xiaoJi.holding === 'dirty_mug' && st.state === 'idle') {
+                        st.state = 'washing';
+                        st.progress = 0;
+                        audio.playInteract();
+                    } else if (st.state === 'done' && !xiaoJi.holding) {
+                        st.state = 'collected';
+                        xiaoJi.holding = 'clean_mug';
+                        audio.playInteract();
+                        addFloatingText(xiaoJi.x, xiaoJi.y - 30, '杯子洗干净啦！放回餐桌或书桌吧', '#bae6fd');
+                        checkMugAndRoomTask();
+                    } else if (st.state === 'idle') {
+                        addFloatingText(st.x + 45, st.y, '这里可以清洗用过的杯子', '#bae6fd');
+                    }
+                    break;
+
+                case 'floor_clutter':
+                    if (st.state === 'messy') {
+                        st.state = 'tidying';
+                        audio.playInteract();
+                    }
+                    break;
+
+                case 'phone_bed':
+                    if (st.state === 'buzzing') {
+                        st.state = 'reading';
+                        audio.playInteract();
+                    }
+                    break;
+
+                case 'tv_stand':
+                    st.channel = (st.channel + 1) % 3;
+                    audio.playInteract();
+                    addFloatingText(st.x + 36, st.y, '切换电视频道', '#93c5fd');
+                    break;
+            }
+        }
+
+        function checkMugAndRoomTask() {
+            const mugClean = stations.sink.state === 'done' || stations.sink.state === 'collected' || xiaoJi.holding === 'clean_mug' || stations.dining_table.hasCleanMug;
+            const roomClean = stations.floor_clutter.state === 'clean';
+            if (mugClean && roomClean) {
+                completeTask('mug_room');
+            }
+        }
+
+        function completeTask(taskId) {
+            const t = tasks.find(item => item.id === taskId);
+            if (t && !t.done) {
+                t.done = true;
+                audio.playSuccess();
+                updateTaskHUD();
+
+                // 检查是否所有5项任务全部完成
+                if (tasks.every(item => item.done)) {
+                    setTimeout(() => {
+                        startEndingSequence();
+                    }, 900);
+                }
+            }
+        }
+
+        // ==================== 6. 更新顶部 HTML HUD ====================
+        function updateTaskHUD() {
+            const listEl = document.getElementById('task-list');
+            const counterEl = document.getElementById('task-counter');
+            const doneCount = tasks.filter(t => t.done).length;
+            counterEl.textContent = `${doneCount} / ${tasks.length}`;
+
+            listEl.innerHTML = '';
+            tasks.forEach(t => {
+                if (!t.unlocked) return;
+                const li = document.createElement('li');
+                li.className = `flex items-start gap-2 p-1.5 rounded-xl transition ${
+                    t.done ? 'bg-emerald-500/10 text-emerald-200/60 line-through' : 'bg-white/5 text-amber-50'
+                }`;
+                li.innerHTML = `
+                    <span class="mt-0.5 text-xs">${t.done ? '✅' : '🔸'}</span>
+                    <div class="flex flex-col leading-tight">
+                        <span class="font-medium">${t.title}</span>
+                        ${!t.done ? `<span class="text-[10px] text-amber-200/65 mt-0.5">${t.sub}</span>` : ''}
+                    </div>
+                `;
+                listEl.appendChild(li);
+            });
+        }
+
+        // ==================== 7. 剧情衔接与结局演出控制 ====================
+        function startEndingSequence() {
+            if (currentState !== GAME_STATE.PLAYING) return;
+            currentState = GAME_STATE.ENDING_WALK;
+
+            // 如果直接点击跳过日常，也把所有状态置为完成并摆好泡面
+            tasks.forEach(t => { t.unlocked = true; t.done = true; });
+            stations.dining_table.hasNoodles = true;
+            xiaoJi.holding = null;
+            updateTaskHUD();
+
+            document.getElementById('hint-banner').textContent = '所有的事务都处理完了，小吉准备坐下来吃晚饭……';
+            audio.playSuccess();
+        }
+
+        function updateEndingCutscene(dt) {
+            if (currentState === GAME_STATE.ENDING_WALK) {
+                // 小吉走到餐桌旁的椅子位置 (462, 405)
+                const seatX = 468;
+                const seatY = 408;
+                const dx = seatX - xiaoJi.x;
+                const dy = seatY - xiaoJi.y;
+                const dist = Math.hypot(dx, dy);
+
+                if (dist > 4) {
+                    const step = 150 * dt;
+                    xiaoJi.x += (dx / dist) * step;
+                    xiaoJi.y += (dy / dist) * step;
+                    xiaoJi.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+                    xiaoJi.walkCycle += dt * 10;
+                } else {
+                    // 到达座位，面向左侧（餐桌与电视方向）坐下吃泡面
+                    xiaoJi.x = seatX;
+                    xiaoJi.y = seatY;
+                    xiaoJi.facing = 'left';
+                    xiaoJi.isSitting = true;
+
+                    // 切换到玩家脱离身体阶段
+                    currentState = GAME_STATE.ENDING_DETACH;
+                    playerSpirit.active = true;
+                    playerSpirit.x = xiaoJi.x;
+                    playerSpirit.y = xiaoJi.y;
+                    playerSpirit.alpha = 0.1;
+
+                    document.getElementById('hud-layer').classList.add('opacity-0');
+                }
+            } else if (currentState === GAME_STATE.ENDING_DETACH) {
+                xiaoJi.eatingCycle += dt * 4;
+                // 持续冒热气
+                if (Math.random() < 0.15) {
+                    spawnParticles(stations.dining_table.x + 65, stations.dining_table.y + 38, 'steam', 1);
+                }
+
+                // 观察者动画已按需求移除：这里直接进结尾
+                {
+                    playerSpirit.arrived = true;
+                    currentState = GAME_STATE.ENDING_FINAL;
+
+                    // 展示结尾旁白浮层
+                    const endOverlay = document.getElementById('ending-overlay');
+                    endOverlay.classList.remove('hidden');
+                    setTimeout(() => {
+                        endOverlay.classList.remove('opacity-0');
+                    }, 100);
+                    // 结算：显示这一晚的成绩，点「继续」直接推进剧情
+                    const statsEl = document.getElementById('ending-stats');
+                    const actionsEl = document.getElementById('ending-actions');
+                    if (statsEl) {
+                        const doneCount = tasks.filter(function (t) { return t.done; }).length;
+                        const secs = Math.max(0, Math.round(elapsedPlayTime));
+                        const mm = Math.floor(secs / 60);
+                        const ss = String(secs % 60).padStart(2, '0');
+                        statsEl.textContent = '完成 ' + doneCount + ' / ' + tasks.length + ' 项 · 用时 ' + mm + ':' + ss;
+                        window.setTimeout(function () { statsEl.classList.remove('hidden'); }, 700);
+                    }
+                    if (actionsEl) {
+                        window.setTimeout(function () { actionsEl.classList.remove('hidden'); }, 1100);
+                    }
+                    const retryBtn = document.getElementById('ending-retry');
+                    if (retryBtn && !retryBtn.__bound) {
+                        retryBtn.__bound = true;
+                        retryBtn.addEventListener('click', function () { location.reload(); });
+                    }
+                    const contBtn = document.getElementById('ending-continue');
+                    if (contBtn && !contBtn.__bound) {
+                        contBtn.__bound = true;
+                        contBtn.addEventListener('click', function () {
+                            try {
+                                window.parent && window.parent.postMessage({ source: 'oubujidao-minigame', type: 'advance' }, '*');
+                            } catch (e) {}
+                        });
+                    }
+                }
+            } else if (currentState === GAME_STATE.ENDING_FINAL) {
+                xiaoJi.eatingCycle += dt * 3.5;
+                if (Math.random() < 0.15) {
+                    spawnParticles(stations.dining_table.x + 65, stations.dining_table.y + 38, 'steam', 1);
+                }
+            }
+        }
+
+        // ==================== 8. 主循环 Update ====================
+        let lastTimestamp = 0;
+        let stepSoundCooldown = 0;
+
+        function update(dt) {
+            // 更新粒子
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.life -= dt;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            // 更新浮动文字
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y -= 22 * dt;
+                ft.life -= dt;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
+
+            if (currentState === GAME_STATE.ENDING_WALK ||
+                currentState === GAME_STATE.ENDING_DETACH ||
+                currentState === GAME_STATE.ENDING_FINAL) {
+                updateEndingCutscene(dt);
+                return;
+            }
+
+            if (currentState !== GAME_STATE.PLAYING) return;
+
+            // 更新时间显示
+            elapsedPlayTime += dt;
+            const remaining = Math.max(0, TOTAL_TIME_LIMIT - elapsedPlayTime);
+            const mins = Math.floor(remaining / 60);
+            const secs = Math.floor(remaining % 60);
+            document.getElementById('timer-display').textContent = `剩余 ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+            // 模拟房间时钟从 20:15 慢慢走到 21:00
+            const totalMinutes = 20 * 60 + 15 + Math.floor((elapsedPlayTime / TOTAL_TIME_LIMIT) * 45);
+            const clockH = Math.floor(totalMinutes / 60);
+            const clockM = totalMinutes % 60;
+            document.getElementById('clock-display').textContent = `${String(clockH).padStart(2, '0')}:${String(clockM).padStart(2, '0')}`;
+
+            // 检查解锁新任务波次
+            unlockWaveIfNeeded();
+
+            // 1. 玩家移动控制（键盘优先，其次鼠标点击目标点）
+            let moveX = 0;
+            let moveY = 0;
+            if (keys['KeyW'] || keys['ArrowUp']) moveY -= 1;
+            if (keys['KeyS'] || keys['ArrowDown']) moveY += 1;
+            if (keys['KeyA'] || keys['ArrowLeft']) moveX -= 1;
+            if (keys['KeyD'] || keys['ArrowRight']) moveX += 1;
+
+            if (moveX !== 0 || moveY !== 0) {
+                xiaoJi.targetX = null;
+                xiaoJi.targetY = null;
+                xiaoJi.pendingInteractId = null;
+                const len = Math.hypot(moveX, moveY);
+                moveX /= len;
+                moveY /= len;
+            } else if (xiaoJi.targetX !== null && xiaoJi.targetY !== null) {
+                const dx = xiaoJi.targetX - xiaoJi.x;
+                const dy = xiaoJi.targetY - xiaoJi.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist > 6) {
+                    moveX = dx / dist;
+                    moveY = dy / dist;
+                } else {
+                    xiaoJi.targetX = null;
+                    xiaoJi.targetY = null;
+                    if (xiaoJi.pendingInteractId) {
+                        const st = stations[xiaoJi.pendingInteractId];
+                        xiaoJi.pendingInteractId = null;
+                        triggerStationInteraction(st);
+                    }
+                }
+            }
+
+            if (moveX !== 0 || moveY !== 0) {
+                moveEntityWithCollision(xiaoJi, moveX * xiaoJi.speed * dt, moveY * xiaoJi.speed * dt);
+                xiaoJi.walkCycle += dt * 11;
+                if (Math.abs(moveX) > Math.abs(moveY)) {
+                    xiaoJi.facing = moveX > 0 ? 'right' : 'left';
+                } else {
+                    xiaoJi.facing = moveY > 0 ? 'down' : 'up';
+                }
+                stepSoundCooldown -= dt;
+                if (stepSoundCooldown <= 0) {
+                    audio.playStep();
+                    stepSoundCooldown = 0.28;
+                }
+            }
+
+            // 2. 更新自动进度型工位（烧水、焖泡面）
+            if (stations.kettle.state === 'boiling') {
+                stations.kettle.progress += dt;
+                if (Math.random() < 0.25) {
+                    spawnParticles(stations.kettle.x + 34, stations.kettle.y + 18, 'steam', 1);
+                }
+                if (stations.kettle.progress >= stations.kettle.duration) {
+                    stations.kettle.state = 'boiled';
+                    audio.playKettleWhistle();
+                    addFloatingText(stations.kettle.x + 34, stations.kettle.y, '水烧开啦！快倒进泡面里', '#fde047');
+                }
+            }
+
+            if (stations.noodle_counter.state === 'steeping') {
+                stations.noodle_counter.progress += dt;
+                if (Math.random() < 0.2) {
+                    spawnParticles(stations.noodle_counter.x + 48, stations.noodle_counter.y + 24, 'steam', 1);
+                }
+                if (stations.noodle_counter.progress >= stations.noodle_counter.duration) {
+                    stations.noodle_counter.state = 'ready';
+                    audio.playSuccess();
+                    addFloatingText(stations.noodle_counter.x + 48, stations.noodle_counter.y, '泡面好啦！快端到餐桌上', '#86efac');
+                }
+            }
+
+            // 3. 更新手动处理型工位（只要小吉站在旁边且处于处理状态，自动推进；即使离开再回来也能继续）
+            const nearSt = getNearestInteractableStation(95);
+
+            // 整理书桌
+            if (stations.messy_desk.state === 'sorting') {
+                if (nearSt && nearSt.id === 'messy_desk') {
+                    stations.messy_desk.progress += dt;
+                    if (Math.random() < 0.2) spawnParticles(stations.messy_desk.x + 60, stations.messy_desk.y + 30, 'sparkle', 1);
+                    if (stations.messy_desk.progress >= stations.messy_desk.duration) {
+                        stations.messy_desk.state = 'tidy';
+                        spawnParticles(stations.messy_desk.x + 60, stations.messy_desk.y + 30, 'sparkle', 10);
+                        addFloatingText(stations.messy_desk.x + 60, stations.messy_desk.y, '文件整理得整整齐齐！', '#86efac');
+                        completeTask('desk');
+                    }
+                } else {
+                    stations.messy_desk.state = 'messy';
+                }
+            }
+
+            // 回复工作邮件
+            if (stations.work_laptop.state === 'replying') {
+                if (nearSt && nearSt.id === 'work_laptop') {
+                    stations.work_laptop.progress += dt;
+                    if (stations.work_laptop.progress >= stations.work_laptop.duration) {
+                        stations.work_laptop.state = 'done';
+                        spawnParticles(stations.work_laptop.x + 48, stations.work_laptop.y + 30, 'sparkle', 10);
+                        addFloatingText(stations.work_laptop.x + 48, stations.work_laptop.y, '重要工作邮件已全部回复！', '#86efac');
+                        completeTask('email');
+                    }
+                } else {
+                    stations.work_laptop.state = 'unread';
+                }
+            }
+
+            // 水槽洗杯子
+            if (stations.sink.state === 'washing') {
+                if (nearSt && nearSt.id === 'sink') {
+                    stations.sink.progress += dt;
+                    if (Math.random() < 0.3) spawnParticles(stations.sink.x + 48, stations.sink.y + 30, 'bubble', 1);
+                    if (stations.sink.progress >= stations.sink.duration) {
+                        stations.sink.state = 'done';
+                        xiaoJi.holding = 'clean_mug';
+                        spawnParticles(stations.sink.x + 48, stations.sink.y + 30, 'sparkle', 10);
+                        addFloatingText(stations.sink.x + 48, stations.sink.y, '杯子洗得锃亮！', '#86efac');
+                        checkMugAndRoomTask();
+                    }
+                } else {
+                    stations.sink.state = 'idle';
+                }
+            }
+
+            // 收拾地面杂物
+            if (stations.floor_clutter.state === 'tidying') {
+                if (nearSt && nearSt.id === 'floor_clutter') {
+                    stations.floor_clutter.progress += dt;
+                    if (stations.floor_clutter.progress >= stations.floor_clutter.duration) {
+                        stations.floor_clutter.state = 'clean';
+                        spawnParticles(stations.floor_clutter.x + 42, stations.floor_clutter.y + 35, 'sparkle', 10);
+                        addFloatingText(stations.floor_clutter.x + 42, stations.floor_clutter.y, '房间地板收拾干净啦！', '#86efac');
+                        checkMugAndRoomTask();
+                    }
+                } else {
+                    stations.floor_clutter.state = 'messy';
+                }
+            }
+
+            // 处理手机消息
+            if (stations.phone_bed.unlocked && stations.phone_bed.state === 'buzzing') {
+                stations.phone_bed.buzzTimer += dt;
+                if (stations.phone_bed.buzzTimer > 4.5) {
+                    stations.phone_bed.buzzTimer = 0;
+                    audio.playPhoneBuzz();
+                }
+            }
+            if (stations.phone_bed.state === 'reading') {
+                if (nearSt && nearSt.id === 'phone_bed') {
+                    stations.phone_bed.progress += dt;
+                    if (stations.phone_bed.progress >= stations.phone_bed.duration) {
+                        stations.phone_bed.state = 'cleared';
+                        spawnParticles(stations.phone_bed.x + 30, stations.phone_bed.y + 40, 'sparkle', 10);
+                        addFloatingText(stations.phone_bed.x + 30, stations.phone_bed.y, '手机消息与明日闹钟已确认！', '#86efac');
+                        completeTask('phone');
+                    }
+                } else {
+                    stations.phone_bed.state = 'buzzing';
+                }
+            }
+        }
+
+        // ==================== 9. 细腻温馨俯视角场景绘制 ====================
+        function drawRoundedRect(x, y, w, h, r, fill, stroke = null, lineWidth = 2) {
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, r);
+            if (fill) {
+                ctx.fillStyle = fill;
+                ctx.fill();
+            }
+            if (stroke) {
+                ctx.strokeStyle = stroke;
+                ctx.lineWidth = lineWidth;
+                ctx.stroke();
+            }
+        }
+
+        function drawProgressBar(x, y, w, ratio, color = '#fbbf24') {
+            drawRoundedRect(x - w / 2, y, w, 9, 4.5, 'rgba(15, 12, 20, 0.85)', 'rgba(255,255,255,0.2)', 1);
+            if (ratio > 0) {
+                drawRoundedRect(x - w / 2 + 1.5, y + 1.5, Math.max(4, (w - 3) * Math.min(1, ratio)), 6, 3, color);
+            }
+        }
+
+        function drawAlertBubble(x, y, icon, pulseColor = '#fbbf24', time) {
+            const bob = Math.sin(time * 5) * 3.5;
+            ctx.save();
+            ctx.translate(x, y + bob);
+            // 气泡阴影与底色
+            ctx.shadowColor = 'rgba(0,0,0,0.4)';
+            ctx.shadowBlur = 8;
+            drawRoundedRect(-16, -18, 32, 26, 10, '#1f1b29', pulseColor, 2);
+            // 小三角
+            ctx.beginPath();
+            ctx.moveTo(-5, 8);
+            ctx.lineTo(5, 8);
+            ctx.lineTo(0, 14);
+            ctx.closePath();
+            ctx.fillStyle = pulseColor;
+            ctx.fill();
+
+            ctx.shadowBlur = 0;
+            ctx.font = '14px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(icon, 0, -5);
+            ctx.restore();
+        }
+
+        function render(timestamp) {
+            const time = timestamp / 1000;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.save();
+            ctx.scale(scale, scale);
+
+            // 1. 出租屋木地板底色
+            drawRoundedRect(60, 60, 880, 530, 18, '#3b2d26');
+
+            // 木地板纹理线条
+            ctx.strokeStyle = 'rgba(26, 18, 14, 0.35)';
+            ctx.lineWidth = 1.5;
+            for (let y = 95; y < 560; y += 32) {
+                ctx.beginPath();
+                ctx.moveTo(95, y);
+                ctx.lineTo(905, y);
+                ctx.stroke();
+            }
+            for (let x = 160; x < 900; x += 110) {
+                ctx.beginPath();
+                ctx.moveTo(x, 95);
+                ctx.lineTo(x, 555);
+                ctx.stroke();
+            }
+
+            // 厨房区域地砖区分（左上角瓷砖地面）
+            drawRoundedRect(95, 95, 355, 145, 8, '#343642');
+            ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+            for (let gx = 95; gx <= 450; gx += 35.5) {
+                ctx.beginPath(); ctx.moveTo(gx, 95); ctx.lineTo(gx, 240); ctx.stroke();
+            }
+            for (let gy = 95; gy <= 240; gy += 36) {
+                ctx.beginPath(); ctx.moveTo(95, gy); ctx.lineTo(450, gy); ctx.stroke();
+            }
+
+            // 客厅温暖小地毯（电视与餐桌之间）
+            drawRoundedRect(205, 330, 275, 175, 24, '#5c3a38', 'rgba(251, 191, 36, 0.15)', 2);
+            drawRoundedRect(217, 342, 251, 151, 18, null, 'rgba(251, 191, 36, 0.12)', 1.5);
+
+            // 2. 出租屋四周墙壁
+            ctx.fillStyle = '#221d28';
+            ctx.fillRect(60, 60, 880, 35);   // 上墙
+            ctx.fillRect(60, 555, 880, 35);  // 下墙
+            ctx.fillRect(60, 60, 35, 530);   // 左墙
+            ctx.fillRect(905, 60, 35, 530);  // 右墙
+
+            // 窗户（上墙中间偏左，夜晚微蓝月光）
+            drawRoundedRect(465, 64, 75, 26, 6, '#1e293b', '#64748b', 2);
+            ctx.fillStyle = 'rgba(147, 197, 253, 0.25)';
+            ctx.fillRect(470, 68, 30, 18);
+            ctx.fillRect(505, 68, 30, 18);
+
+            // 入户门（下墙中间）
+            drawRoundedRect(460, 555, 80, 32, 4, '#4a3525', '#291d14', 2);
+
+            // 3. 左上角：厨房流理台
+            drawRoundedRect(95, 95, 340, 85, 10, '#4b5563', '#6b7280', 2);
+
+            // 电水壶
+            const kt = stations.kettle;
+            drawRoundedRect(kt.x + 12, kt.y + 12, 44, 44, 14, '#e5e7eb', '#9ca3af', 2);
+            ctx.fillStyle = kt.state === 'boiling' ? '#ef4444' : (kt.state === 'boiled' ? '#22c55e' : '#3b82f6');
+            ctx.beginPath();
+            ctx.arc(kt.x + 34, kt.y + 34, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 料理台与泡面碗
+            const nc = stations.noodle_counter;
+            drawRoundedRect(nc.x + 10, nc.y + 10, 76, 52, 8, '#374151');
+            if (nc.state !== 'taken') {
+                // 泡面杯/碗
+                ctx.beginPath();
+                ctx.arc(nc.x + 48, nc.y + 36, 17, 0, Math.PI * 2);
+                ctx.fillStyle = nc.state === 'ready' ? '#f97316' : '#fef3c7';
+                ctx.fill();
+                ctx.strokeStyle = '#d97706';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                // 面条纹理
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(nc.x + 48, nc.y + 36, 9, 0.2, 2.7);
+                ctx.stroke();
+            }
+
+            // 厨房水槽
+            const sk = stations.sink;
+            drawRoundedRect(sk.x + 12, sk.y + 10, 72, 52, 8, '#9ca3af', '#d1d5db', 2);
+            drawRoundedRect(sk.x + 20, sk.y + 16, 56, 40, 6, '#38bdf8', '#0284c7', 1.5);
+            // 水龙头
+            drawRoundedRect(sk.x + 44, sk.y + 4, 8, 18, 4, '#e5e7eb');
+
+            // 4. 右上角：书桌与工作区
+            drawRoundedRect(555, 95, 345, 85, 10, '#6b4c35', '#855e42', 2);
+
+            // 脏马克杯位置
+            const dm = stations.dirty_mug_spot;
+            if (!dm.taken && dm.unlocked) {
+                ctx.beginPath();
+                ctx.arc(dm.x + 25, dm.y + 25, 11, 0, Math.PI * 2);
+                ctx.fillStyle = '#fef3c7';
+                ctx.fill();
+                ctx.strokeStyle = '#92400e';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                // 咖啡渍
+                ctx.beginPath();
+                ctx.arc(dm.x + 25, dm.y + 25, 6, 0, Math.PI * 2);
+                ctx.fillStyle = '#78350f';
+                ctx.fill();
+            }
+
+            // 笔记本电脑（工作邮箱）
+            const lp = stations.work_laptop;
+            drawRoundedRect(lp.x + 18, lp.y + 18, 58, 38, 6, '#1e293b', '#94a3b8', 2);
+            // 屏幕发光
+            const screenColor = lp.state === 'done' ? '#10b981' : (lp.unlocked ? '#38bdf8' : '#334155');
+            drawRoundedRect(lp.x + 22, lp.y + 21, 50, 22, 3, screenColor);
+
+            // 杂乱桌面文件
+            const md = stations.messy_desk;
+            if (md.state !== 'tidy') {
+                // 散乱纸张
+                ctx.save();
+                ctx.translate(md.x + 45, md.y + 38);
+                ctx.rotate(-0.22);
+                drawRoundedRect(-18, -14, 36, 28, 3, '#f8fafc', '#cbd5e1', 1);
+                ctx.rotate(0.45);
+                drawRoundedRect(-14, -12, 34, 26, 3, '#fef9c3', '#fde047', 1);
+                ctx.restore();
+            } else {
+                // 整齐叠放的文件夹
+                drawRoundedRect(md.x + 35, md.y + 24, 38, 28, 4, '#60a5fa', '#2563eb', 1.5);
+                drawRoundedRect(md.x + 38, md.y + 27, 32, 22, 3, '#f8fafc');
+            }
+
+            // 暖光台灯（书桌右上角）
+            ctx.beginPath();
+            ctx.arc(872, 125, 14, 0, Math.PI * 2);
+            ctx.fillStyle = '#fef08a';
+            ctx.fill();
+
+            // 5. 左中/左下：电视柜与电视机（晚间新闻画面）
+            const tv = stations.tv_stand;
+            drawRoundedRect(tv.x, tv.y, tv.w, tv.h, 10, '#3f2e26', '#5c4338', 2);
+            // 电视机机身（朝向右方餐桌）
+            drawRoundedRect(tv.x + 38, tv.y + 18, 16, 88, 4, '#0f172a', '#334155', 2);
+            // 电视屏幕发光面（朝右）
+            const tvFlicker = 0.85 + Math.sin(time * 12) * 0.08;
+            const tvColors = ['#0284c7', '#2563eb', '#0d9488'];
+            const activeTvColor = (currentState !== GAME_STATE.PLAYING) ? '#1d4ed8' : tvColors[tv.channel];
+            ctx.fillStyle = activeTvColor;
+            ctx.fillRect(tv.x + 52, tv.y + 22, 6, 80);
+
+            // 6. 客厅中央偏左：小餐桌与椅子
+            const dtbl = stations.dining_table;
+            // 餐椅（位于餐桌右侧 x: 468, y: 408）
+            drawRoundedRect(455, 388, 32, 40, 8, '#78350f', '#92400e', 2);
+            // 餐桌桌面
+            drawRoundedRect(dtbl.x, dtbl.y, dtbl.w, dtbl.h, 14, '#85583f', '#a16e51', 2.5);
+            // 桌布纹理
+            drawRoundedRect(dtbl.x + 16, dtbl.y + 12, dtbl.w - 32, dtbl.h - 24, 8, 'rgba(254, 243, 199, 0.15)');
+
+            // 餐桌上的泡面碗
+            if (dtbl.hasNoodles) {
+                ctx.beginPath();
+                ctx.arc(dtbl.x + 78, dtbl.y + 42, 18, 0, Math.PI * 2);
+                ctx.fillStyle = '#fb923c';
+                ctx.fill();
+                ctx.strokeStyle = '#fff7ed';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+                // 筷子
+                ctx.strokeStyle = '#fde68a';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(dtbl.x + 62, dtbl.y + 28);
+                ctx.lineTo(dtbl.x + 96, dtbl.y + 34);
+                ctx.stroke();
+            }
+
+            // 餐桌上的干净马克杯
+            if (dtbl.hasCleanMug) {
+                ctx.beginPath();
+                ctx.arc(dtbl.x + 42, dtbl.y + 52, 10, 0, Math.PI * 2);
+                ctx.fillStyle = '#e0f2fe';
+                ctx.fill();
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            // 7. 右下角：单人床与手机
+            const bed = stations.phone_bed;
+            drawRoundedRect(bed.x, bed.y, 155, 185, 14, '#334155', '#475569', 2);
+            // 枕头
+            drawRoundedRect(bed.x + 25, bed.y + 14, 105, 36, 10, '#f1f5f9', '#cbd5e1', 1.5);
+            // 温暖被子
+            drawRoundedRect(bed.x + 8, bed.y + 62, 139, 115, 12, '#4f46e5', '#6366f1', 2);
+            drawRoundedRect(bed.x + 8, bed.y + 62, 139, 24, 8, '#818cf8');
+
+            // 床上的手机
+            const phoneShake = (bed.unlocked && bed.state === 'buzzing') ? Math.sin(time * 40) * 2.5 : 0;
+            drawRoundedRect(bed.x + 18 + phoneShake, bed.y + 35, 16, 26, 4, '#0f172a', '#94a3b8', 1.5);
+            if (bed.unlocked && bed.state !== 'cleared') {
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(bed.x + 20 + phoneShake, bed.y + 38, 12, 20);
+            }
+
+            // 8. 地面杂物（收拾房间任务）
+            const fc = stations.floor_clutter;
+            if (fc.unlocked && fc.state !== 'clean') {
+                // 快递纸箱
+                drawRoundedRect(fc.x + 12, fc.y + 16, 36, 30, 5, '#b45309', '#d97706', 2);
+                // 散落抱枕/衣物
+                drawRoundedRect(fc.x + 42, fc.y + 28, 32, 24, 10, '#ec4899', '#f472b6', 1.5);
+            }
+
+            // 9. 点击地面移动目标指示圈
+            if (xiaoJi.targetX !== null && xiaoJi.targetY !== null && currentState === GAME_STATE.PLAYING) {
+                ctx.beginPath();
+                ctx.arc(xiaoJi.targetX, xiaoJi.targetY, 10 + Math.sin(time * 8) * 3, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            // 10. 绘制小吉角色
+            drawXiaoJi(time);
+
+
+            // 12. 房间温馨光影氛围罩（台灯光晕 + 电视机投影扇形光束）
+            renderCozyLighting(time);
+
+            // 13. 绘制工位进度条与任务感叹号提示气泡（仅在正常游玩阶段显示）
+            if (currentState === GAME_STATE.PLAYING) {
+                renderStationIndicators(time);
+            }
+
+            // 14. 绘制粒子与浮动提示文字
+            renderParticlesAndTexts();
+
+            ctx.restore();
+            requestAnimationFrame((ts) => {
+                const dt = Math.min(0.05, (ts - lastTimestamp) / 1000 || 0.016);
+                lastTimestamp = ts;
+                update(dt);
+                render(ts);
+            });
+        }
+
+        function drawXiaoJi(time) {
+            ctx.save();
+            const bob = xiaoJi.isSitting ? Math.sin(xiaoJi.eatingCycle) * 1.5 : Math.abs(Math.sin(xiaoJi.walkCycle)) * 3.5;
+            ctx.translate(xiaoJi.x, xiaoJi.y - bob);
+
+            // 脚底阴影
+            ctx.beginPath();
+            ctx.ellipse(0, 16 + bob, 16, 8, 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+            ctx.fill();
+
+            // 身体（居家宽松卫衣）
+            drawRoundedRect(-14, -6, 28, 24, 10, '#f59e0b', '#d97706', 2);
+
+            // 头部
+            ctx.beginPath();
+            ctx.arc(0, -14, 14, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffedd5';
+            ctx.fill();
+            ctx.strokeStyle = '#fdba74';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // 头发（柔和深棕色短发）
+            ctx.beginPath();
+            ctx.arc(0, -16, 14.5, Math.PI, Math.PI * 2);
+            ctx.fillStyle = '#292524';
+            ctx.fill();
+
+            // 眼睛（根据朝向偏移）
+            let eyeOffsetX = 0;
+            let eyeOffsetY = 0;
+            if (xiaoJi.facing === 'left') eyeOffsetX = -4;
+            if (xiaoJi.facing === 'right') eyeOffsetX = 4;
+            if (xiaoJi.facing === 'up') eyeOffsetY = -4;
+            if (xiaoJi.facing === 'down') eyeOffsetY = 2;
+
+            if (xiaoJi.facing !== 'up') {
+                ctx.fillStyle = '#1c1917';
+                ctx.beginPath();
+                ctx.arc(-4.5 + eyeOffsetX, -13 + eyeOffsetY, 2, 0, Math.PI * 2);
+                ctx.arc(4.5 + eyeOffsetX, -13 + eyeOffsetY, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 如果小吉正端着物品
+            if (xiaoJi.holding === 'cooked_noodles') {
+                ctx.beginPath();
+                ctx.arc(0, -34, 12, 0, Math.PI * 2);
+                ctx.fillStyle = '#fb923c';
+                ctx.fill();
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            } else if (xiaoJi.holding === 'dirty_mug') {
+                ctx.beginPath();
+                ctx.arc(0, -34, 9, 0, Math.PI * 2);
+                ctx.fillStyle = '#78350f';
+                ctx.fill();
+                ctx.strokeStyle = '#fef3c7';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            } else if (xiaoJi.holding === 'clean_mug') {
+                ctx.beginPath();
+                ctx.arc(0, -34, 9, 0, Math.PI * 2);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            // 头顶小标签
+            ctx.font = 'bold 11px "Noto Sans SC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = 'rgba(254, 243, 199, 0.85)';
+            ctx.fillText('小吉', 0, -34 - (xiaoJi.holding ? 14 : 0));
+
+            ctx.restore();
+        }
+
+        function drawPlayerSpirit(time) {
+            ctx.save();
+            const floatY = Math.sin(time * 3) * 4;
+            ctx.globalAlpha = playerSpirit.alpha;
+            ctx.translate(playerSpirit.x, playerSpirit.y + floatY);
+
+            // 柔和的半透明观察者光晕
+            const grad = ctx.createRadialGradient(0, -5, 4, 0, -5, 32);
+            grad.addColorStop(0, 'rgba(186, 230, 253, 0.75)');
+            grad.addColorStop(1, 'rgba(186, 230, 253, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(0, -5, 32, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 玩家剪影（站立在餐桌旁、电视机侧后方）
+            drawRoundedRect(-12, -4, 24, 22, 10, 'rgba(224, 242, 254, 0.75)', '#7dd3fc', 1.5);
+            ctx.beginPath();
+            ctx.arc(0, -14, 12, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(240, 249, 255, 0.88)';
+            ctx.fill();
+
+            // 望向小吉的眼睛（右上方向）
+            ctx.fillStyle = '#0369a1';
+            ctx.beginPath();
+            ctx.arc(1, -15, 1.8, 0, Math.PI * 2);
+            ctx.arc(7, -15, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.font = 'bold 11px "Noto Sans SC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillText('你（观察者）', 0, -33);
+
+            ctx.restore();
+        }
+
+        function renderCozyLighting(time) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+
+            // 书桌暖黄台灯光晕
+            const lampGrad = ctx.createRadialGradient(872, 125, 10, 820, 175, 220);
+            lampGrad.addColorStop(0, 'rgba(254, 240, 138, 0.24)');
+            lampGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            ctx.fillStyle = lampGrad;
+            ctx.beginPath();
+            ctx.arc(820, 175, 220, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 厨房暖白顶灯光晕
+            const kitGrad = ctx.createRadialGradient(250, 160, 10, 250, 180, 230);
+            kitGrad.addColorStop(0, 'rgba(253, 230, 138, 0.16)');
+            kitGrad.addColorStop(1, 'rgba(253, 230, 138, 0)');
+            ctx.fillStyle = kitGrad;
+            ctx.beginPath();
+            ctx.arc(250, 180, 230, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 电视机投射向餐桌的晚间新闻冷蓝光锥
+            const tvGlow = 0.18 + Math.sin(time * 9) * 0.03;
+            const tvGrad = ctx.createLinearGradient(162, 435, 420, 435);
+            tvGrad.addColorStop(0, `rgba(56, 189, 248, ${tvGlow})`);
+            tvGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            ctx.fillStyle = tvGrad;
+            ctx.beginPath();
+            ctx.moveTo(162, 398);
+            ctx.lineTo(420, 340);
+            ctx.lineTo(420, 525);
+            ctx.lineTo(162, 475);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function renderStationIndicators(time) {
+            // 电水壶提示
+            if (stations.kettle.state === 'empty') {
+                drawAlertBubble(stations.kettle.x + 34, stations.kettle.y - 6, '💧', '#38bdf8', time);
+            } else if (stations.kettle.state === 'boiling') {
+                drawProgressBar(stations.kettle.x + 34, stations.kettle.y - 14, 54, stations.kettle.progress / stations.kettle.duration, '#38bdf8');
+            } else if (stations.kettle.state === 'boiled') {
+                drawAlertBubble(stations.kettle.x + 34, stations.kettle.y - 6, '♨️', '#fde047', time);
+            }
+
+            // 泡面料理台提示
+            if (stations.noodle_counter.state === 'dry' && stations.kettle.state === 'boiled') {
+                drawAlertBubble(stations.noodle_counter.x + 48, stations.noodle_counter.y - 6, '🍜', '#fb923c', time);
+            } else if (stations.noodle_counter.state === 'steeping') {
+                drawProgressBar(stations.noodle_counter.x + 48, stations.noodle_counter.y - 14, 60, stations.noodle_counter.progress / stations.noodle_counter.duration, '#fb923c');
+            } else if (stations.noodle_counter.state === 'ready') {
+                drawAlertBubble(stations.noodle_counter.x + 48, stations.noodle_counter.y - 6, '✨', '#4ade80', time);
+            }
+
+            // 餐桌提示（手里端着泡面时）
+            if (xiaoJi.holding === 'cooked_noodles') {
+                drawAlertBubble(stations.dining_table.x + 60, stations.dining_table.y - 10, '🍽️', '#4ade80', time);
+            }
+
+            // 杂乱书桌提示
+            if (stations.messy_desk.state === 'messy') {
+                drawAlertBubble(stations.messy_desk.x + 62, stations.messy_desk.y - 6, '📄', '#fbbf24', time);
+            } else if (stations.messy_desk.state === 'sorting') {
+                drawProgressBar(stations.messy_desk.x + 62, stations.messy_desk.y - 14, 64, stations.messy_desk.progress / stations.messy_desk.duration, '#fbbf24');
+            }
+
+            // 工作邮箱提示
+            if (stations.work_laptop.unlocked) {
+                if (stations.work_laptop.state === 'unread') {
+                    drawAlertBubble(stations.work_laptop.x + 48, stations.work_laptop.y - 6, '📧', '#60a5fa', time);
+                } else if (stations.work_laptop.state === 'replying') {
+                    drawProgressBar(stations.work_laptop.x + 48, stations.work_laptop.y - 14, 60, stations.work_laptop.progress / stations.work_laptop.duration, '#60a5fa');
+                }
+            }
+
+            // 脏杯子提示
+            if (stations.dirty_mug_spot.unlocked && !stations.dirty_mug_spot.taken) {
+                drawAlertBubble(stations.dirty_mug_spot.x + 25, stations.dirty_mug_spot.y - 6, '☕', '#f59e0b', time);
+            }
+
+            // 水槽提示
+            if (xiaoJi.holding === 'dirty_mug' && stations.sink.state === 'idle') {
+                drawAlertBubble(stations.sink.x + 48, stations.sink.y - 6, '🧼', '#38bdf8', time);
+            } else if (stations.sink.state === 'washing') {
+                drawProgressBar(stations.sink.x + 48, stations.sink.y - 14, 60, stations.sink.progress / stations.sink.duration, '#38bdf8');
+            }
+
+            // 地面杂物提示
+            if (stations.floor_clutter.unlocked) {
+                if (stations.floor_clutter.state === 'messy') {
+                    drawAlertBubble(stations.floor_clutter.x + 42, stations.floor_clutter.y - 8, '📦', '#f472b6', time);
+                } else if (stations.floor_clutter.state === 'tidying') {
+                    drawProgressBar(stations.floor_clutter.x + 42, stations.floor_clutter.y - 14, 60, stations.floor_clutter.progress / stations.floor_clutter.duration, '#f472b6');
+                }
+            }
+
+            // 手机消息提示
+            if (stations.phone_bed.unlocked) {
+                if (stations.phone_bed.state === 'buzzing') {
+                    drawAlertBubble(stations.phone_bed.x + 26, stations.phone_bed.y + 10, '📱', '#38bdf8', time);
+                } else if (stations.phone_bed.state === 'reading') {
+                    drawProgressBar(stations.phone_bed.x + 26, stations.phone_bed.y + 2, 60, stations.phone_bed.progress / stations.phone_bed.duration, '#38bdf8');
+                }
+            }
+        }
+
+        function renderParticlesAndTexts() {
+            particles.forEach(p => {
+                const alpha = Math.max(0, p.life / p.maxLife);
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                if (p.type === 'steam') {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (p.type === 'bubble') {
+                    ctx.strokeStyle = '#bae6fd';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = '#fde047';
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            });
+
+            floatingTexts.forEach(ft => {
+                const alpha = Math.min(1, ft.life * 1.5);
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.font = 'bold 13px "Noto Sans SC", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = 'rgba(15, 12, 20, 0.75)';
+                const w = ctx.measureText(ft.text).width + 16;
+                drawRoundedRect(ft.x - w / 2, ft.y - 14, w, 22, 8, 'rgba(15, 12, 20, 0.78)');
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y + 1);
+                ctx.restore();
+            });
+        }
+
+        // ==================== 10. 自适应画布与输入事件绑定 ====================
+        function resizeCanvas() {
+            const maxW = window.innerWidth - 24;
+            const maxH = window.innerHeight - 24;
+            const aspect = ROOM_W / ROOM_H;
+            let w = maxW;
+            let h = w / aspect;
+            if (h > maxH) {
+                h = maxH;
+                w = h * aspect;
+            }
+            canvas.width = Math.floor(w);
+            canvas.height = Math.floor(h);
+            scale = canvas.width / ROOM_W;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        window.addEventListener('keydown', (e) => {
+            keys[e.code] = true;
+            if ((e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter') && currentState === GAME_STATE.PLAYING) {
+                e.preventDefault();
+                const st = getNearestInteractableStation(95);
+                if (st) triggerStationInteraction(st);
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keys[e.code] = false;
+        });
+
+        function handleCanvasPointer(clientX, clientY) {
+            if (currentState !== GAME_STATE.PLAYING) return;
+            const rect = canvas.getBoundingClientRect();
+            const logicX = (clientX - rect.left) / scale;
+            const logicY = (clientY - rect.top) / scale;
+
+            // 检查是否点击了某个家具工位
+            let clickedStation = null;
+            for (const key in stations) {
+                const st = stations[key];
+                if (!st.unlocked) continue;
+                if (logicX >= st.x - 10 && logicX <= st.x + st.w + 10 &&
+                    logicY >= st.y - 10 && logicY <= st.y + st.h + 10) {
+                    clickedStation = st;
+                    break;
+                }
+            }
+
+            if (clickedStation) {
+                const dist = Math.hypot(xiaoJi.x - clickedStation.interactX, xiaoJi.y - clickedStation.interactY);
+                if (dist < 45) {
+                    triggerStationInteraction(clickedStation);
+                } else {
+                    xiaoJi.targetX = clickedStation.interactX;
+                    xiaoJi.targetY = clickedStation.interactY;
+                    xiaoJi.pendingInteractId = clickedStation.id;
+                }
+            } else {
+                // 限制在可走动的室内范围
+                xiaoJi.targetX = Math.max(115, Math.min(885, logicX));
+                xiaoJi.targetY = Math.max(195, Math.min(535, logicY));
+                xiaoJi.pendingInteractId = null;
+            }
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            handleCanvasPointer(e.clientX, e.clientY);
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) {
+                handleCanvasPointer(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
+        // 按钮事件
+        document.getElementById('btn-start-game').addEventListener('click', () => {
+            document.getElementById('start-overlay').classList.add('hidden');
+            audio.init();
+            resetGameData();
+            currentState = GAME_STATE.PLAYING;
+        });
+
+        document.getElementById('btn-sound').addEventListener('click', (e) => {
+            const on = audio.toggle();
+            e.target.textContent = on ? '🔊' : '🔇';
+        });
+
+        document.getElementById('btn-fast-ending').addEventListener('click', () => {
+            if (currentState === GAME_STATE.PLAYING) {
+                startEndingSequence();
+            }
+        });
+
+        document.getElementById('mobile-action-btn').addEventListener('click', () => {
+            if (currentState === GAME_STATE.PLAYING) {
+                const st = getNearestInteractableStation(105);
+                if (st) triggerStationInteraction(st);
+            }
+        });
+
+        // 「再体验一次夜晚」按钮已移除：重玩交给外层的统一弹窗
+
+        // 晚间新闻字幕条与轮播已按需求移除
+
+        // 启动初始化
+        window.onload = function () {
+            resizeCanvas();
+            resetGameData();
+            requestAnimationFrame((ts) => {
+                lastTimestamp = ts;
+                render(ts);
+            });
+        };
+    </script>
+
+<script>
+/* 这一段「看到结算面板就通知」的轮询已移除：结束时机由上面自己控制（坐下后 1 秒） */
+</script>
+</body>
+</html>

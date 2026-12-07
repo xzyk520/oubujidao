@@ -1,0 +1,3230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b141a">
+<title>雨巷纸船 · 小吉的记忆</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111d24'/%3E%3Cpath d='M12 38h40l-9 13H21Z' fill='%23f3e7d2'/%3E%3Cpath d='M20 38 32 18l12 20Z' fill='%23d8c8ad'/%3E%3Cpath d='M32 18v20' stroke='%239b8d78' stroke-width='1.5'/%3E%3C/svg%3E">
+<style>
+:root{
+  --cream:#f6eddc;
+  --cream-soft:rgba(246,237,220,.72);
+  --cream-faint:rgba(246,237,220,.45);
+  --ink:#0b1419;
+  --ink-deep:#070d11;
+  --paper:#f2e7d4;
+  --paper-deep:#e6d7bf;
+  --ink-text:#263339;
+  --ink-muted:#6c7878;
+  --panel:rgba(13,23,29,.82);
+  --line:rgba(246,237,220,.14);
+  --line-soft:rgba(246,237,220,.07);
+  --amber:#ffc879;
+  --amber-hot:#ffe3b3;
+  --teal:#86d8c9;
+  --rain:#8da9b3;
+  --danger:#ff8e77;
+  --shadow:0 30px 90px rgba(0,0,0,.48);
+  --sans:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC","Hiragino Sans GB",system-ui,sans-serif;
+  --serif:"Songti SC","STSong","Noto Serif SC","SimSun",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#060c10}
+body{
+  color:var(--cream);font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;
+  touch-action:manipulation;
+}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+svg{display:block}
+.hidden{display:none !important}
+kbd{
+  display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:22px;padding:0 7px;
+  border-radius:6px;font-family:var(--sans);font-size:9px;font-weight:800;letter-spacing:.08em;
+  color:rgba(255,248,235,.7);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+}
+#app{
+  position:fixed;inset:0;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 42%,#111d24 0%,#070e12 58%,#04080a 100%);
+}
+#stage{
+  position:absolute;left:50%;top:50%;width:1600px;height:900px;
+  transform:translate(-50%,-50%) scale(1);transform-origin:center center;
+  overflow:hidden;background:#0b151b;box-shadow:0 0 110px rgba(0,0,0,.7);
+}
+#game{position:absolute;inset:0;width:1600px;height:900px;display:block;filter:brightness(1.11) saturate(1.08)}
+#sceneFx{
+  position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:
+    radial-gradient(ellipse at 50% 45%,transparent 44%,rgba(2,7,10,.06) 70%,rgba(2,7,10,.38) 100%),
+    linear-gradient(180deg,rgba(4,9,12,.22) 0%,transparent 18%,transparent 76%,rgba(3,8,11,.32) 100%);
+}
+#filmGrain{
+  position:absolute;inset:0;pointer-events:none;z-index:4;opacity:.055;mix-blend-mode:soft-light;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+}
+body.screen-shake #stage{animation:stageShake .22s linear}
+@keyframes stageShake{
+  0%,100%{transform:translate(-50%,-50%) scale(var(--stage-scale,1))}
+  30%{transform:translate(calc(-50% - 5px),calc(-50% + 3px)) scale(var(--stage-scale,1))}
+  65%{transform:translate(calc(-50% + 4px),calc(-50% - 2px)) scale(var(--stage-scale,1))}
+}
+
+/* ---------- HUD ---------- */
+#hud{position:absolute;inset:0;z-index:20;pointer-events:none;opacity:0;transition:opacity .55s ease}
+body.playing #hud{opacity:1}
+body.ending #hud{opacity:0;transition-duration:.35s}
+#hud .ui-block,#hud button{pointer-events:auto}
+.topbar{
+  position:absolute;left:36px;right:36px;top:26px;z-index:24;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;
+}
+.brand-mini{
+  justify-self:start;display:flex;align-items:center;gap:11px;height:48px;padding:5px 15px 5px 6px;
+  border:1px solid var(--line-soft);border-radius:14px;
+  background:linear-gradient(135deg,rgba(13,23,29,.62),rgba(9,17,22,.28));
+  backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);
+}
+.brand-stamp{
+  width:36px;height:36px;display:grid;place-items:center;border-radius:10px;
+  color:#241a0f;background:linear-gradient(145deg,#ffe3b1,#e9aa68 66%,#c9804c);
+  font-family:var(--serif);font-size:19px;font-weight:800;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 5px 16px rgba(213,147,88,.15);
+}
+.brand-words{display:flex;flex-direction:column;gap:3px;line-height:1}
+.brand-words b{font-size:13px;font-weight:800;letter-spacing:.09em}
+.brand-words i{font-style:normal;font-size:8px;letter-spacing:.22em;color:var(--cream-faint);font-weight:700}
+.route-hud{justify-self:center;width:410px;padding:9px 14px 10px;border-radius:13px;background:rgba(8,15,20,.48);border:1px solid var(--line-soft);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.route-head{display:flex;align-items:center;justify-content:space-between;font-size:8px;letter-spacing:.18em;color:var(--cream-faint);font-weight:700;margin-bottom:6px}
+.route-head b{font-size:9px;letter-spacing:.06em;color:var(--amber-hot);font-variant-numeric:tabular-nums}
+.route-track{position:relative;height:3px;border-radius:99px;background:rgba(255,255,255,.1)}
+#progressFill{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--amber));box-shadow:0 0 12px rgba(255,196,124,.35);transition:width .2s linear}
+.route-boat{position:absolute;left:0%;top:50%;width:19px;height:14px;transform:translate(-50%,-58%);color:var(--amber-hot);filter:drop-shadow(0 0 7px rgba(255,196,124,.45));transition:left .2s linear}
+.route-boat svg{width:100%;height:100%}
+.top-actions{justify-self:end;display:flex;align-items:center;gap:9px}
+.rainlight-pill{
+  height:44px;display:flex;align-items:center;gap:7px;padding:0 13px;border-radius:13px;
+  border:1px solid var(--line-soft);background:rgba(11,20,26,.52);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  font-size:10px;letter-spacing:.08em;color:rgba(246,237,220,.48);
+}
+.rainlight-icon{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;color:#ffcb7c;background:rgba(255,194,115,.1);box-shadow:0 0 14px rgba(255,190,108,.1)}
+.rainlight-icon svg{width:17px;height:17px}
+.rainlight-pill b{font-size:13px;color:var(--amber-hot);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.rainlight-pill i{font-style:normal;font-size:8px;color:rgba(246,237,220,.3);letter-spacing:0}
+.rainlight-pill i span{font-variant-numeric:tabular-nums}
+.rainlight-pill.pop{animation:scorePop .4s ease}
+@keyframes scorePop{35%{transform:translateY(-2px);border-color:rgba(255,201,131,.35)}}
+.icon-btn{
+  width:44px;height:44px;display:grid;place-items:center;border-radius:13px;
+  color:rgba(246,237,220,.68);border:1px solid var(--line-soft);background:rgba(11,20,26,.52);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:.22s ease;
+}
+.icon-btn:hover{color:var(--amber-hot);border-color:rgba(255,196,124,.3)}
+.icon-btn svg{width:20px;height:20px}
+.icon-btn .ico-off{display:none}
+body.muted .icon-btn .ico-on{display:none}
+body.muted .icon-btn .ico-off{display:block}
+
+.stream-badge{
+  position:absolute;left:40px;top:96px;display:flex;align-items:center;gap:7px;
+  padding:7px 11px;border-radius:99px;border:1px solid rgba(246,237,220,.07);
+  background:rgba(8,15,20,.36);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+  font-size:8px;letter-spacing:.14em;color:rgba(246,237,220,.4);opacity:0;transition:opacity .4s ease;
+}
+body.playing .stream-badge{opacity:1}
+.stream-badge i{width:14px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--teal),transparent);position:relative;overflow:hidden}
+.stream-badge i::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.5);transform:translateX(-100%);animation:streamDash 1.8s linear infinite}
+@keyframes streamDash{to{transform:translateX(100%)}}
+.stream-badge.fast{color:rgba(255,206,140,.75);border-color:rgba(255,190,111,.2)}
+.stream-badge.fast i{background:linear-gradient(90deg,var(--amber),transparent);animation:streamBadgePulse .8s ease-in-out infinite alternate}
+@keyframes streamBadgePulse{to{filter:brightness(1.35)}}
+.rival-tag{
+  position:absolute;right:40px;top:96px;display:flex;align-items:center;gap:6px;
+  padding:7px 11px;border-radius:99px;border:1px solid rgba(246,237,220,.07);background:rgba(8,15,20,.36);
+  font-size:8px;letter-spacing:.1em;color:rgba(246,237,220,.4);opacity:0;transition:opacity .4s ease;
+}
+body.playing .rival-tag{opacity:1}
+.rival-tag b{font-weight:600;color:rgba(255,222,177,.58)}
+.rival-arrow{font-size:9px;color:var(--amber);animation:rivalArrow 1.8s ease-in-out infinite}
+@keyframes rivalArrow{50%{transform:translateY(-3px);opacity:.5}}
+.current-banner{
+  position:absolute;left:50%;top:132px;transform:translate(-50%,-6px);z-index:30;
+  display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:99px;
+  border:1px solid rgba(255,196,124,.22);background:rgba(32,24,18,.72);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  color:rgba(255,231,196,.9);font-size:9px;letter-spacing:.12em;
+  opacity:0;transition:opacity .3s ease,transform .3s ease;pointer-events:none;
+}
+.current-banner.show{opacity:1;transform:translate(-50%,0)}
+.current-banner b{font-family:var(--serif);font-size:17px;font-weight:600;letter-spacing:.06em;color:#ffe0ad}
+.current-banner i{width:17px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,203,137,.6))}
+.current-banner i:last-child{transform:scaleX(-1)}
+
+.control-hint{
+  position:absolute;left:50%;bottom:28px;transform:translateX(-50%);
+  display:flex;align-items:center;gap:9px;height:42px;padding:0 15px;border-radius:99px;
+  border:1px solid var(--line-soft);background:rgba(8,15,20,.62);
+  backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);
+  font-size:9px;letter-spacing:.06em;color:rgba(246,237,220,.45);white-space:nowrap;
+  opacity:0;transition:opacity .4s ease;
+}
+body.playing .control-hint{opacity:1}
+.control-hint .keys{display:flex;align-items:center;gap:3px}
+.control-hint kbd{height:20px;min-width:24px;font-size:9px;padding:0 5px;color:rgba(246,237,220,.7)}
+.control-hint em{font-style:normal;opacity:.3;margin:0 2px}
+.control-hint > i{width:1px;height:12px;background:rgba(246,237,220,.1);margin:0 2px}
+.control-hint .hint-soft{color:rgba(246,237,220,.3)}
+.game-toast{
+  position:absolute;left:50%;bottom:84px;transform:translate(-50%,8px);z-index:33;
+  display:flex;align-items:center;gap:7px;padding:9px 15px;border-radius:99px;
+  border:1px solid rgba(246,237,220,.11);background:rgba(8,15,20,.8);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  font-size:9px;letter-spacing:.07em;color:rgba(246,237,220,.7);
+  opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;white-space:nowrap;
+}
+.game-toast.show{opacity:1;transform:translate(-50%,0)}
+.game-toast.warn{color:#ffd7b0;border-color:rgba(255,195,121,.24)}
+.damage-flash{position:absolute;inset:0;z-index:35;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 58%,transparent 36%,rgba(255,130,101,.20) 100%);transition:opacity .1s ease}
+.damage-flash.show{opacity:1;animation:damageFade .45s ease forwards}
+@keyframes damageFade{from{opacity:1}to{opacity:0}}
+.touch-pads{display:none;position:absolute;left:0;right:0;bottom:26px;z-index:36;justify-content:space-between;padding:0 28px;pointer-events:none}
+.touch-pad{
+  width:82px;height:82px;border-radius:50%;pointer-events:auto;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  color:rgba(246,237,220,.58);border:1px solid rgba(246,237,220,.15);
+  background:rgba(9,17,22,.48);backdrop-filter:blur(11px);-webkit-backdrop-filter:blur(11px);
+  transition:.08s ease;
+}
+.touch-pad svg{width:27px;height:27px}
+.touch-pad span{font-size:8px;letter-spacing:.12em;opacity:.5}
+.touch-pad.active,.touch-pad:active{background:rgba(255,196,124,.14);border-color:rgba(255,196,124,.35);color:var(--amber-hot);transform:scale(.97)}
+@media (pointer:coarse){
+  .touch-pads{display:flex}
+  body.playing .control-hint{display:none}
+}
+@media (max-width:1100px){
+  .brand-words{display:none}
+  .brand-mini{padding-right:6px}
+  .route-hud{width:300px}
+  .rainlight-pill > span:not(.rainlight-icon){display:none}
+}
+
+/* ---------- Title ---------- */
+.title-screen{
+  position:absolute;inset:0;z-index:50;overflow:hidden;
+  background:
+    linear-gradient(90deg,rgba(4,10,14,.86) 0%,rgba(4,10,14,.68) 27%,rgba(4,10,14,.18) 58%,rgba(4,10,14,.02) 78%),
+    linear-gradient(180deg,rgba(4,9,13,.4) 0%,transparent 26%,transparent 64%,rgba(4,9,13,.7) 100%);
+  transition:opacity .75s ease;
+}
+.title-screen.is-leaving{opacity:0;pointer-events:none}
+.title-screen::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 28% 53%,rgba(255,188,117,.05),transparent 47%);
+}
+.title-top{position:absolute;left:44px;right:44px;top:33px;display:flex;align-items:center;justify-content:space-between}
+.title-brand{display:flex;align-items:center;gap:11px}
+.title-brand span{
+  width:33px;height:33px;border-radius:9px;display:grid;place-items:center;
+  font-family:var(--serif);font-size:17px;font-weight:800;color:#241a0f;
+  background:linear-gradient(145deg,#ffe4b2,#e9a967 70%,#c9804d);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 5px 16px rgba(0,0,0,.22);
+}
+.title-brand b{font-size:12px;letter-spacing:.14em;color:rgba(246,237,220,.82);font-weight:700}
+.title-brand i{font-family:var(--serif);font-style:normal;font-size:11px;letter-spacing:.1em;color:rgba(246,237,220,.36)}
+.title-chapter{font-size:8px;font-weight:800;letter-spacing:.27em;color:rgba(246,237,220,.4)}
+.title-chapter b{color:rgba(255,196,124,.72);margin:0 5px}
+.title-content{position:absolute;left:91px;bottom:116px;width:710px}
+.title-kicker{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-size:11px;letter-spacing:.18em;color:rgba(246,237,220,.47);margin-bottom:20px}
+.title-kicker span{width:36px;height:1px;background:linear-gradient(90deg,rgba(255,205,147,.8),transparent)}
+.title-content h1{
+  margin:0;font-family:var(--serif);font-weight:500;font-size:104px;line-height:.96;letter-spacing:.12em;
+  color:#f8efdf;text-shadow:0 16px 60px rgba(0,0,0,.45);
+}
+.title-content h1 span{color:#ffdbab;text-shadow:0 16px 60px rgba(0,0,0,.45),0 0 60px rgba(255,183,111,.09)}
+.title-en{display:flex;align-items:center;gap:16px;margin-top:18px;font-size:9px;font-weight:800;letter-spacing:.43em;color:rgba(255,213,162,.5)}
+.title-en i{height:1px;width:158px;background:linear-gradient(90deg,rgba(255,213,162,.28),transparent)}
+.title-copy{margin:24px 0 0;font-size:14px;line-height:2;letter-spacing:.06em;color:rgba(246,237,220,.58)}
+.title-controls{display:flex;align-items:center;gap:7px;margin-top:24px;font-size:9px;letter-spacing:.12em;color:rgba(246,237,220,.38)}
+.control-key{width:25px;height:25px;display:grid;place-items:center;border-radius:7px;border:1px solid rgba(246,237,220,.15);background:rgba(255,255,255,.035);font-size:11px;color:rgba(246,237,220,.6)}
+.title-controls > span:last-child{margin-left:6px}
+.title-actions{display:flex;align-items:center;gap:20px;margin-top:27px}
+.start-btn{
+  height:61px;min-width:275px;padding:0 21px 0 25px;display:flex;align-items:center;justify-content:space-between;gap:24px;
+  border-radius:14px;color:#251b10;background:linear-gradient(135deg,#ffedcc 0%,#ffce91 58%,#edaa65 100%);
+  box-shadow:0 16px 44px rgba(197,129,67,.18),inset 0 1px 0 rgba(255,255,255,.68);
+  transition:transform .22s ease,box-shadow .22s ease,filter .22s ease;
+}
+.start-btn span{font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:.1em;white-space:nowrap}
+.start-btn kbd{color:rgba(37,27,16,.44);background:rgba(37,27,16,.08);border-color:rgba(37,27,16,.12);box-shadow:none;min-width:48px}
+.start-btn:hover{transform:translateY(-2px);filter:brightness(1.035);box-shadow:0 22px 50px rgba(197,129,67,.25),inset 0 1px 0 rgba(255,255,255,.7)}
+.start-btn:active{transform:translateY(0) scale(.995)}
+.title-meta{font-size:9px;letter-spacing:.09em;color:rgba(246,237,220,.3)}
+.title-best{margin:16px 0 0;font-size:9px;letter-spacing:.11em;color:rgba(246,237,220,.3)}
+.title-best b{color:rgba(255,210,157,.78);font-weight:700}
+.title-foot{
+  position:absolute;left:91px;right:76px;bottom:34px;display:flex;align-items:center;gap:17px;
+  font-size:8px;letter-spacing:.19em;color:rgba(246,237,220,.26);font-weight:700;
+}
+.title-foot-line{height:1px;flex:1;background:linear-gradient(90deg,rgba(246,237,220,.13),transparent)}
+.title-foot > span:last-child{font-family:var(--serif);letter-spacing:.1em;color:rgba(246,237,220,.32)}
+
+/* ---------- Ending cinematic ---------- */
+.ending-cinema{position:absolute;inset:0;z-index:60;pointer-events:none}
+.letterbox{position:absolute;left:0;right:0;height:0;background:#04090c;transition:height .9s cubic-bezier(.2,.8,.2,1)}
+.letterbox.top{top:0}
+.letterbox.bottom{bottom:0}
+.ending-cinema.show .letterbox{height:74px}
+.ending-caption{
+  position:absolute;left:78px;bottom:104px;max-width:780px;
+  font-family:var(--serif);font-size:23px;letter-spacing:.08em;line-height:1.8;color:rgba(246,237,220,.82);
+  text-shadow:0 4px 26px rgba(0,0,0,.7);opacity:0;transform:translateY(8px);
+  transition:opacity .45s ease,transform .45s ease;
+}
+.ending-caption.show{opacity:1;transform:none}
+.ending-caption b{font-weight:600;color:#ffe0b0}
+.ending-caption span{display:block;margin-top:6px;font-family:var(--sans);font-size:9px;letter-spacing:.16em;color:rgba(246,237,220,.35)}
+body.ending .control-hint,body.ending .touch-pads{display:none}
+
+/* ---------- Result paper card ---------- */
+.result-screen{
+  position:absolute;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+  background:rgba(3,8,11,.62);backdrop-filter:blur(8px) saturate(.9);-webkit-backdrop-filter:blur(8px) saturate(.9);
+  animation:overlayIn .35s ease both;
+}
+@keyframes overlayIn{from{opacity:0}to{opacity:1}}
+.result-card{
+  position:relative;width:1080px;min-height:640px;display:grid;grid-template-columns:43% 57%;
+  overflow:hidden;border-radius:19px;background:var(--paper);
+  box-shadow:0 42px 120px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.13);
+  animation:cardIn .55s cubic-bezier(.18,.82,.25,1) both;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.985)}to{opacity:1;transform:none}}
+.result-card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='.35'/%3E%3C/svg%3E");
+}
+.result-art{position:relative;overflow:hidden;background:#0e1a20;border-right:1px solid rgba(38,51,57,.22)}
+.ending-painting{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.result-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,10,14,.06),transparent 55%,rgba(4,10,14,.72) 100%)}
+.result-art-label{position:absolute;left:28px;bottom:25px;z-index:2;font-size:8px;letter-spacing:.26em;color:rgba(246,237,220,.38);font-weight:700}
+.result-body{position:relative;z-index:2;padding:36px 44px 30px;display:flex;flex-direction:column;color:var(--ink-text)}
+.result-topline{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.eyebrow{display:block;font-size:8px;font-weight:800;letter-spacing:.24em;color:rgba(246,237,220,.4);line-height:1.4}
+.result-body .eyebrow{color:#8b928d;letter-spacing:.22em}
+.result-stamp{
+  display:inline-block;padding:5px 8px;border:1px solid rgba(38,51,57,.24);border-radius:4px;
+  font-family:var(--serif);font-size:9px;letter-spacing:.2em;color:rgba(38,51,57,.42);transform:rotate(3deg);
+}
+.result-body h2{
+  margin:21px 0 0;font-family:var(--serif);font-size:49px;font-weight:600;line-height:1.15;
+  letter-spacing:.07em;color:#26333a;
+}
+.result-lead{margin:15px 0 0;font-size:12px;line-height:1.9;letter-spacing:.03em;color:#687370}
+.result-story{margin-top:24px;padding-top:21px;border-top:1px solid rgba(38,51,57,.14);display:flex;flex-direction:column;gap:14px}
+.result-story p{
+  position:relative;margin:0;padding-left:22px;font-family:var(--serif);
+  font-size:15px;line-height:1.8;letter-spacing:.04em;color:#3d4a4c;
+}
+.result-story p i{position:absolute;left:2px;top:.72em;width:7px;height:7px;border-radius:50%;border:1px solid rgba(38,51,57,.32)}
+.result-story p i::after{content:"";position:absolute;inset:2px;border-radius:50%;background:rgba(38,51,57,.55)}
+.result-body blockquote{
+  margin:22px 0 0;padding:0 0 0 16px;border-left:2px solid rgba(188,130,76,.44);
+  font-family:var(--serif);font-size:16px;line-height:1.7;letter-spacing:.04em;color:#9a6d45;
+}
+.result-stats{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;
+  margin-top:23px;padding:17px 0;border-top:1px solid rgba(38,51,57,.13);border-bottom:1px solid rgba(38,51,57,.13);
+}
+.result-stats > div{display:flex;flex-direction:column;gap:7px}
+.result-stats span{font-size:8px;letter-spacing:.14em;color:#8d9690}
+.result-stats b{font-size:23px;font-weight:700;letter-spacing:.01em;color:#2d3b3f;font-variant-numeric:tabular-nums}
+.result-stats b i{font-style:normal;font-family:var(--sans);font-size:23px}
+.result-stats b em{font-style:normal;font-family:var(--sans);font-size:8px;font-weight:600;color:#8d9690;letter-spacing:.05em;margin-left:1px}
+.result-actions{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:22px}
+.btn{height:50px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:18px;padding:0 22px;font-size:12px;font-weight:800;letter-spacing:.08em;transition:.22s ease}
+.btn-primary{min-width:186px;color:#f7eddb;background:#26343a;box-shadow:0 10px 24px rgba(30,42,47,.14)}
+.btn-primary:hover{transform:translateY(-1px);background:#304249;box-shadow:0 15px 28px rgba(30,42,47,.2)}
+.btn-primary kbd{color:rgba(247,237,219,.5);background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.11);box-shadow:none}
+.btn-ghost{color:#566361;border:1px solid rgba(38,51,57,.2);background:rgba(255,255,255,.14)}
+.btn-ghost:hover{color:#26333a;border-color:rgba(38,51,57,.36);background:rgba(255,255,255,.3)}
+.result-note{margin:17px 0 0;font-size:8px;letter-spacing:.08em;color:#929b95;line-height:1.6}
+
+/* ---------- Rotate ---------- */
+.rotate-notice{
+  position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;
+  background:rgba(4,9,12,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.rotate-notice.show{display:flex}
+.rotate-card{
+  width:min(82vw,340px);padding:29px 24px 24px;border-radius:19px;text-align:center;
+  border:1px solid var(--line);background:linear-gradient(150deg,rgba(20,32,39,.96),rgba(8,15,20,.98));
+}
+.rotate-phone{width:53px;height:84px;margin:0 auto 20px;border:1.5px solid rgba(246,237,220,.5);border-radius:10px;position:relative;transform:rotate(-90deg);animation:rotateHint 2.6s ease-in-out infinite}
+.rotate-phone i{position:absolute;left:50%;bottom:6px;width:13px;height:2px;border-radius:2px;background:rgba(246,237,220,.4);transform:translateX(-50%)}
+@keyframes rotateHint{0%,25%{transform:rotate(-90deg)}65%,100%{transform:rotate(0)}}
+.rotate-card b{font-family:var(--serif);font-size:23px;letter-spacing:.08em;font-weight:600}
+.rotate-card p{margin:9px 0 19px;font-size:10px;line-height:1.7;color:var(--cream-faint)}
+.rotate-card button{height:38px;padding:0 20px;border-radius:9px;border:1px solid var(--line);color:rgba(246,237,220,.66);font-size:10px;letter-spacing:.1em}
+.rotate-card button:hover{color:var(--cream);border-color:rgba(246,237,220,.28)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;scroll-behavior:auto !important}
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage" aria-label="雨巷纸船小游戏">
+    <canvas id="game"></canvas>
+    <div id="sceneFx"></div>
+    <div id="filmGrain"></div>
+
+    <div id="hud">
+      <header class="topbar ui-block">
+        <div class="brand-mini">
+          <span class="brand-stamp">吉</span>
+          <span class="brand-words"><b>小吉的记忆</b><i>雨巷 · 纸船</i></span>
+        </div>
+        <div class="route-hud" aria-label="漂流进度">
+          <div class="route-head"><span>雨巷</span><b id="progressText">0%</b><span>宽水</span></div>
+          <div class="route-track">
+            <i id="progressFill"></i>
+            <span id="progressBoat" class="route-boat">
+              <svg viewBox="0 0 22 16" aria-hidden="true"><path d="M2 10h18l-4 5H6Z" fill="currentColor"/><path d="M7 10 11 2l4 8Z" fill="currentColor" opacity=".55"/></svg>
+            </span>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div id="scorePill" class="rainlight-pill">
+            <span class="rainlight-icon">
+              <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2.5c2.9 3.8 5.5 6.7 5.5 10a5.5 5.5 0 1 1-11 0c0-3.3 2.6-6.2 5.5-10Z" fill="currentColor"/><path d="M8.7 13.2c.3-1.4 1.2-2.5 2.3-3.2" fill="none" stroke="#1a2428" stroke-width="1.2" stroke-linecap="round" opacity=".45"/></svg>
+            </span>
+            <span>雨光</span>
+            <b id="scoreCount">0</b>
+            <i>/<span id="scoreTotal">15</span></i>
+          </div>
+          <button id="audioBtn" class="icon-btn" type="button" aria-label="关闭声音" title="声音">
+            <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.2h3.4L12.6 5v14l-4.7-4.2H4.5z" fill="currentColor"/><path d="M16 8.2c1.6 1.8 1.6 5.8 0 7.6M18.9 5.5c3 3.2 3 9.8 0 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.2h3.4L12.6 5v14l-4.7-4.2H4.5z" fill="currentColor"/><path d="m16.2 9.5 4.4 5M20.6 9.5l-4.4 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="streamBadge" class="stream-badge"><i></i><span>水流 · 缓</span></div>
+      <div id="currentBanner" class="current-banner"><i></i><b>水流变急了</b><span>稳住方向</span><i></i></div>
+
+      <div id="rivalTag" class="rival-tag"><span class="rival-arrow">↑</span><b>小布在前面</b></div>
+
+      <div class="touch-pads ui-block">
+        <button id="leftPad" class="touch-pad" type="button" aria-label="向左">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 7 10 16l10 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>左</span>
+        </button>
+        <button id="rightPad" class="touch-pad" type="button" aria-label="向右">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 7 10 9-10 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>右</span>
+        </button>
+      </div>
+
+      <div id="controlHint" class="control-hint">
+        <span class="keys"><kbd>←</kbd><kbd>→</kbd><em>/</em><kbd>A</kbd><kbd>D</kbd></span>
+        <span>控制纸船方向</span>
+        <i></i>
+        <span class="hint-soft">顺着水流，别撞上岸</span>
+      </div>
+
+      <div id="gameToast" class="game-toast" role="status" aria-live="polite"></div>
+      <div id="damageFlash" class="damage-flash"></div>
+    </div>
+
+    <section id="titleScreen" class="title-screen">
+      <div class="title-top">
+        <div class="title-brand"><span>吉</span><b>小吉的记忆</b><i>／ 雨巷番外</i></div>
+        <div class="title-chapter">CHAPTER 2.3 <b>·</b> PAPER BOATS</div>
+      </div>
+      <div class="title-content">
+        <div class="title-kicker"><span></span>雨把整条街，变成一条浅浅的河</div>
+        <h1>雨巷<br><span>纸船</span></h1>
+        <div class="title-en">PAPER BOATS IN THE RAIN<i></i></div>
+        <p class="title-copy">雨水沿着屋檐落下来，汇进街心。<br>小吉放下纸船时，小布的那只已经先漂了出去。</p>
+        <div class="title-controls">
+          <span class="control-key">←</span><span class="control-key">→</span>
+          <span>控制纸船 · 顺流而下</span>
+        </div>
+        <div class="title-actions">
+          <button id="startBtn" class="start-btn" type="button"><span>放船 · 顺流而下</span><kbd>SPACE</kbd></button>
+          <span class="title-meta">约 1 分钟 · 建议横屏 / 开声音</span>
+        </div>
+        <p id="titleBest" class="title-best">最多收集 0 点雨光</p>
+      </div>
+      <div class="title-foot">
+        <span>一段关于雨、纸船和向前的记忆</span>
+        <span class="title-foot-line"></span>
+        <span>小布已经先走了</span>
+      </div>
+    </section>
+
+    <div id="endingCinema" class="ending-cinema hidden" aria-live="polite">
+      <i class="letterbox top"></i>
+      <i class="letterbox bottom"></i>
+      <div id="endingCaption" class="ending-caption"></div>
+    </div>
+
+    <section id="resultScreen" class="result-screen hidden" aria-live="polite">
+      <div class="result-card">
+        <div class="result-art">
+          <svg class="ending-painting" viewBox="0 0 640 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="rWater" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#223943"/><stop offset=".55" stop-color="#182b34"/><stop offset="1" stop-color="#101d24"/>
+              </linearGradient>
+              <linearGradient id="rBank" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#253137"/><stop offset="1" stop-color="#111b20"/>
+              </linearGradient>
+              <radialGradient id="rLight" cx=".5" cy=".5" r=".5">
+                <stop offset="0" stop-color="#ffc777" stop-opacity=".46"/><stop offset="1" stop-color="#ffc777" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="rPaper" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#d9ccb7"/>
+              </linearGradient>
+            </defs>
+            <rect width="640" height="720" fill="#0d181e"/>
+            <path d="M0 0h184c15 98 31 197 37 294 6 98-8 203-21 300-10 42-16 84-18 126H0Z" fill="url(#rBank)"/>
+            <path d="M640 0H480c-18 98-36 202-40 304-4 105 13 213 29 314 8 34 12 68 14 102h157Z" fill="url(#rBank)"/>
+            <path d="M184 0c15 98 31 197 37 294 6 98-8 203-21 300-10 42-16 84-18 126h302c2-44-7-92-15-135-14-75-25-152-21-229 4-96 24-186 42-356Z" fill="url(#rWater)"/>
+            <g opacity=".4" stroke="#819ba4" stroke-width="1">
+              <path d="M214 82c41 5 106 5 160 1M231 231c55 6 111 5 157-2M264 375c38 5 77 4 110-1M203 533c55 8 108 6 153 0M252 635c36 4 73 4 108-1"/>
+            </g>
+            <g fill="none" stroke="#b5d1d7" stroke-width="1" opacity=".18">
+              <path d="M80 91c29 19 70 23 99 9M494 189c-30 15-70 14-96 3M57 320c31 11 66 12 92 1M499 452c-34 9-72 7-99-3M83 591c27 15 69 16 100 4M473 644c-27 11-58 13-89 7"/>
+            </g>
+            <g transform="translate(261 523) rotate(-8)">
+              <ellipse cx="2" cy="47" rx="66" ry="14" fill="#061015" opacity=".38"/>
+              <path d="M-59 12 34 66 56 12Z" fill="#f0e6d6" opacity=".055"/>
+              <path d="M-65 9H64L43 42H-43Z" fill="url(#rPaper)"/>
+              <path d="M-58 10H56L48 23H-49Z" fill="#fffaf0" opacity=".32"/>
+              <path d="M-49 8 -9 -46 3 8Z" fill="#fcf7ec"/>
+              <path d="M-9-46 -3 8 -24 8Z" fill="#e4d8c6"/>
+              <path d="M7 8 31 -25 52 8Z" fill="#f4ebdc"/>
+              <path d="M31-25 41 8 30 8Z" fill="#d6c9b6"/>
+              <path d="M-7-42V8M-49 8H52M-31 27H18" fill="none" stroke="#a99d8c" stroke-width="1.7" opacity=".66"/>
+              <path d="M-65 9c-18 4-32 11-45 22" fill="none" stroke="#d5e7e8" stroke-width="1.2" opacity=".18"/>
+              <ellipse cx="1" cy="49" rx="90" ry="12" fill="none" stroke="#b9d2d0" stroke-width="1" opacity=".17"/>
+            </g>
+            <g transform="translate(409 281) scale(.7) rotate(8)" opacity=".85">
+              <ellipse cx="2" cy="47" rx="64" ry="13" fill="#061015" opacity=".34"/>
+              <path d="M-65 9H64L43 42H-43Z" fill="url(#rPaper)"/>
+              <path d="M-49 8 -9 -46 3 8Z" fill="#fcf7ec"/>
+              <path d="M-9-46 -3 8 -24 8Z" fill="#e4d8c6"/>
+              <path d="M7 8 31 -25 52 8Z" fill="#f4ebdc"/>
+              <path d="M31-25 41 8 30 8Z" fill="#d6c9b6"/>
+              <path d="M-7-42V8M-49 8H52M-31 27H18" fill="none" stroke="#a99d8c" stroke-width="1.7" opacity=".66"/>
+              <ellipse cx="1" cy="49" rx="86" ry="11" fill="none" stroke="#b9d2d0" stroke-width="1" opacity=".13"/>
+            </g>
+            <g>
+              <ellipse cx="120" cy="377" rx="190" ry="160" fill="url(#rLight)" opacity=".55"/>
+              <ellipse cx="526" cy="555" rx="170" ry="130" fill="url(#rLight)" opacity=".33"/>
+              <g stroke="#f5d8a7" stroke-width="1" opacity=".28">
+                <path d="M118 444v88M104 456v65M135 461v62"/>
+                <path d="M522 612v56M537 602v78M508 620v48"/>
+              </g>
+            </g>
+            <g fill="#f7dfb6" opacity=".52">
+              <circle cx="31" cy="109" r="2"/><circle cx="601" cy="162" r="1.5"/><circle cx="51" cy="249" r="1.2"/><circle cx="562" cy="341" r="2.1"/><circle cx="67" cy="487" r="1.4"/>
+            </g>
+            <g stroke="#b7d5dc" stroke-width="1" opacity=".22">
+              <path d="M88 48 71 105M184 198l-18 55M510 87l-15 51M475 272l-19 61M105 432l-17 58M548 411l-18 62M207 617l-15 45"/>
+            </g>
+            <path d="M0 690h640" stroke="#0a1418" stroke-width="30" opacity=".35"/>
+          </svg>
+          <span class="result-art-label">雨巷尽头 · 宽水</span>
+        </div>
+        <div class="result-body">
+          <div class="result-topline">
+            <span class="eyebrow">THE WATER OPENS</span>
+            <span class="result-stamp">顺流而下</span>
+          </div>
+          <h2>水面变宽了</h2>
+          <p class="result-lead">两艘纸船漂出雨巷，水面忽然安静下来。</p>
+          <div class="result-story">
+            <p><i></i>小吉的小船撞上左岸，轻轻停住。</p>
+            <p><i></i>小布的小船顺着最后一阵水流，漂到了前面。</p>
+          </div>
+          <blockquote>“小吉——前面是河！”</blockquote>
+          <div class="result-stats">
+            <div><span>拾到雨光</span><b><i id="finalScore">0</i> <em>点</em></b></div>
+            <div><span>轻轻碰撞</span><b><i id="finalHits">0</i> <em>次</em></b></div>
+            <div><span>漂流用时</span><b><i id="finalTime">0:00</i></b></div>
+          </div>
+          <div class="result-actions">
+            <button id="retryBtn" class="btn btn-primary" type="button"><span>再漂一次</span><kbd>SPACE</kbd></button>
+            <button id="finishBtn" class="btn btn-ghost" type="button">收好纸船</button>
+          </div>
+          <p class="result-note">小布先漂到了前面。水声把剩下的话盖住了。</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div id="rotateNotice" class="rotate-notice">
+    <div class="rotate-card">
+      <div class="rotate-phone"><i></i></div>
+      <b>把屏幕横过来</b>
+      <p>雨巷有点长，横屏才看得清前面的水流。</p>
+      <button id="rotateContinue" type="button">仍然继续</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------ *
+   *  雨巷纸船 · 小吉的记忆
+   *  俯视跟随视角 / Canvas 手绘雨巷 / 原生 JavaScript
+   * ------------------------------------------------------------------ */
+
+  const W = 1600;
+  const H = 900;
+  const PLAYER_SCREEN_Y = 650;
+  const END_Y = 12300;
+  const TOTAL_RAINLIGHT = 15;
+  const COLLECTION_KEY = 'xiaoji.paperboat.best.v1';
+  const MUTE_KEY = 'xiaoji.paperboat.muted.v1';
+  const RAPIDS = [
+    { start: 3300, end: 4900 },
+    { start: 7750, end: 9180 },
+    { start: 10320, end: 11320 }
+  ];
+
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (a, b, x) => {
+    const t = clamp((x - a) / (b - a), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  DOM refs
+   * ------------------------------------------------------------------ */
+  const el = {
+    stage: $('#stage'),
+    canvas: $('#game'),
+    hud: $('#hud'),
+    title: $('#titleScreen'),
+    startBtn: $('#startBtn'),
+    titleBest: $('#titleBest'),
+    progressText: $('#progressText'),
+    progressFill: $('#progressFill'),
+    progressBoat: $('#progressBoat'),
+    scorePill: $('#scorePill'),
+    scoreCount: $('#scoreCount'),
+    scoreTotal: $('#scoreTotal'),
+    audioBtn: $('#audioBtn'),
+    streamBadge: $('#streamBadge'),
+    currentBanner: $('#currentBanner'),
+    rivalTag: $('#rivalTag'),
+    controlHint: $('#controlHint'),
+    gameToast: $('#gameToast'),
+    damageFlash: $('#damageFlash'),
+    leftPad: $('#leftPad'),
+    rightPad: $('#rightPad'),
+    endingCinema: $('#endingCinema'),
+    endingCaption: $('#endingCaption'),
+    resultScreen: $('#resultScreen'),
+    finalScore: $('#finalScore'),
+    finalHits: $('#finalHits'),
+    finalTime: $('#finalTime'),
+    retryBtn: $('#retryBtn'),
+    finishBtn: $('#finishBtn'),
+    rotateNotice: $('#rotateNotice'),
+    rotateContinue: $('#rotateContinue')
+  };
+
+  const ctx = el.canvas.getContext('2d');
+  let stageScale = 1;
+  let dpr = 0;
+  let lastFrame = performance.now();
+  let toastTimer = 0;
+  let bannerTimer = 0;
+  let rotateDismissed = false;
+
+  let best = 0;
+  try { best = Math.max(0, Number(localStorage.getItem(COLLECTION_KEY)) || 0); } catch (e) {}
+  let muted = false;
+  try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (e) {}
+
+  const state = {
+    phase: 'title',
+    titleCamY: 830,
+    camY: 0,
+    startedAt: 0,
+    elapsed: 0,
+    runDuration: 0,
+    speed: 180,
+    targetSpeed: 290,
+    score: 0,
+    hits: 0,
+    rapid: 0,
+    wasRapid: false,
+    nearEndShown: false,
+    player: {
+      x: 0, y: 0, vx: 0, angle: 0, bump: 0,
+      bankCooldown: 0, bobPhase: 0, endingBump: false
+    },
+    rival: {
+      x: 0, y: 0, targetY: 0, bobPhase: 1.2
+    },
+    input: { left: false, right: false },
+    shake: 0,
+    damageCooldown: 0,
+    endingTime: 0,
+    endingStep: -1,
+    endingHold: false,
+    endStartedAt: 0,
+    resultAt: 0,
+    pickupsCollected: new Set(),
+    particles: [],
+    ripples: [],
+    floatTexts: [],
+    screenFx: [],
+    bannerCooldown: 0
+  };
+
+  let world = null;
+
+  /* ------------------------------------------------------------------ *
+   *  Path / current
+   * ------------------------------------------------------------------ */
+  function rawCenter(y) {
+    return Math.sin(y * .00083) * 200 +
+      Math.sin(y * .00031 + 1.3) * 185 +
+      Math.sin(y * .0021 + .6) * 24;
+  }
+  const centerZero = rawCenter(0);
+  function centerAt(y) {
+    const t = smoothstep(END_Y - 1200, END_Y, y);
+    return (rawCenter(y) - centerZero) * (1 - t);
+  }
+  function halfWidthAt(y) {
+    const base = 254 +
+      Math.sin(y * .00115 + 1.4) * 22 +
+      Math.sin(y * .00047 + .2) * 13;
+    const t = smoothstep(END_Y - 1600, END_Y, y);
+    return lerp(base, 690, t);
+  }
+  function rapidAt(y) {
+    let v = 0;
+    for (const z of RAPIDS) {
+      if (y < z.start - 260 || y > z.end + 260) continue;
+      const enter = smoothstep(z.start - 260, z.start + 220, y);
+      const leave = 1 - smoothstep(z.end - 220, z.end + 260, y);
+      v = Math.max(v, Math.min(enter, leave));
+    }
+    return clamp(v, 0, 1);
+  }
+  function baseSpeedAt(y) {
+    return 275 + Math.sin(y * .0009 + .4) * 24 + rapidAt(y) * 125;
+  }
+  function screenYFor(worldY, camY) {
+    return PLAYER_SCREEN_Y - (worldY - camY);
+  }
+  function screenXFor(worldX) {
+    return W / 2 + worldX;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  World generation
+   * ------------------------------------------------------------------ */
+  const ROOF_COLORS = ['#2b373d', '#334046', '#263238', '#3a464b', '#2e3a40'];
+  const AWNINGS = [
+    { a: '#dfcfac', b: '#7fa99c' },
+    { a: '#e6d8bf', b: '#b9856f' },
+    { a: '#c8d3c5', b: '#688f89' },
+    { a: '#ddccb1', b: '#a07e68' },
+    { a: '#d8c7a6', b: '#708b80' }
+  ];
+  const SIGN_TEXTS = ['雨具', '杂货', '茶', '米', '修伞'];
+  const OBSTACLE_TYPES = ['stone', 'branch', 'can', 'wrapper'];
+
+  function buildWorld(seed) {
+    const rng = mulberry32(seed);
+    const w = {
+      seed,
+      buildings: [],
+      obstacles: [],
+      pickups: [],
+      flow: [],
+      poles: [],
+      laneMarks: [],
+      crosswalks: [],
+      totalPickups: TOTAL_RAINLIGHT
+    };
+
+    for (let side of [-1, 1]) {
+      let y = 120 + rng() * 100;
+      while (y < END_Y + 900) {
+        const len = 190 + rng() * 100;
+        const depth = 185 + rng() * 110;
+        const lit = rng() < .75;
+        const variant = Math.floor(rng() * 4);
+        const signed = rng() < .16;
+        w.buildings.push({
+          side,
+          y: y + len * .5,
+          len,
+          depth,
+          lit,
+          variant,
+          roof: ROOF_COLORS[Math.floor(rng() * ROOF_COLORS.length)],
+          awning: AWNINGS[Math.floor(rng() * AWNINGS.length)],
+          sign: signed ? SIGN_TEXTS[Math.floor(rng() * SIGN_TEXTS.length)] : '',
+          hasTank: rng() < .34,
+          hasAC: rng() < .62,
+          plants: rng() < .58,
+          litColor: rng() < .76 ? 'warm' : 'cool'
+        });
+        y += len + 14 + rng() * 92;
+      }
+    }
+
+    // Obstacles: always leave a passable gap, denser after the opening.
+    let oy = 780;
+    while (oy < END_Y - 520) {
+      const rapid = rapidAt(oy);
+      const count = oy > 3000 && rng() < (rapid ? .46 : .33) ? 2 : 1;
+      const used = [];
+      for (let i = 0; i < count; i++) {
+        let t;
+        if (count === 1) {
+          t = (rng() * 2 - 1) * .57;
+        } else if (i === 0) {
+          t = -.56 + rng() * .18;
+        } else {
+          t = .34 + rng() * .24;
+        }
+        const x = centerAt(oy) + t * halfWidthAt(oy);
+        const type = OBSTACLE_TYPES[Math.floor(rng() * OBSTACLE_TYPES.length)];
+        const base = {
+          stone: { r: 33 + rng() * 15, scale: 1.25, label: '石头' },
+          branch: { r: 31 + rng() * 8, scale: 1.1, label: '树枝' },
+          can: { r: 21 + rng() * 5, scale: 1, label: '易拉罐' },
+          wrapper: { r: 22 + rng() * 5, scale: 1, label: '漂浮的糖纸' }
+        }[type];
+        w.obstacles.push({
+          type,
+          x, y: oy + rng() * 30,
+          r: base.r,
+          scale: base.scale,
+          label: base.label,
+          rot: rng() * Math.PI * 2,
+          phase: rng() * Math.PI * 2,
+          hit: false
+        });
+        used.push(t);
+      }
+      oy += (rapid ? 290 : 340) + rng() * 110;
+    }
+
+    // Fifteen rainlights, in five short arcs.
+    for (let g = 0; g < 5; g++) {
+      const baseY = 550 + g * 2420 + rng() * 160;
+      for (let i = 0; i < 3; i++) {
+        const y = baseY + i * 92;
+        let x = centerAt(y) + Math.sin(g * .8 + i * 1.15) * halfWidthAt(y) * .38;
+        for (let attempt = 0; attempt < 4; attempt++) {
+          const near = w.obstacles.some(o => Math.abs(o.y - y) < 70 && Math.abs(o.x - x) < 76);
+          if (!near) break;
+          x += Math.cos(attempt * 2.1 + g) * 84;
+        }
+        w.pickups.push({
+          x, y,
+          phase: rng() * Math.PI * 2,
+          collected: false
+        });
+      }
+    }
+    w.totalPickups = w.pickups.length;
+
+    // Water surface streaks in screen space; their x is resolved against the path.
+    for (let i = 0; i < 105; i++) {
+      w.flow.push({
+        sy: rng() * (H + 120) - 60,
+        t: rng() * 1.7 - .85,
+        len: 18 + rng() * 58,
+        speed: 28 + rng() * 80,
+        alpha: .035 + rng() * .12,
+        phase: rng() * Math.PI * 2
+      });
+    }
+
+    // Dashed road line underneath the floodwater.
+    for (let y = 200; y < END_Y; y += 210) {
+      w.laneMarks.push({ y, len: 54 + rng() * 35 });
+    }
+    w.crosswalks.push({ y: 5050 }, { y: 9800 });
+
+    // Bits of leaf and blossom drifting on the surface.
+    w.leaves = [];
+    for (let i = 0; i < 110; i++) {
+      w.leaves.push({
+        y: rng() * END_Y,
+        t: rng() * 1.82 - .91,
+        rot: rng() * Math.PI * 2,
+        size: 3 + rng() * 5,
+        color: rng() < .4 ? '#b88a58' : rng() < .7 ? '#829462' : '#a66f57',
+        phase: rng() * 6
+      });
+    }
+
+    // Utility poles and their overhead wires.
+    const poleYs = [720, 2980, 5460, 8030, 10480];
+    poleYs.forEach((y, i) => {
+      w.poles.push({ y, side: i % 2 === 0 ? -1 : 1, phase: rng() * 6 });
+    });
+
+    return w;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Audio
+   * ------------------------------------------------------------------ */
+  class RainAudio {
+    constructor() {
+      this.ctx = null;
+      this.master = null;
+      this.noiseBuf = null;
+      this.rainOn = false;
+      this.dripTimer = null;
+      this.flowGain = null;
+      this._muted = false;
+    }
+
+    init() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      try {
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = this._muted ? 0 : .46;
+        this.master.connect(this.ctx.destination);
+        this.noiseBuf = this.makeNoise(2.4);
+        this.startRain();
+        this.scheduleDrip();
+      } catch (e) {
+        this.ctx = null;
+      }
+    }
+
+    makeNoise(seconds) {
+      const len = Math.floor(this.ctx.sampleRate * seconds);
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        last = (last + .018 * white) / 1.018;
+        data[i] = last * 2.4 + white * .28;
+      }
+      return buf;
+    }
+
+    makeLoop(filterType, freq, q, gain) {
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      src.loop = true;
+      const f = this.ctx.createBiquadFilter();
+      f.type = filterType;
+      f.frequency.value = freq;
+      f.Q.value = q;
+      const g = this.ctx.createGain();
+      g.gain.value = gain;
+      src.connect(f); f.connect(g); g.connect(this.master);
+      src.start(0);
+      return g;
+    }
+
+    startRain() {
+      this.makeLoop('highpass', 1250, .35, .022);
+      this.makeLoop('lowpass', 420, .7, .013);
+      this.flowGain = this.makeLoop('bandpass', 620, .75, .006);
+    }
+
+    scheduleDrip() {
+      if (this.dripTimer) clearTimeout(this.dripTimer);
+      this.dripTimer = setTimeout(() => {
+        if (this.ready()) this.drip();
+        this.scheduleDrip();
+      }, 350 + Math.random() * 1350);
+    }
+
+    ready() {
+      return !!(this.ctx && this.master && !this._muted);
+    }
+
+    setMuted(value) {
+      this._muted = !!value;
+      if (this.master && this.ctx) {
+        const t = this.ctx.currentTime;
+        this.master.gain.cancelScheduledValues(t);
+        this.master.gain.setTargetAtTime(this._muted ? 0 : .46, t, .03);
+      }
+    }
+
+    setFlow(level) {
+      if (!this.flowGain || !this.ctx) return;
+      const t = this.ctx.currentTime;
+      this.flowGain.gain.setTargetAtTime(.004 + level * .022, t, .25);
+    }
+
+    tone(freq, dur, opts) {
+      if (!this.ready()) return;
+      opts = opts || {};
+      const t0 = this.ctx.currentTime + (opts.delay || 0);
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = opts.type || 'sine';
+      osc.frequency.setValueAtTime(Math.max(20, freq), t0);
+      if (opts.slide) osc.frequency.exponentialRampToValueAtTime(Math.max(20, opts.slide), t0 + dur);
+      const peak = opts.gain == null ? .03 : opts.gain;
+      g.gain.setValueAtTime(.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(.0002, peak), t0 + Math.min(.015, dur * .2));
+      g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+      osc.connect(g); g.connect(this.master);
+      osc.start(t0); osc.stop(t0 + dur + .03);
+    }
+
+    noise(dur, type, f1, f2, gain, delay, q) {
+      if (!this.ready()) return;
+      const t0 = this.ctx.currentTime + (delay || 0);
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      const f = this.ctx.createBiquadFilter();
+      f.type = type || 'lowpass';
+      f.Q.value = q == null ? .8 : q;
+      f.frequency.setValueAtTime(Math.max(30, f1), t0);
+      f.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t0 + dur);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(.0002, gain), t0 + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+      src.connect(f); f.connect(g); g.connect(this.master);
+      src.start(t0, Math.random() * .5);
+      src.stop(t0 + dur + .05);
+    }
+
+    ui() { this.tone(610, .04, { gain: .016, type: 'sine' }); }
+    drip() {
+      const f = 750 + Math.random() * 1100;
+      this.tone(f, .07, { gain: .009, type: 'sine', slide: f * .58 });
+      this.noise(.05, 'highpass', 1500, 4200, .004, 0, 1.2);
+    }
+    splash(big) {
+      this.noise(big ? .5 : .25, 'lowpass', 1300, 200, big ? .05 : .022, 0, .7);
+      this.tone(big ? 130 : 190, big ? .35 : .18, { gain: .022, type: 'sine', slide: big ? 55 : 110 });
+    }
+    bump() {
+      this.noise(.23, 'lowpass', 470, 120, .045, 0, .7);
+      this.tone(96, .22, { gain: .035, type: 'sine', slide: 55 });
+      this.noise(.12, 'highpass', 800, 2600, .012, .02, .9);
+    }
+    crumple() {
+      this.noise(.18, 'highpass', 900, 3800, .018, 0, 1.1);
+    }
+    collect(step) {
+      const notes = [523.25, 659.25, 783.99, 880, 1046.5];
+      const f = notes[step % notes.length];
+      this.tone(f, .42, { gain: .026, type: 'triangle' });
+      this.tone(f * 1.5, .35, { gain: .011, type: 'sine', delay: .04 });
+    }
+    rapid() {
+      this.noise(.75, 'bandpass', 300, 1100, .032, 0, .6);
+      this.tone(190, .5, { gain: .012, type: 'sine', slide: 260 });
+    }
+    ending() {
+      [261.63, 329.63, 392, 523.25].forEach((f, i) => {
+        this.tone(f, .9, { gain: .018, type: 'sine', delay: i * .25 });
+      });
+    }
+  }
+  const audio = new RainAudio();
+  audio._muted = muted;
+
+  /* 拾取音效：和骑车那关共用同一条采样（/sfx/pickup.mp3） */
+  let pickupEl = null;
+  function playPickup() {
+    if (muted) return;
+    try {
+      if (!pickupEl) {
+        pickupEl = new Audio('/sfx/pickup.mp3');
+        pickupEl.preload = 'auto';
+        pickupEl.volume = .6;
+      }
+      pickupEl.currentTime = 0;
+      pickupEl.play().catch(function () {});
+    } catch (e) {}
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Canvas setup / sizing
+   * ------------------------------------------------------------------ */
+  function setupCanvas() {
+    const newDpr = Math.min(1.5, window.devicePixelRatio || 1);
+    if (newDpr === dpr) return;
+    dpr = newDpr;
+    el.canvas.width = Math.round(W * dpr);
+    el.canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function scaleStage() {
+    stageScale = Math.min(window.innerWidth / W, window.innerHeight / H) || 1;
+    el.stage.style.setProperty('--stage-scale', stageScale);
+    el.stage.style.transform = `translate(-50%,-50%) scale(${stageScale})`;
+    setupCanvas();
+    updateRotateNotice();
+  }
+
+  function updateRotateNotice() {
+    if (rotateDismissed) {
+      el.rotateNotice.classList.remove('show');
+      return;
+    }
+    el.rotateNotice.classList.toggle('show', window.innerHeight > window.innerWidth * 1.18 && window.innerWidth < 820);
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Drawing helpers
+   * ------------------------------------------------------------------ */
+  function rr(x, y, w, h, r) {
+    const radius = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + w - radius, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+    ctx.lineTo(x + w, y + h - radius);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    ctx.lineTo(x + radius, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+  }
+
+  function buildEdgeSamples(camY) {
+    const samples = [];
+    for (let sy = -60; sy <= H + 80; sy += 24) {
+      const wy = camY + PLAYER_SCREEN_Y - sy;
+      const c = centerAt(wy);
+      const hw = halfWidthAt(wy);
+      samples.push({
+        sy, wy,
+        lx: W / 2 + c - hw,
+        rx: W / 2 + c + hw,
+        cx: W / 2 + c,
+        hw
+      });
+    }
+    return samples;
+  }
+
+  function traceWater(samples) {
+    ctx.beginPath();
+    samples.forEach((p, i) => i ? ctx.lineTo(p.lx, p.sy) : ctx.moveTo(p.lx, p.sy));
+    for (let i = samples.length - 1; i >= 0; i--) ctx.lineTo(samples[i].rx, samples[i].sy);
+    ctx.closePath();
+  }
+
+  function drawSidewalkStrip(samples, side, depth, fill) {
+    const outer = side < 0 ? -80 : W + 80;
+    ctx.beginPath();
+    samples.forEach((p, i) => {
+      const x = side < 0 ? p.lx : p.rx;
+      const ex = side < 0 ? p.lx - depth : p.rx + depth;
+      if (i === 0) ctx.moveTo(x, p.sy);
+      else ctx.lineTo(x, p.sy);
+    });
+    for (let i = samples.length - 1; i >= 0; i--) {
+      const p = samples[i];
+      ctx.lineTo(side < 0 ? p.lx - depth : p.rx + depth, p.sy);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+
+  function drawGroundAndBanks(camY, now) {
+    ctx.fillStyle = '#1b2930';
+    ctx.fillRect(0, 0, W, H);
+
+    const samples = buildEdgeSamples(camY);
+
+    // Broad pavement on both sides.
+    ctx.save();
+    drawSidewalkStrip(samples, -1, 360, '#202f36');
+    drawSidewalkStrip(samples, 1, 360, '#202f36');
+    ctx.restore();
+
+    // Tiled sidewalk band.
+    ctx.save();
+    drawSidewalkStrip(samples, -1, 104, '#334249');
+    drawSidewalkStrip(samples, 1, 104, '#334249');
+    ctx.globalAlpha = .3;
+    ctx.strokeStyle = '#738588';
+    ctx.lineWidth = 1;
+    for (let wy = Math.floor((camY - 300) / 72) * 72; wy < camY + 700; wy += 72) {
+      const sy = screenYFor(wy, camY);
+      const c = centerAt(wy);
+      const hw = halfWidthAt(wy);
+      ctx.beginPath();
+      ctx.moveTo(W / 2 + c - hw - 104, sy);
+      ctx.lineTo(W / 2 + c - hw, sy);
+      ctx.moveTo(W / 2 + c + hw, sy);
+      ctx.lineTo(W / 2 + c + hw + 104, sy);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = .12;
+    for (let wy = Math.floor((camY - 300) / 72) * 72; wy < camY + 700; wy += 144) {
+      const sy = screenYFor(wy, camY);
+      const c = centerAt(wy);
+      const hw = halfWidthAt(wy);
+      ctx.beginPath();
+      ctx.moveTo(W / 2 + c - hw - 104, sy);
+      ctx.lineTo(W / 2 + c - hw - 52, sy + 6);
+      ctx.lineTo(W / 2 + c - hw, sy);
+      ctx.moveTo(W / 2 + c + hw, sy);
+      ctx.lineTo(W / 2 + c + hw + 52, sy + 6);
+      ctx.lineTo(W / 2 + c + hw + 104, sy);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Wet sidewalk stains / muted reflected patches.
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (let i = 0; i < 12; i++) {
+      const wy = camY - 250 + ((i * 271 + (now * .008) % 200) % 1200);
+      const sy = screenYFor(wy, camY);
+      if (sy < -80 || sy > H + 80) continue;
+      const c = centerAt(wy);
+      const hw = halfWidthAt(wy);
+      for (const side of [-1, 1]) {
+        const x = W / 2 + c + side * (hw + 45);
+        const g = ctx.createRadialGradient(x, sy, 2, x, sy, 115);
+        g.addColorStop(0, side < 0 ? 'rgba(255,192,119,.16)' : 'rgba(130,207,195,.09)');
+        g.addColorStop(1, 'rgba(255,190,118,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(x, sy, 115, 39, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    // Curb stones: a light strip with a dark channel edge.
+    ctx.save();
+    ctx.lineJoin = 'round';
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      samples.forEach((p, i) => {
+        const x = side < 0 ? p.lx : p.rx;
+        if (i === 0) ctx.moveTo(x, p.sy);
+        else ctx.lineTo(x, p.sy);
+      });
+      ctx.strokeStyle = 'rgba(6,12,15,.7)';
+      ctx.lineWidth = 20;
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(133,145,139,.48)';
+      ctx.lineWidth = 11;
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(227,230,214,.26)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Wet gutter line along the water.
+    ctx.save();
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      samples.forEach((p, i) => {
+        const x = side < 0 ? p.lx - 10 : p.rx + 10;
+        if (i === 0) ctx.moveTo(x, p.sy);
+        else ctx.lineTo(x, p.sy);
+      });
+      ctx.strokeStyle = 'rgba(7,15,18,.32)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    return samples;
+  }
+
+  function drawBuildings(camY, now) {
+    const visible = world.buildings.filter(b => {
+      const sy = screenYFor(b.y, camY);
+      return sy > -b.len * .7 - 240 && sy < H + b.len * .7 + 240;
+    });
+
+    for (const b of visible) {
+      const sy = screenYFor(b.y, camY);
+      const c = centerAt(b.y);
+      const hw = halfWidthAt(b.y);
+      const anchor = W / 2 + c + b.side * hw;
+      const inner = anchor + b.side * 104;
+      const outer = inner + b.side * b.depth;
+      const roofX = Math.min(inner, outer);
+      const roofW = Math.abs(outer - inner);
+      const y = sy - b.len / 2;
+      const warm = b.litColor === 'warm';
+
+      ctx.save();
+
+      // Soft shadow spilling from the building toward the water.
+      const sh = ctx.createLinearGradient(inner, 0, inner + b.side * 100, 0);
+      sh.addColorStop(0, 'rgba(3,8,11,.42)');
+      sh.addColorStop(.7, 'rgba(3,8,11,.08)');
+      sh.addColorStop(1, 'rgba(3,8,11,0)');
+      ctx.fillStyle = sh;
+      ctx.fillRect(b.side < 0 ? inner : inner, y - 10, b.side < 0 ? 100 : -100, b.len + 20);
+
+      // Roof mass.
+      const roofGrad = ctx.createLinearGradient(roofX, y, roofX + roofW, y + b.len);
+      roofGrad.addColorStop(0, b.roof);
+      roofGrad.addColorStop(.52, b.roof);
+      roofGrad.addColorStop(1, 'rgba(12,21,25,.92)');
+      ctx.fillStyle = roofGrad;
+      rr(roofX, y, roofW, b.len, 3);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(180,194,186,.13)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Roof surface texture: long, faint rain-darkened channels.
+      ctx.globalAlpha = .14;
+      ctx.strokeStyle = '#c2cec8';
+      for (let i = 1; i < 5; i++) {
+        const yy = y + b.len * i / 5;
+        ctx.beginPath();
+        ctx.moveTo(roofX + 11, yy);
+        ctx.lineTo(roofX + roofW - 11, yy);
+        ctx.stroke();
+      }
+      for (let i = 1; i < 3; i++) {
+        const xx = roofX + roofW * i / 3;
+        ctx.beginPath();
+        ctx.moveTo(xx, y + 10);
+        ctx.lineTo(xx, y + b.len - 10);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // Rooftop utility boxes.
+      if (b.hasAC) {
+        const ax = roofX + roofW * .32;
+        const ay = y + b.len * .23;
+        ctx.fillStyle = 'rgba(74,87,89,.9)';
+        rr(ax, ay, 27, 19, 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(7,14,16,.6)';
+        ctx.stroke();
+        ctx.fillStyle = '#253234';
+        ctx.beginPath();
+        ctx.arc(ax + 13.5, ay + 9.5, 5.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(158,174,168,.2)';
+        ctx.lineWidth = .8;
+        for (let i = 0; i < 3; i++) {
+          ctx.beginPath();
+          ctx.moveTo(ax + 5, ay + 5 + i * 4);
+          ctx.lineTo(ax + 22, ay + 5 + i * 4);
+          ctx.stroke();
+        }
+      }
+      if (b.hasTank) {
+        const tx = roofX + roofW * .74;
+        const ty = y + b.len * .68;
+        ctx.fillStyle = 'rgba(53,66,68,.9)';
+        ctx.beginPath();
+        ctx.arc(tx, ty, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(168,186,178,.24)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(tx, ty, 11, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = .3;
+        ctx.fillStyle = '#d1dad0';
+        ctx.beginPath();
+        ctx.ellipse(tx - 4, ty - 4, 5, 2, -.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // Roof gutter and street-side eave.
+      ctx.strokeStyle = 'rgba(7,14,17,.72)';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(inner, y);
+      ctx.lineTo(inner, y + b.len);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(188,200,193,.32)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(inner + b.side * 4, y + 2);
+      ctx.lineTo(inner + b.side * 4, y + b.len - 2);
+      ctx.stroke();
+
+      // A slim shop facade tucked under the eave. The slight 3/4 hint
+      // makes the street feel inhabited even from a top-down camera.
+      const wallW = 27;
+      const wallX = b.side < 0 ? inner - wallW : inner;
+      ctx.fillStyle = b.lit ? 'rgba(77,72,63,.96)' : 'rgba(45,57,61,.96)';
+      ctx.fillRect(wallX, y + 4, wallW, b.len - 8);
+      ctx.strokeStyle = 'rgba(8,14,16,.55)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(wallX + .5, y + 4.5, wallW - 1, b.len - 9);
+      ctx.globalAlpha = .18;
+      ctx.strokeStyle = '#f2e2c9';
+      for (let i = 1; i < 3; i++) {
+        const yy = y + b.len * i / 3;
+        ctx.beginPath();
+        ctx.moveTo(wallX + 4, yy);
+        ctx.lineTo(wallX + wallW - 4, yy);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      if (b.lit) {
+        // Window / door light on the street-facing wall.
+        const wx = wallX + 4;
+        const wy = sy - Math.min(57, b.len * .27);
+        const wh = Math.min(114, b.len * .54);
+        const paneCount = wh > 80 ? 3 : 2;
+        const gap = 7;
+        const paneH = (wh - gap * (paneCount - 1)) / paneCount;
+        ctx.save();
+        for (let p = 0; p < paneCount; p++) {
+          const py = wy + p * (paneH + gap);
+          ctx.shadowColor = warm ? 'rgba(255,188,105,.65)' : 'rgba(125,211,201,.5)';
+          ctx.shadowBlur = 24;
+          ctx.fillStyle = warm ? 'rgba(255,195,112,.92)' : 'rgba(139,219,209,.82)';
+          rr(wx, py, 18, paneH, 1.5);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.globalAlpha = .42;
+          ctx.strokeStyle = 'rgba(38,33,27,.9)';
+          ctx.lineWidth = 1.3;
+          ctx.strokeRect(wx + .7, py + .7, 16.6, paneH - 1.4);
+          ctx.beginPath();
+          ctx.moveTo(wx + 2, py + paneH * .55);
+          ctx.lineTo(wx + 16, py + paneH * .55);
+          ctx.stroke();
+          ctx.globalAlpha = .7;
+          ctx.fillStyle = 'rgba(255,247,220,.85)';
+          ctx.fillRect(wx + 3, py + 3, 3, Math.max(2, paneH - 7));
+          ctx.globalAlpha = 1;
+        }
+        ctx.globalAlpha = .18;
+        ctx.fillStyle = warm ? '#ffd08a' : '#a9ece4';
+        ctx.beginPath();
+        ctx.ellipse(wallX + 24, sy, 40, 78, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Warm pool of light on wet sidewalk.
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const pool = ctx.createRadialGradient(
+          inner + b.side * -48, sy, 4,
+          inner + b.side * -48, sy, 140
+        );
+        pool.addColorStop(0, warm ? 'rgba(255,192,111,.24)' : 'rgba(126,210,201,.14)');
+        pool.addColorStop(.5, warm ? 'rgba(255,180,96,.08)' : 'rgba(126,210,201,.05)');
+        pool.addColorStop(1, 'rgba(255,180,96,0)');
+        ctx.fillStyle = pool;
+        ctx.beginPath();
+        ctx.ellipse(inner + b.side * -48, sy, 145, 72, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // A hanging lamp under some awnings.
+        if (b.variant === 1 || b.variant === 3) {
+          const lx = inner + b.side * -72;
+          const ly = sy - Math.min(26, b.len * .13);
+          ctx.globalAlpha = .28;
+          ctx.strokeStyle = 'rgba(20,28,28,.9)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(inner, ly - 11);
+          ctx.quadraticCurveTo(inner + b.side * -32, ly - 13, lx, ly);
+          ctx.stroke();
+          ctx.globalAlpha = .95;
+          ctx.shadowColor = 'rgba(255,195,112,.9)';
+          ctx.shadowBlur = 22;
+          ctx.fillStyle = '#ffd99b';
+          ctx.beginPath();
+          ctx.arc(lx, ly, 4.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+        ctx.restore();
+      }
+
+      // Striped awning, sitting over the sidewalk.
+      const aw = 76;
+      const ay1 = sy - Math.min(61, b.len * .25);
+      const ah = Math.min(122, b.len * .48);
+      const ax1 = b.side < 0 ? inner + 12 : inner - 12 - aw;
+      const ax2 = ax1 + aw;
+      ctx.save();
+      ctx.globalAlpha = .96;
+      ctx.shadowColor = 'rgba(4,10,12,.25)';
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = b.awning.a;
+      rr(ax1, ay1, aw, ah, 3);
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      rr(ax1, ay1, aw, ah, 3);
+      ctx.clip();
+      ctx.fillStyle = b.awning.b;
+      const stripW = 13;
+      for (let sx = ax1; sx < ax2; sx += stripW * 2) {
+        ctx.fillRect(sx, ay1, stripW, ah);
+      }
+      ctx.globalAlpha = .16;
+      ctx.fillStyle = '#fff5e2';
+      for (let sx = ax1; sx < ax2; sx += stripW * 2) {
+        ctx.fillRect(sx + stripW, ay1, 2, ah);
+      }
+      ctx.globalAlpha = .18;
+      ctx.fillStyle = '#fff8e9';
+      ctx.fillRect(ax1, ay1, aw, 2);
+      ctx.restore();
+
+      // Scalloped edge hanging over the walkway.
+      ctx.globalAlpha = .75;
+      ctx.strokeStyle = b.awning.a;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let yy = ay1; yy <= ay1 + ah; yy += 8) {
+        const xEdge = b.side < 0 ? ax2 - 1 : ax1 + 1;
+        ctx.moveTo(xEdge, yy);
+        ctx.quadraticCurveTo(xEdge + b.side * -5, yy + 4, xEdge, yy + 8);
+      }
+      ctx.stroke();
+
+      // Warm strip light under the shop's awning.
+      if (b.lit) {
+        const edge = b.side < 0 ? ax2 - 2 : ax1 + 2;
+        ctx.globalAlpha = .92;
+        ctx.shadowColor = warm ? 'rgba(255,196,112,.9)' : 'rgba(142,226,216,.75)';
+        ctx.shadowBlur = 16;
+        ctx.strokeStyle = warm ? 'rgba(255,215,146,.95)' : 'rgba(173,244,234,.9)';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(edge, ay1 + 7);
+        ctx.lineTo(edge, ay1 + ah - 7);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+      ctx.globalAlpha = 1;
+
+      // Plants and a small crate near the curb.
+      if (b.plants) {
+        for (let i = 0; i < 3; i++) {
+          const px = anchor + b.side * (19 + i * 13);
+          const py = sy + b.len * .24 - i * 12;
+          ctx.fillStyle = i === 1 ? '#5f7b60' : '#4b6c55';
+          ctx.beginPath();
+          ctx.arc(px, py, 5 + i * .6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(250,238,208,.16)';
+          ctx.beginPath();
+          ctx.arc(px - 2, py - 2, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#94755b';
+          ctx.fillRect(px - 4, py + 5, 8, 6);
+        }
+      }
+
+      // Light bloom spilling over the awning and the wet walkway.
+      if (b.lit) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const lightX = inner + b.side * -64;
+        const lightY = sy + 4;
+        const bloom = ctx.createRadialGradient(lightX, lightY, 3, lightX, lightY, 126);
+        bloom.addColorStop(0, warm ? 'rgba(255,197,112,.3)' : 'rgba(126,216,207,.2)');
+        bloom.addColorStop(.34, warm ? 'rgba(255,178,94,.15)' : 'rgba(117,204,198,.09)');
+        bloom.addColorStop(1, 'rgba(255,170,87,0)');
+        ctx.fillStyle = bloom;
+        ctx.beginPath();
+        ctx.ellipse(lightX, lightY, 128, 62, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // A warm strip of window light along the shopfront.
+        const lightStripX = b.side < 0 ? inner + 6 : inner - 20;
+        const lightStrip = ctx.createLinearGradient(inner, 0, inner + b.side * -92, 0);
+        lightStrip.addColorStop(0, warm ? 'rgba(255,210,135,.5)' : 'rgba(152,227,218,.34)');
+        lightStrip.addColorStop(1, 'rgba(255,183,96,0)');
+        ctx.fillStyle = lightStrip;
+        ctx.fillRect(b.side < 0 ? inner : inner - 92, sy - Math.min(46, b.len * .24), 92, Math.min(92, b.len * .48));
+
+        // Two small lanterns at a few shopfronts.
+        if (b.variant === 0 || b.variant === 2) {
+          for (let li = 0; li < 2; li++) {
+            const lx = inner + b.side * (-75 - li * 14);
+            const ly = sy + (li ? 34 : -42);
+            ctx.shadowColor = 'rgba(255,178,93,.9)';
+            ctx.shadowBlur = 24;
+            ctx.fillStyle = 'rgba(255,211,143,.95)';
+            ctx.beginPath();
+            ctx.arc(lx, ly, 3.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.globalAlpha = .15;
+            ctx.strokeStyle = 'rgba(255,207,132,.9)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(lx - 6, ly + 1);
+            ctx.lineTo(lx + 6, ly + 1);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+        }
+        ctx.restore();
+      }
+
+      // A thin wet edge between building and walkway.
+      ctx.globalAlpha = .55;
+      ctx.strokeStyle = 'rgba(9,16,18,.8)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(inner, y);
+      ctx.lineTo(inner, y + b.len);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawSigns(camY, now) {
+    for (const b of world.buildings) {
+      if (!b.sign) continue;
+      const sy = screenYFor(b.y, camY);
+      if (sy < -120 || sy > H + 120) continue;
+      const c = centerAt(b.y);
+      const hw = halfWidthAt(b.y);
+      const anchor = W / 2 + c + b.side * hw;
+      const sx = anchor + b.side * 19;
+      const w = 72;
+      const h = 27;
+      const x = b.side < 0 ? sx : sx - w;
+      const y = sy - b.len * .18;
+      ctx.save();
+      ctx.globalAlpha = .82;
+      ctx.shadowColor = 'rgba(255,192,113,.18)';
+      ctx.shadowBlur = 15;
+      ctx.fillStyle = '#24423d';
+      rr(x, y, w, h, 3);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(165,190,163,.3)';
+      ctx.lineWidth = .8;
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(246,226,183,.7)';
+      ctx.font = '15px "Songti SC","STSong","Noto Serif SC",serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(b.sign, x + w / 2, y + h / 2 + 1);
+      ctx.globalAlpha = .3;
+      ctx.strokeStyle = 'rgba(12,22,21,.9)';
+      ctx.beginPath();
+      ctx.moveTo(b.side < 0 ? x + w : x, y + h / 2);
+      ctx.lineTo(anchor, y + h / 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawWater(camY, now, dt, samples) {
+    ctx.save();
+    traceWater(samples);
+    ctx.clip();
+
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#2b4853');
+    grad.addColorStop(.38, '#233e49');
+    grad.addColorStop(.7, '#1a313b');
+    grad.addColorStop(1, '#13262f');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Sky reflection in the middle of the water.
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, 'rgba(191,215,213,.12)');
+    sky.addColorStop(.4, 'rgba(170,199,201,.04)');
+    sky.addColorStop(1, 'rgba(170,199,201,0)');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+
+    // Broad soft current bands.
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (let i = 0; i < 4; i++) {
+      const phase = now * .00016 + i * 1.3;
+      const x = W / 2 + Math.sin(phase * 2.1 + i) * 300;
+      const g = ctx.createLinearGradient(x - 240, 0, x + 240, 0);
+      g.addColorStop(0, 'rgba(166,198,198,0)');
+      g.addColorStop(.5, 'rgba(160,197,197,.025)');
+      g.addColorStop(1, 'rgba(166,198,198,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.restore();
+
+    // City light reflections.
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const b of world.buildings) {
+      if (!b.lit) continue;
+      const sy = screenYFor(b.y, camY);
+      if (sy < -180 || sy > H + 180) continue;
+      const c = centerAt(b.y);
+      const hw = halfWidthAt(b.y);
+      const bank = W / 2 + c + b.side * hw;
+      const x = bank + b.side * -31;
+      const warm = b.litColor === 'warm';
+      const color = warm ? '255,188,106' : '113,205,193';
+      const g = ctx.createRadialGradient(x, sy + b.len * .25, 0, x, sy + b.len * .25, 110);
+      g.addColorStop(0, `rgba(${color},.22)`);
+      g.addColorStop(.45, `rgba(${color},.085)`);
+      g.addColorStop(1, `rgba(${color},0)`);
+      ctx.fillStyle = g;
+      ctx.save();
+      ctx.translate(x, sy + b.len * .26);
+      ctx.scale(.62, 2.5);
+      ctx.beginPath();
+      ctx.arc(0, 0, 100, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Long, broken reflection band reaching into the water.
+      const beam = ctx.createLinearGradient(0, sy - 20, 0, sy + 330);
+      beam.addColorStop(0, `rgba(${color},.17)`);
+      beam.addColorStop(.34, `rgba(${color},.1)`);
+      beam.addColorStop(1, `rgba(${color},0)`);
+      ctx.fillStyle = beam;
+      ctx.fillRect(x - 26, sy - 20, 52, 340);
+
+      ctx.globalAlpha = .28;
+      ctx.strokeStyle = `rgb(${color})`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const yy = sy + b.len * .02 + i * 12;
+        const w = i < 5 ? 22 : 12;
+        ctx.moveTo(x - w + Math.sin(now * .001 + i) * 7, yy);
+        ctx.lineTo(x + w + Math.sin(now * .001 + i) * 7, yy + 3);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+
+    // Dashed road marking under the water.
+    ctx.save();
+    ctx.globalAlpha = .105;
+    ctx.strokeStyle = '#f0ecdf';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([22, 26]);
+    for (const mark of world.laneMarks) {
+      const sy = screenYFor(mark.y, camY);
+      if (sy < -90 || sy > H + 90) continue;
+      const c = centerAt(mark.y);
+      const slope = (centerAt(mark.y + 12) - centerAt(mark.y - 12)) / 24;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 + c - slope * mark.len * .5, sy + mark.len * .5);
+      ctx.lineTo(W / 2 + c + slope * mark.len * .5, sy - mark.len * .5);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Crosswalk bands.
+    ctx.save();
+    ctx.globalAlpha = .08;
+    ctx.fillStyle = '#f2e6d1';
+    for (const cw of world.crosswalks) {
+      const sy = screenYFor(cw.y, camY);
+      if (sy < -100 || sy > H + 100) continue;
+      const c = centerAt(cw.y);
+      const hw = halfWidthAt(cw.y);
+      for (let i = 0; i < 5; i++) {
+        const yy = sy + (i - 2) * 18;
+        ctx.fillRect(W / 2 + c - hw * .84, yy, hw * 1.68, 6);
+      }
+    }
+    ctx.restore();
+
+    // Water flow streaks.
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (const f of world.flow) {
+      const wy = camY + PLAYER_SCREEN_Y - f.sy;
+      const c = centerAt(wy);
+      const hw = halfWidthAt(wy);
+      const x = W / 2 + c + f.t * (hw - 35);
+      const rapid = rapidAt(wy);
+      const a = f.alpha * 1.55 * (1 + rapid * 1.45) * (.55 + .45 * Math.sin(now * .001 + f.phase));
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = rapid > .3 ? 'rgba(242,245,229,.95)' : 'rgba(207,227,223,.85)';
+      ctx.lineWidth = rapid > .35 ? 1.4 : 1;
+      const slope = (centerAt(wy + 10) - centerAt(wy - 10)) / 20;
+      ctx.beginPath();
+      ctx.moveTo(x, f.sy);
+      ctx.quadraticCurveTo(x + slope * 12, f.sy - f.len * .5, x + slope * f.len, f.sy - f.len);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Foam near banks.
+    ctx.save();
+    ctx.globalAlpha = .19;
+    ctx.strokeStyle = 'rgba(242,245,233,.8)';
+    ctx.lineWidth = 1.1;
+    for (let i = 0; i < 22; i++) {
+      const wy = camY - 180 + i * 52 + Math.sin(i * 3.2) * 20;
+      const sy = screenYFor(wy, camY);
+      if (sy < -40 || sy > H + 40) continue;
+      const c = centerAt(wy);
+      const hw = halfWidthAt(wy);
+      for (const side of [-1, 1]) {
+        const x = W / 2 + c + side * (hw - 10);
+        ctx.beginPath();
+        ctx.ellipse(x + side * 3, sy, 13 + (i % 4) * 3, 2.2, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // Drifting leaves.
+    ctx.save();
+    for (const leaf of world.leaves) {
+      const sy = screenYFor(leaf.y, camY);
+      if (sy < -30 || sy > H + 30) continue;
+      const c = centerAt(leaf.y);
+      const hw = halfWidthAt(leaf.y);
+      const x = W / 2 + c + leaf.t * (hw - 34);
+      const bob = Math.sin(now * .0018 + leaf.phase) * 2;
+      ctx.save();
+      ctx.translate(x, sy + bob);
+      ctx.rotate(leaf.rot + Math.sin(now * .0007 + leaf.phase) * .15);
+      ctx.globalAlpha = .42;
+      ctx.fillStyle = leaf.color;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, leaf.size, leaf.size * .42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = .22;
+      ctx.strokeStyle = '#f2e6cf';
+      ctx.lineWidth = .7;
+      ctx.beginPath();
+      ctx.moveTo(-leaf.size, 0);
+      ctx.lineTo(leaf.size, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // Rain rings.
+    drawRipples();
+
+    ctx.restore();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Draw obstacles, pickups, boats
+   * ------------------------------------------------------------------ */
+  function drawObstacle(o, x, sy, now) {
+    const bob = Math.sin(now * .002 + o.phase) * 2;
+    ctx.save();
+    ctx.translate(x, sy + bob);
+    ctx.rotate(o.rot + Math.sin(now * .0006 + o.phase) * .05);
+
+    // soft surface ripple
+    ctx.save();
+    ctx.globalAlpha = .17;
+    ctx.strokeStyle = 'rgba(184,208,204,.7)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(0, 15, o.r * 1.25, o.r * .28, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    if (o.type === 'stone') {
+      const s = o.r;
+      ctx.shadowColor = 'rgba(1,8,11,.5)';
+      ctx.shadowBlur = 9;
+      ctx.fillStyle = '#3c484b';
+      ctx.beginPath();
+      ctx.moveTo(-s * .95, -s * .05);
+      ctx.bezierCurveTo(-s * .8, -s * .7, -s * .1, -s * .95, s * .55, -s * .55);
+      ctx.bezierCurveTo(s * .96, -s * .2, s * .9, s * .52, s * .2, s * .7);
+      ctx.bezierCurveTo(-s * .6, s * .82, -s * 1.02, s * .28, -s * .95, -s * .05);
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      const gg = ctx.createLinearGradient(-s, -s, s, s);
+      gg.addColorStop(0, 'rgba(151,168,166,.38)');
+      gg.addColorStop(.5, 'rgba(92,109,109,.16)');
+      gg.addColorStop(1, 'rgba(14,25,29,.1)');
+      ctx.fillStyle = gg;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(8,16,19,.35)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.globalAlpha = .38;
+      ctx.fillStyle = '#d3dfd6';
+      ctx.beginPath();
+      ctx.ellipse(-s * .28, -s * .38, s * .22, s * .1, -.35, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (o.type === 'branch') {
+      ctx.strokeStyle = '#594a3b';
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-o.r, 8);
+      ctx.quadraticCurveTo(-o.r * .2, -o.r * .48, o.r, -2);
+      ctx.stroke();
+      ctx.strokeStyle = '#7e674c';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-o.r * .45, -4);
+      ctx.lineTo(-o.r * .55, -o.r * .62);
+      ctx.moveTo(o.r * .2, -5);
+      ctx.lineTo(o.r * .48, -o.r * .42);
+      ctx.moveTo(o.r * .1, -6);
+      ctx.lineTo(o.r * .12, o.r * .55);
+      ctx.stroke();
+      ctx.fillStyle = '#4a6248';
+      ctx.globalAlpha = .75;
+      ctx.beginPath();
+      ctx.ellipse(o.r * .53, -o.r * .43, 8, 4, .6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = .32;
+      ctx.strokeStyle = 'rgba(234,234,216,.7)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-o.r * .8, 12);
+      ctx.lineTo(o.r * .78, 8);
+      ctx.stroke();
+    } else if (o.type === 'can') {
+      ctx.save();
+      ctx.rotate(-.3);
+      ctx.fillStyle = '#813f38';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, o.r * 1.2, o.r * .57, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(238,193,145,.45)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(-2, -2, o.r * .98, o.r * .4, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#b8a78f';
+      ctx.beginPath();
+      ctx.ellipse(o.r * .95, 0, o.r * .25, o.r * .45, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(236,222,194,.5)';
+      ctx.beginPath();
+      ctx.ellipse(-o.r * .2, -o.r * .18, 6, 1.8, -.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else {
+      // wrapper
+      ctx.save();
+      ctx.rotate(.35);
+      ctx.fillStyle = '#b28a7d';
+      ctx.beginPath();
+      ctx.moveTo(-o.r, -3);
+      ctx.lineTo(-o.r * .4, -o.r * .6);
+      ctx.lineTo(o.r * .7, -o.r * .32);
+      ctx.lineTo(o.r, o.r * .45);
+      ctx.lineTo(-o.r * .2, o.r * .36);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(242,220,193,.42)';
+      ctx.beginPath();
+      ctx.moveTo(-o.r * .55, -o.r * .22);
+      ctx.lineTo(o.r * .25, -o.r * .38);
+      ctx.lineTo(o.r * .2, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(70,62,53,.4)';
+      ctx.lineWidth = .9;
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawPickup(p, x, sy, now) {
+    if (p.collected) return;
+    const bob = Math.sin(now * .0021 + p.phase) * 3;
+    const glow = .72 + Math.sin(now * .003 + p.phase) * .2;
+    ctx.save();
+    ctx.translate(x, sy + bob);
+
+    ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 38);
+    g.addColorStop(0, `rgba(255,228,165,${.19 * glow})`);
+    g.addColorStop(.42, `rgba(152,225,208,${.08 * glow})`);
+    g.addColorStop(1, 'rgba(152,225,208,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, 38, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.globalAlpha = .48;
+    ctx.strokeStyle = 'rgba(255,223,166,.9)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(0, 17, 18, 3.4, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.globalAlpha = .92;
+    ctx.shadowColor = 'rgba(255,200,112,.8)';
+    ctx.shadowBlur = 13;
+    ctx.fillStyle = '#ffe7b3';
+    ctx.beginPath();
+    ctx.moveTo(0, -11);
+    ctx.bezierCurveTo(7, -2, 8, 5, 0, 10);
+    ctx.bezierCurveTo(-8, 5, -7, -2, 0, -11);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = .7;
+    ctx.fillStyle = '#fff9e9';
+    ctx.beginPath();
+    ctx.ellipse(-2, -1, 1.8, 3.1, -.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.globalAlpha = .8;
+    ctx.strokeStyle = 'rgba(255,240,202,.85)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-23, 0); ctx.lineTo(-17, 0);
+    ctx.moveTo(17, 0); ctx.lineTo(23, 0);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawWake(x, y, scale, alpha, phase) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = `rgba(232,242,235,${alpha})`;
+    ctx.lineWidth = .9;
+    ctx.beginPath();
+    ctx.moveTo(-10, 24);
+    ctx.quadraticCurveTo(-17, 38, -25, 49 + Math.sin(phase) * 3);
+    ctx.moveTo(10, 24);
+    ctx.quadraticCurveTo(17, 38, 25, 49 - Math.sin(phase) * 3);
+    ctx.stroke();
+    const g = ctx.createLinearGradient(0, 20, 0, 62);
+    g.addColorStop(0, 'rgba(232,242,235,.06)');
+    g.addColorStop(1, 'rgba(232,242,235,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-9, 22);
+    ctx.lineTo(-23, 62);
+    ctx.lineTo(23, 62);
+    ctx.lineTo(9, 22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPaperBoat(x, y, angle, scale, opts) {
+    opts = opts || {};
+    const now = performance.now();
+    const bob = Math.sin(now * .0028 + (opts.phase || 0)) * (opts.bob == null ? 1.3 : opts.bob);
+    const bump = opts.bump || 0;
+    ctx.save();
+    ctx.translate(x, y + bob);
+    ctx.rotate(angle + bump * .035 * Math.sin(now * .05));
+    ctx.scale(scale * (1 + bump * .022), scale * (1 + bump * .05));
+
+    // wet shadow / reflection
+    ctx.save();
+    ctx.globalAlpha = .24;
+    ctx.fillStyle = '#061013';
+    ctx.beginPath();
+    ctx.ellipse(3, 30, 36, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    if (opts.wake !== false) {
+      drawWake(0, 11, scale, opts.wakeAlpha == null ? .17 : opts.wakeAlpha, now * .002 + (opts.phase || 0));
+    }
+
+    // The underside / folded hull edge.
+    ctx.fillStyle = '#bfb39d';
+    ctx.beginPath();
+    ctx.moveTo(-28, 14);
+    ctx.lineTo(-19, 35);
+    ctx.lineTo(19, 35);
+    ctx.lineTo(28, 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(83,76,64,.32)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Main hull: a pointed paper bow, wide enough to read from above.
+    const bodyGrad = ctx.createLinearGradient(-24, -42, 28, 34);
+    bodyGrad.addColorStop(0, '#fffdf5');
+    bodyGrad.addColorStop(.44, '#f7efe1');
+    bodyGrad.addColorStop(.78, '#e7dbc7');
+    bodyGrad.addColorStop(1, '#cbbda8');
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, -44);
+    ctx.quadraticCurveTo(15, -28, 25, -8);
+    ctx.lineTo(24, 19);
+    ctx.lineTo(15, 34);
+    ctx.lineTo(-15, 34);
+    ctx.lineTo(-24, 19);
+    ctx.lineTo(-25, -8);
+    ctx.quadraticCurveTo(-15, -28, 0, -44);
+    ctx.closePath();
+    ctx.fill();
+
+    // Shadowed starboard half.
+    ctx.fillStyle = 'rgba(97,86,69,.13)';
+    ctx.beginPath();
+    ctx.moveTo(0, -43);
+    ctx.quadraticCurveTo(14, -27, 24, -8);
+    ctx.lineTo(23, 19);
+    ctx.lineTo(14, 33);
+    ctx.lineTo(0, 27);
+    ctx.closePath();
+    ctx.fill();
+
+    // The raised centre fold.
+    ctx.fillStyle = 'rgba(255,253,244,.92)';
+    ctx.beginPath();
+    ctx.moveTo(0, -42);
+    ctx.quadraticCurveTo(10, -20, 12, -1);
+    ctx.lineTo(0, 26);
+    ctx.lineTo(-12, -1);
+    ctx.quadraticCurveTo(-10, -20, 0, -42);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(122,109,90,.3)';
+    ctx.lineWidth = .8;
+    ctx.stroke();
+
+    // Fold lines.
+    ctx.strokeStyle = 'rgba(116,102,83,.38)';
+    ctx.lineWidth = .85;
+    ctx.beginPath();
+    ctx.moveTo(0, -40);
+    ctx.lineTo(0, 25);
+    ctx.moveTo(-22, -7);
+    ctx.quadraticCurveTo(-12, 10, 0, 26);
+    ctx.moveTo(22, -7);
+    ctx.quadraticCurveTo(12, 10, 0, 26);
+    ctx.moveTo(-19, 20);
+    ctx.lineTo(0, 10);
+    ctx.lineTo(19, 20);
+    ctx.stroke();
+
+    // Glints along the folded edges.
+    ctx.strokeStyle = 'rgba(255,255,249,.78)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(-1, -41);
+    ctx.quadraticCurveTo(-14, -25, -23, -8);
+    ctx.moveTo(-10, -2);
+    ctx.lineTo(-19, 16);
+    ctx.moveTo(1, -41);
+    ctx.quadraticCurveTo(11, -25, 17, -9);
+    ctx.stroke();
+
+    // A paper edge lift on the near side.
+    ctx.strokeStyle = 'rgba(255,251,238,.6)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-24, 18);
+    ctx.quadraticCurveTo(-20, 28, -14, 33);
+    ctx.moveTo(24, 18);
+    ctx.quadraticCurveTo(20, 28, 14, 33);
+    ctx.stroke();
+
+    if (bump > .04) {
+      ctx.globalAlpha = .45;
+      ctx.strokeStyle = '#7e7567';
+      ctx.lineWidth = .8;
+      ctx.beginPath();
+      ctx.moveTo(-15, -2);
+      ctx.lineTo(-7, 3);
+      ctx.lineTo(-13, 11);
+      ctx.moveTo(12, -13);
+      ctx.lineTo(7, -4);
+      ctx.lineTo(14, 3);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // Little ink stamp near the stern.
+    const stampColor = opts.variant === 'bu' ? 'rgba(165,103,69,.8)' : 'rgba(57,111,108,.82)';
+    ctx.fillStyle = stampColor;
+    ctx.beginPath();
+    ctx.arc(0, 18, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,248,231,.94)';
+    ctx.font = '6.4px "Songti SC","STSong",serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(opts.variant === 'bu' ? '布' : '吉', 0, 18.4);
+
+    ctx.restore();
+
+    if (opts.label) {
+      ctx.save();
+      ctx.globalAlpha = .62;
+      ctx.font = '10px "Songti SC","STSong",serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f5e9d6';
+      ctx.shadowColor = 'rgba(0,0,0,.7)';
+      ctx.shadowBlur = 5;
+      ctx.fillText(opts.label, x, y - 54 * scale);
+      ctx.restore();
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Poles / wires / rain
+   * ------------------------------------------------------------------ */
+  function drawPolesAndWires(camY, now) {
+    for (const pole of world.poles) {
+      const sy = screenYFor(pole.y, camY);
+      if (sy < -120 || sy > H + 120) continue;
+      const c = centerAt(pole.y);
+      const hw = halfWidthAt(pole.y);
+      const bank = W / 2 + c + pole.side * hw;
+      const px = bank + pole.side * 28;
+
+      // wires across the street
+      ctx.save();
+      for (let i = 0; i < 4; i++) {
+        const y0 = sy - 18 + i * 7;
+        ctx.strokeStyle = `rgba(7,13,16,${.34 + i * .04})`;
+        ctx.lineWidth = i === 0 ? 1.7 : .85;
+        ctx.beginPath();
+        ctx.moveTo(-30, y0 - 10 + i * 5);
+        ctx.quadraticCurveTo(W / 2, y0 + 20 + i * 4, W + 30, y0 - 4 + i * 2);
+        ctx.stroke();
+      }
+      // dangling light / little bead
+      ctx.globalAlpha = .35;
+      ctx.fillStyle = '#f9dfb1';
+      ctx.beginPath();
+      ctx.arc(px + pole.side * 15, sy + 19, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // pole top and a warm street lamp reaching over the water
+      ctx.save();
+      const lampX = px - pole.side * 58;
+      const lampY = sy + 3;
+      ctx.strokeStyle = 'rgba(9,16,18,.7)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(px, sy);
+      ctx.quadraticCurveTo(px - pole.side * 34, sy - 8, lampX, lampY);
+      ctx.stroke();
+
+      ctx.globalCompositeOperation = 'screen';
+      const lampGlow = ctx.createRadialGradient(lampX, lampY, 2, lampX, lampY, 115);
+      lampGlow.addColorStop(0, 'rgba(255,210,139,.4)');
+      lampGlow.addColorStop(.3, 'rgba(255,183,99,.17)');
+      lampGlow.addColorStop(1, 'rgba(255,176,88,0)');
+      ctx.fillStyle = lampGlow;
+      ctx.beginPath();
+      ctx.arc(lampX, lampY, 115, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffe3ac';
+      ctx.shadowColor = 'rgba(255,190,101,.9)';
+      ctx.shadowBlur = 22;
+      ctx.beginPath();
+      ctx.arc(lampX, lampY, 4.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // The lamp's reflection on the water.
+      const poolX = lampX - pole.side * 8;
+      const pool = ctx.createRadialGradient(poolX, sy + 44, 2, poolX, sy + 44, 80);
+      pool.addColorStop(0, 'rgba(255,196,111,.22)');
+      pool.addColorStop(1, 'rgba(255,196,111,0)');
+      ctx.fillStyle = pool;
+      ctx.save();
+      ctx.translate(poolX, sy + 58);
+      ctx.scale(.55, 2.8);
+      ctx.beginPath();
+      ctx.arc(0, 0, 80, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.globalAlpha = .22;
+      ctx.strokeStyle = 'rgba(255,212,148,.9)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++) {
+        ctx.moveTo(poolX - 10 + Math.sin(now * .002 + i) * 4, sy + 36 + i * 12);
+        ctx.lineTo(poolX + 10 + Math.sin(now * .002 + i) * 4, sy + 38 + i * 12);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+
+      ctx.fillStyle = '#1b2629';
+      ctx.beginPath();
+      ctx.arc(px, sy, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(135,151,149,.25)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = '#3d4a4c';
+      ctx.beginPath();
+      ctx.arc(px, sy, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(11,18,20,.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(px - 25, sy + 3);
+      ctx.lineTo(px + 20, sy - 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  const rainDrops = [];
+  for (let i = 0; i < 170; i++) {
+    rainDrops.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      len: 9 + Math.random() * 22,
+      speed: 350 + Math.random() * 420,
+      alpha: .055 + Math.random() * .22,
+      wind: 2 + Math.random() * 5,
+      layer: Math.random()
+    });
+  }
+
+  function updateRain(dt) {
+    for (const d of rainDrops) {
+      d.y += d.speed * dt;
+      d.x += d.wind * 24 * dt;
+      if (d.y > H + 30) {
+        d.y = -40;
+        d.x = Math.random() * W;
+      }
+      if (d.x > W + 20) d.x = -20;
+    }
+  }
+
+  function drawRain(now) {
+    ctx.save();
+    for (const d of rainDrops) {
+      ctx.globalAlpha = d.alpha;
+      ctx.strokeStyle = d.layer > .75 ? 'rgba(238,246,240,.95)' : 'rgba(204,225,224,.85)';
+      ctx.lineWidth = d.layer > .8 ? 1.2 : .75;
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - d.wind * 2.4, d.y + d.len);
+      ctx.stroke();
+    }
+    // a few slow foreground drops
+    ctx.globalAlpha = .018;
+    ctx.strokeStyle = '#d7e6e3';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 10; i++) {
+      const x = ((i * 197 + now * .025) % (W + 100)) - 50;
+      const y = ((i * 263 + now * .09) % (H + 80)) - 40;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - 7, y + 34);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function addRipple(x, y, rx, ry, alpha, color) {
+    state.ripples.push({
+      x, y,
+      rx: rx || 12,
+      ry: ry || 3,
+      life: 0,
+      maxLife: rand(.8, 1.6),
+      alpha: alpha == null ? .22 : alpha,
+      color: color || '205,226,219'
+    });
+    if (state.ripples.length > 90) state.ripples.shift();
+  }
+
+  function drawRipples() {
+    ctx.save();
+    for (let i = state.ripples.length - 1; i >= 0; i--) {
+      const r = state.ripples[i];
+      const t = r.life / r.maxLife;
+      if (t >= 1) {
+        state.ripples.splice(i, 1);
+        continue;
+      }
+      const e = easeOut(t);
+      ctx.globalAlpha = r.alpha * (1 - t);
+      ctx.strokeStyle = `rgba(${r.color},.8)`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(r.x, r.y, r.rx * (.3 + e * 1.4), r.ry * (.3 + e * 1.2), 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function addSplash(x, y, count, strength) {
+    for (let i = 0; i < count; i++) {
+      const a = rand(-Math.PI * .86, -Math.PI * .14);
+      const s = rand(24, 105) * strength;
+      state.particles.push({
+        x, y,
+        vx: Math.cos(a) * s,
+        vy: Math.sin(a) * s,
+        life: rand(.28, .7),
+        maxLife: .7,
+        size: rand(.7, 2.1),
+        color: Math.random() < .2 ? '255,232,180' : '218,235,228',
+        gravity: 290
+      });
+    }
+    if (state.particles.length > 160) state.particles = state.particles.slice(-160);
+  }
+
+  function updateEffects(dt) {
+    for (let i = state.ripples.length - 1; i >= 0; i--) {
+      state.ripples[i].life += dt;
+      if (state.ripples[i].life >= state.ripples[i].maxLife) state.ripples.splice(i, 1);
+    }
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        state.particles.splice(i, 1);
+        continue;
+      }
+      p.vy += p.gravity * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+    }
+    for (let i = state.floatTexts.length - 1; i >= 0; i--) {
+      const t = state.floatTexts[i];
+      t.life -= dt;
+      t.y -= 28 * dt;
+      if (t.life <= 0) state.floatTexts.splice(i, 1);
+    }
+    state.shake = Math.max(0, state.shake - dt * 19);
+  }
+
+  function drawParticles() {
+    ctx.save();
+    for (const p of state.particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife) * .7;
+      ctx.fillStyle = `rgb(${p.color})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (const t of state.floatTexts) {
+      ctx.globalAlpha = clamp(t.life / .9, 0, 1) * .8;
+      ctx.fillStyle = 'rgba(255,229,177,.92)';
+      ctx.font = '11px "Songti SC","STSong",serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(t.text, t.x, t.y);
+    }
+    ctx.restore();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Render
+   * ------------------------------------------------------------------ */
+  function render(now, dt) {
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (state.shake > .05) {
+      const s = state.shake;
+      ctx.translate(rand(-s, s) * 1.4, rand(-s, s) * 1.4);
+    }
+
+    const camY = state.phase === 'title' ? state.titleCamY : state.camY;
+    const samples = drawGroundAndBanks(camY, now);
+    drawBuildings(camY, now);
+    drawWater(camY, now, dt, samples);
+    drawSigns(camY, now);
+
+    if (state.phase === 'title') {
+      drawPaperBoat(1024, 660, -.055 + Math.sin(now * .0008) * .02, 1.08, {
+        variant: 'ji', phase: 2.3, wakeAlpha: .14, wake: true
+      });
+      drawPaperBoat(1134, 448, .045, .8, {
+        variant: 'bu', phase: 4.1, label: '小布', wakeAlpha: .1
+      });
+    } else {
+      // Rival ahead of the player.
+      const rivalSy = screenYFor(state.rival.y, camY);
+      if (rivalSy > -100 && rivalSy < H + 70) {
+        const rx = screenXFor(state.rival.x);
+        const alpha = clamp((rivalSy + 70) / 170, 0, 1);
+        ctx.globalAlpha = alpha;
+        drawPaperBoat(rx, rivalSy, Math.sin(now * .0017) * .06, .84, {
+          variant: 'bu', phase: state.rival.bobPhase, label: '小布', wakeAlpha: .13
+        });
+        ctx.globalAlpha = 1;
+      }
+
+      // Obstacles.
+      for (const o of world.obstacles) {
+        const sy = screenYFor(o.y, camY);
+        if (sy < -100 || sy > H + 100) continue;
+        drawObstacle(o, screenXFor(o.x), sy, now);
+      }
+
+      // Pickups.
+      for (const p of world.pickups) {
+        if (p.collected) continue;
+        const sy = screenYFor(p.y, camY);
+        if (sy < -60 || sy > H + 60) continue;
+        drawPickup(p, screenXFor(p.x), sy, now);
+      }
+
+      // Player.
+      const psx = screenXFor(state.player.x);
+      const psy = screenYFor(state.player.y, camY);
+      drawPaperBoat(psx, psy, state.player.angle, 1.08, {
+        variant: 'ji',
+        phase: state.player.bobPhase,
+        bump: state.player.bump,
+        wakeAlpha: state.phase === 'ending' ? .1 : .2
+      });
+    }
+
+    drawPolesAndWires(camY, now);
+    drawParticles();
+    drawRain(now);
+
+    // Soft distance haze.
+    const haze = ctx.createLinearGradient(0, 0, 0, 280);
+    haze.addColorStop(0, 'rgba(174,194,194,.035)');
+    haze.addColorStop(1, 'rgba(174,194,194,0)');
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, 0, W, 280);
+
+    ctx.restore();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Audio muting / best
+   * ------------------------------------------------------------------ */
+  function syncMute() {
+    document.body.classList.toggle('muted', muted);
+    el.audioBtn.setAttribute('aria-label', muted ? '打开声音' : '关闭声音');
+    el.audioBtn.title = muted ? '打开声音' : '关闭声音';
+  }
+
+  function toggleMute() {
+    muted = !muted;
+    try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (e) {}
+    if (!muted) audio.init();
+    audio.setMuted(muted);
+    syncMute();
+    if (!muted) audio.ui();
+  }
+
+  function saveBest() {
+    if (state.score > best) {
+      best = state.score;
+      try { localStorage.setItem(COLLECTION_KEY, String(best)); } catch (e) {}
+    }
+  }
+
+  function updateBestUi() {
+    if (best > 0) {
+      el.titleBest.innerHTML = `最多收集 <b>${best}</b> 点雨光`;
+    } else {
+      el.titleBest.textContent = '还没有漂过这条雨巷';
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  HUD
+   * ------------------------------------------------------------------ */
+  function updateScoreUi() {
+    el.scoreCount.textContent = state.score;
+    el.scorePill.classList.remove('pop');
+    void el.scorePill.offsetWidth;
+    el.scorePill.classList.add('pop');
+  }
+
+  function updateProgressUi(force) {
+    const p = clamp(state.player.y / END_Y, 0, 1) * 100;
+    el.progressText.textContent = Math.round(p) + '%';
+    el.progressFill.style.width = p + '%';
+    el.progressBoat.style.left = p + '%';
+  }
+
+  function updateStreamUi() {
+    const fast = state.rapid > .35;
+    el.streamBadge.classList.toggle('fast', fast);
+    const label = el.streamBadge.querySelector('span');
+    if (label) label.textContent = fast ? '水流 · 急' : '水流 · 缓';
+  }
+
+  function showToast(text, ms, warn) {
+    el.gameToast.textContent = text;
+    el.gameToast.classList.toggle('warn', !!warn);
+    el.gameToast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.gameToast.classList.remove('show'), ms || 1800);
+  }
+
+  function showBanner() {
+    el.currentBanner.classList.add('show');
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => el.currentBanner.classList.remove('show'), 2100);
+  }
+
+  function updateRivalTag() {
+    const sy = screenYFor(state.rival.y, state.camY);
+    el.rivalTag.style.opacity = sy < -40 ? '0' : '';
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Game loop
+   * ------------------------------------------------------------------ */
+  function spawnAmbientRipples(dt) {
+    if (Math.random() < dt * 11) {
+      const sy = rand(60, H - 20);
+      const wy = state.camY + PLAYER_SCREEN_Y - sy;
+      const c = centerAt(wy);
+      const hw = halfWidthAt(wy);
+      const x = W / 2 + c + rand(-.88, .88) * hw;
+      addRipple(x, sy, rand(7, 26), rand(2, 6), rand(.05, .16));
+    }
+  }
+
+  function updateFlow(dt) {
+    const rapid = rapidAt(state.player.y);
+    for (const f of world.flow) {
+      f.sy += (f.speed + rapid * 120) * dt;
+      if (f.sy > H + 70) {
+        f.sy = -60;
+        f.t = Math.random() * 1.7 - .85;
+        f.len = 18 + Math.random() * 58;
+        f.speed = 28 + Math.random() * 80;
+        f.alpha = .035 + Math.random() * .12;
+      }
+    }
+  }
+
+  function collectPickup(p, sy) {
+    p.collected = true;
+    state.score++;
+    state.pickupsCollected.add(p);
+    updateScoreUi();
+    audio.collect(state.score - 1);
+    playPickup();
+    addSplash(screenXFor(p.x), sy, 15, 1);
+    addRipple(screenXFor(p.x), sy + 12, 18, 4, .3, '255,224,164');
+    state.floatTexts.push({
+      x: screenXFor(p.x), y: sy - 20,
+      text: '＋1 雨光', life: .9
+    });
+    if (state.score === TOTAL_RAINLIGHT) {
+      showToast('所有雨光都拾到了。水面亮了一瞬。', 2300);
+    }
+  }
+
+  function triggerHit(kind, label) {
+    if (state.damageCooldown > 0) return;
+    state.damageCooldown = .8;
+    state.hits++;
+    state.speed *= kind === 'obstacle' ? .55 : .68;
+    state.shake = kind === 'obstacle' ? 8 : 5;
+    state.player.bump = 1;
+    const psx = screenXFor(state.player.x);
+    const psy = screenYFor(state.player.y, state.camY);
+    addSplash(psx, psy + 10, kind === 'obstacle' ? 22 : 12, .9);
+    addRipple(psx, psy + 18, 26, 6, .3);
+    audio.bump();
+    if (kind === 'obstacle') audio.crumple();
+    el.damageFlash.classList.remove('show');
+    void el.damageFlash.offsetWidth;
+    el.damageFlash.classList.add('show');
+    document.body.classList.add('screen-shake');
+    setTimeout(() => document.body.classList.remove('screen-shake'), 230);
+    const text = kind === 'obstacle'
+      ? `撞到${label}了 · 纸船皱了皱`
+      : '撞上岸边了 · 慢了一点';
+    showToast(text, 1400, true);
+  }
+
+  function beginRun() {
+    const now = performance.now();
+    world = buildWorld((Date.now() ^ Math.floor(Math.random() * 0xFFFFFF)) >>> 0);
+    state.phase = 'playing';
+    state.camY = 0;
+    state.startedAt = now;
+    state.elapsed = 0;
+    state.speed = 150;
+    state.targetSpeed = 280;
+    state.score = 0;
+    state.hits = 0;
+    state.rapid = 0;
+    state.wasRapid = false;
+    state.nearEndShown = false;
+    state.pickupsCollected = new Set();
+    state.particles = [];
+    state.ripples = [];
+    state.floatTexts = [];
+    state.shake = 0;
+    state.damageCooldown = 0;
+    state.endingTime = 0;
+    state.endingStep = -1;
+    state.endingHold = false;
+    state.endStartedAt = 0;
+    state.runDuration = 0;
+    state.player.x = centerAt(0);
+    state.player.y = 0;
+    state.player.vx = 0;
+    state.player.angle = 0;
+    state.player.bump = 0;
+    state.player.bobPhase = Math.random() * 6;
+    state.player.endingBump = false;
+    state.rival.x = centerAt(320) + 36;
+    state.rival.y = 420;
+    state.input.left = false;
+    state.input.right = false;
+    updateScoreUi();
+    el.scoreTotal.textContent = world.totalPickups;
+    updateProgressUi(true);
+    updateStreamUi();
+    el.endingCinema.classList.add('hidden');
+    el.endingCaption.classList.remove('show');
+    el.resultScreen.classList.add('hidden');
+    el.currentBanner.classList.remove('show');
+    el.gameToast.classList.remove('show');
+    document.body.classList.remove('ending', 'result');
+    document.body.classList.add('playing');
+    el.title.classList.add('is-leaving');
+    setTimeout(() => el.title.classList.add('hidden'), 780);
+    el.controlHint.style.display = '';
+    audio.init();
+    audio.ui();
+    audio.setFlow(0);
+    setTimeout(() => {
+      if (state.phase === 'playing') showToast('← → 控制方向 · 顺着水流走', 2600);
+    }, 700);
+    setTimeout(() => {
+      if (state.phase === 'playing') addRipple(screenXFor(state.player.x), screenYFor(state.player.y, state.camY) + 20, 24, 6, .25);
+    }, 350);
+    // 通知外层：这局真的开始了（开场那两句台词要在这之后才放）
+    emit('xiaoji-paperboat:start', {});
+  }
+
+  function updatePlaying(dt, now) {
+    state.elapsed = (now - state.startedAt) / 1000;
+    state.rapid = rapidAt(state.player.y);
+    state.damageCooldown = Math.max(0, state.damageCooldown - dt);
+    state.player.bump = Math.max(0, state.player.bump - dt * 2.7);
+
+    // Current speed.
+    state.targetSpeed = baseSpeedAt(state.player.y);
+    state.speed += (state.targetSpeed - state.speed) * Math.min(1, dt * 1.55);
+    state.player.y += state.speed * dt;
+
+    // Steering: gentle inertia plus a nudge from the fast current.
+    const steer = (state.input.right ? 1 : 0) - (state.input.left ? 1 : 0);
+    const rapidPush = state.rapid * 34 * Math.sin(state.player.y * .0029 + 1.2);
+    const targetVx = steer * 345 + rapidPush;
+    state.player.vx += (targetVx - state.player.vx) * Math.min(1, dt * 7.2);
+    state.player.x += state.player.vx * dt;
+    state.player.angle = state.player.vx / 345 * .24 + Math.sin(now * .0014) * .022;
+
+    // Bank collision.
+    const c = centerAt(state.player.y);
+    const hw = halfWidthAt(state.player.y);
+    const minX = c - hw + 44;
+    const maxX = c + hw - 44;
+    if (state.player.x < minX) {
+      state.player.x = minX;
+      if (state.player.vx < 0) state.player.vx *= -.2;
+      triggerHit('bank', '岸边');
+    } else if (state.player.x > maxX) {
+      state.player.x = maxX;
+      if (state.player.vx > 0) state.player.vx *= -.2;
+      triggerHit('bank', '岸边');
+    }
+
+    // Obstacle collision.
+    const px = state.player.x;
+    const py = state.player.y;
+    for (const o of world.obstacles) {
+      if (o.hit) continue;
+      if (Math.abs(o.y - py) > 82) continue;
+      const dx = px - o.x;
+      const dy = py - o.y;
+      if (dx * dx + dy * dy < (o.r + 17) * (o.r + 17)) {
+        o.hit = true;
+        const force = dx >= 0 ? 1 : -1;
+        state.player.vx += force * 90;
+        state.player.x += force * 8;
+        triggerHit('obstacle', o.label);
+      }
+    }
+
+    // Rainlights.
+    for (const p of world.pickups) {
+      if (p.collected) continue;
+      if (Math.abs(p.y - py) > 55) continue;
+      const dx = px - p.x;
+      const dy = py - p.y;
+      if (dx * dx + dy * dy < 35 * 35) {
+        collectPickup(p, screenYFor(p.y, state.camY));
+      }
+    }
+
+    // Camera follow.
+    state.camY += (state.player.y - state.camY) * Math.min(1, dt * 12);
+    state.rival.y += ((state.player.y + 345 + Math.sin(now * .0008) * 40) - state.rival.y) * Math.min(1, dt * 1.4);
+
+    // 哥哥的船：默认顺着主水流慢慢漂，前方有障碍就绕开（不再直接穿过去）
+    {
+      const ry = state.rival.y;
+      const wander = Math.sin(now * .0009) * 80 + Math.sin(now * .0021) * 20;
+      let wantX = centerAt(ry) + wander;
+
+      // 往前看一段：找出会挡路的那块，挑空间大的一侧绕
+      const LOOK = 260;
+      let dodgeX = null;
+      for (const o of world.obstacles) {
+        const dy = o.y - ry;
+        if (dy < -50 || dy > LOOK) continue;
+        const clearance = o.r + 34;
+        if (Math.abs(wantX - o.x) > clearance) continue;
+        const c0 = centerAt(o.y);
+        const hw0 = halfWidthAt(o.y) - 42;
+        const leftRoom = (o.x - clearance) - (c0 - hw0);
+        const rightRoom = (c0 + hw0) - (o.x + clearance);
+        dodgeX = o.x + (rightRoom >= leftRoom ? clearance : -clearance);
+        break;
+      }
+      if (dodgeX !== null) wantX = dodgeX;
+
+      // 别撞岸
+      const rc = centerAt(ry);
+      const rhw = halfWidthAt(ry) - 46;
+      wantX = Math.min(rc + rhw, Math.max(rc - rhw, wantX));
+
+      state.rival.x += (wantX - state.rival.x) * Math.min(1, dt * 3.4);
+    }
+
+    // HUD + ambience.
+    if (state.rapid > .35 && !state.wasRapid) {
+      state.wasRapid = true;
+      showBanner();
+      audio.rapid();
+    }
+    if (state.rapid < .2) state.wasRapid = false;
+    if (!state.nearEndShown && state.player.y > END_Y - 900) {
+      state.nearEndShown = true;
+      showToast('前面水面变宽了。', 2200);
+    }
+    updateStreamUi();
+    audio.setFlow(state.rapid);
+    updateProgressUi();
+    updateRivalTag();
+    if (state.player.y >= END_Y) beginEnding();
+  }
+
+  function beginEnding() {
+    if (state.phase !== 'playing') return;
+    state.phase = 'ending';
+    state.endingTime = 0;
+    state.endingStep = -1;
+    state.endingHold = false;
+    state.endStartedAt = performance.now();
+    state.input.left = false;
+    state.input.right = false;
+    state.player.y = END_Y;
+    state.rapid = 0;
+    state.speed = Math.min(state.speed, 220);
+    state.player.vx *= .4;
+    saveBest();
+    document.body.classList.add('ending');
+    document.body.classList.remove('playing');
+    el.endingCinema.classList.remove('hidden', 'show');
+    requestAnimationFrame(() => el.endingCinema.classList.add('show'));
+    el.currentBanner.classList.remove('show');
+    showEndingCaption('水面忽然变宽了。<span>THE WATER OPENS</span>');
+    audio.ending();
+    audio.setFlow(0);
+  }
+
+  function showEndingCaption(html) {
+    el.endingCaption.innerHTML = html;
+    el.endingCaption.classList.remove('show');
+    void el.endingCaption.offsetWidth;
+    el.endingCaption.classList.add('show');
+  }
+
+  function updateEnding(dt, now) {
+    // 撞上左岸之后画面定格：等外层把这两句台词放完，再继续收尾
+    if (state.endingHold) return;
+    state.endingTime += dt;
+    const t = state.endingTime;
+    state.player.bump = Math.max(0, state.player.bump - dt * 1.7);
+
+    // The camera keeps moving; the paper boat slips toward the left bank.
+    const bankCenter = centerAt(END_Y);
+    const bankHalf = halfWidthAt(END_Y);
+    const targetX = bankCenter - bankHalf + 64;
+    state.player.x += (targetX - state.player.x) * Math.min(1, dt * 2.2);
+    state.speed += (0 - state.speed) * Math.min(1, dt * .9);
+    state.player.y += state.speed * dt;
+    state.camY += (state.player.y + 88 - state.camY) * Math.min(1, dt * 1.1);
+    state.rival.y += 190 * dt;
+    state.rival.x += (centerAt(state.rival.y) - state.rival.x) * Math.min(1, dt * .6);
+
+    if (!state.player.endingBump && (t > 3.5 || (t > 2.0 && Math.abs(state.player.x - targetX) < 34))) {
+      state.player.endingBump = true;
+      state.player.x = targetX;
+      const px = screenXFor(state.player.x);
+      const sy = screenYFor(state.player.y, state.camY);
+      addSplash(px, sy, 18, .9);
+      addRipple(px, sy + 18, 34, 7, .28);
+      audio.bump();
+      state.shake = 4;
+      // 撞上左岸：画面停在这里，把镜头交回剧情（外层放完台词再 called resume）
+      state.endingHold = true;
+      el.endingCaption.classList.remove('show');
+      emit('xiaoji-paperboat:stuck', { score: state.score, hits: state.hits });
+    }
+
+    if (t > 1.1 && state.endingStep < 1) {
+      state.endingStep = 1;
+      showEndingCaption('小吉的小船慢了下来。<span>水面安静得像一张摊开的纸</span>');
+    }
+    if (state.player.endingBump && state.endingStep < 2) {
+      state.endingStep = 2;
+      // 撞岸这一拍交给外层剧情放台词，游戏自己的字幕就不再叠上来了
+      if (!state.endingHold) showEndingCaption('轻轻一声，撞上左岸。<span>纸船停住了</span>');
+    }
+    if (t > 5.0 && state.endingStep < 3) {
+      state.endingStep = 3;
+      showEndingCaption('小布的小船还在往前。<span>雨声把剩下的话盖住了</span>');
+    }
+    if (t > 6.8 && state.phase === 'ending') showResult();
+
+    updateEffects(dt);
+    spawnAmbientRipples(dt);
+    updateFlow(dt);
+    updateProgressUi();
+  }
+
+  function showResult() {
+    state.phase = 'result';
+    saveBest();
+    const duration = Math.max(1, (performance.now() - state.startedAt) / 1000);
+    state.runDuration = Math.round(duration);
+    el.finalScore.textContent = state.score;
+    el.finalHits.textContent = state.hits;
+    el.finalTime.textContent = `${Math.floor(duration / 60)}:${String(Math.floor(duration % 60)).padStart(2, '0')}`;
+    document.body.classList.remove('ending', 'playing');
+    document.body.classList.add('result');
+    el.endingCaption.classList.remove('show');
+    el.endingCinema.classList.add('hidden');
+    el.endingCinema.classList.remove('show');
+    el.resultScreen.classList.remove('hidden');
+    setTimeout(() => el.retryBtn.focus({ preventScroll: true }), 260);
+    emit('xiaoji-paperboat:result', {
+      score: state.score,
+      hits: state.hits,
+      duration: state.runDuration,
+      best,
+      ending: 'wide-water'
+    });
+  }
+
+  function finishGame() {
+    if (state.phase === 'title') return;
+    saveBest();
+    state.phase = 'title';
+    document.body.classList.remove('playing', 'ending', 'result');
+    el.resultScreen.classList.add('hidden');
+    el.endingCinema.classList.add('hidden');
+    el.endingCinema.classList.remove('show');
+    el.currentBanner.classList.remove('show');
+    el.gameToast.classList.remove('show');
+    el.title.classList.remove('hidden', 'is-leaving');
+    el.titleBest && updateBestUi();
+    updateProgressUi(true);
+    audio.setFlow(0);
+    const runDuration = state.runDuration || Math.max(1, Math.round((performance.now() - state.startedAt) / 1000));
+    emit('xiaoji-paperboat:end', {
+      score: state.score,
+      hits: state.hits,
+      duration: runDuration,
+      best,
+      ending: 'wide-water'
+    });
+    // Leave the title / public state clean.
+    state.player.x = 0;
+    state.player.y = 0;
+    state.camY = 0;
+    state.speed = 0;
+    state.score = 0;
+    state.hits = 0;
+    state.rapid = 0;
+    state.runDuration = 0;
+    updateProgressUi(true);
+  }
+
+  function retryGame() {
+    audio.ui();
+    beginRun();
+  }
+
+  function emit(name, detail) {
+    try { window.dispatchEvent(new CustomEvent(name, { detail })); } catch (e) {}
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ source: 'xiaoji-paperboat', type: name, detail }, '*');
+      }
+    } catch (e) {}
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Input
+   * ------------------------------------------------------------------ */
+  function onKeyDown(e) {
+    if (e.code === 'KeyM' && !e.repeat) {
+      toggleMute();
+      return;
+    }
+    if (e.code === 'Space') {
+      if (state.phase === 'title') {
+        e.preventDefault();
+        beginRun();
+      } else if (state.phase === 'result') {
+        return;
+      } else if (state.phase === 'playing') {
+        e.preventDefault();
+      }
+      return;
+    }
+    if (state.phase !== 'playing') return;
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+      e.preventDefault();
+      state.input.left = true;
+    } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+      e.preventDefault();
+      state.input.right = true;
+    }
+  }
+
+  function onKeyUp(e) {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') state.input.left = false;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') state.input.right = false;
+  }
+
+  function bindInput() {
+    el.startBtn.addEventListener('click', beginRun);
+    el.audioBtn.addEventListener('click', toggleMute);
+    el.retryBtn.addEventListener('click', retryGame);
+    el.finishBtn.addEventListener('click', () => { audio.ui(); finishGame(); });
+    el.rotateContinue.addEventListener('click', () => {
+      rotateDismissed = true;
+      updateRotateNotice();
+    });
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', () => { state.input.left = false; state.input.right = false; });
+    window.addEventListener('resize', scaleStage);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { state.input.left = false; state.input.right = false; }
+    });
+
+    function bindPad(pad, key) {
+      const press = e => {
+        e.preventDefault();
+        if (state.phase !== 'playing') return;
+        state.input[key] = true;
+        pad.classList.add('active');
+        if (pad.setPointerCapture) {
+          try { pad.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      };
+      const release = e => {
+        if (e) e.preventDefault();
+        state.input[key] = false;
+        pad.classList.remove('active');
+      };
+      pad.addEventListener('pointerdown', press);
+      pad.addEventListener('pointerup', release);
+      pad.addEventListener('pointercancel', release);
+      pad.addEventListener('lostpointercapture', release);
+    }
+    bindPad(el.leftPad, 'left');
+    bindPad(el.rightPad, 'right');
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Loop
+   * ------------------------------------------------------------------ */
+  function loop(now) {
+    const rawDt = Math.min(.25, Math.max(0, (now - lastFrame) / 1000));
+    lastFrame = now;
+    updateRain(rawDt);
+
+    if (state.phase === 'title') {
+      state.titleCamY -= 8 * rawDt;
+      if (state.titleCamY < 500) state.titleCamY = 1100;
+      updateEffects(rawDt);
+      spawnAmbientRipples(rawDt);
+      updateFlow(rawDt);
+    } else if (state.phase === 'playing') {
+      // Sub-step the steering at a stable rate even when the device is slow.
+      let remaining = rawDt;
+      let guard = 0;
+      while (remaining > .0001 && state.phase === 'playing' && guard++ < 8) {
+        const step = Math.min(.05, remaining);
+        updatePlaying(step, now);
+        remaining -= step;
+      }
+      updateEffects(rawDt);
+      spawnAmbientRipples(rawDt);
+      updateFlow(rawDt);
+    } else if (state.phase === 'ending') {
+      updateEnding(rawDt, now);
+    } else {
+      updateEffects(rawDt);
+    }
+    // 撞岸定格期间不再重画：画面停在纸船卡住的那一帧，等外层台词放完
+    if (!(state.phase === 'ending' && state.endingHold)) render(now, rawDt);
+    requestAnimationFrame(loop);
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Boot
+   * ------------------------------------------------------------------ */
+  function boot() {
+    world = buildWorld(9182026);
+    el.scoreTotal.textContent = world.totalPickups;
+    updateBestUi();
+    syncMute();
+    audio._muted = muted;
+    audio.setMuted(muted);
+    scaleStage();
+    bindInput();
+    requestAnimationFrame(loop);
+  }
+
+  window.PaperBoatGame = {
+    start: beginRun,
+    finish: finishGame,
+    retry: retryGame,
+    getState: function () {
+      return {
+        phase: state.phase,
+        progress: clamp(state.player.y / END_Y, 0, 1),
+        score: state.score,
+        hits: state.hits,
+        speed: Math.round(state.speed),
+        rapid: state.rapid,
+        best
+      };
+    },
+    getBest: function () { return best; },
+    resetBest: function () {
+      best = 0;
+      try { localStorage.removeItem(COLLECTION_KEY); } catch (e) {}
+      updateBestUi();
+    }
+  };
+
+  // 外层剧情放完台词后会发 resume，这时候才把结算画面推出来
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || d.source !== 'oubujidao-story' || d.type !== 'resume') return;
+    if (state.phase !== 'ending') return;
+    state.endingHold = false;
+    showResult();
+  });
+
+  boot();
+})();
+
+</script>
+
+<script>
+/* 由游戏外壳注入：结束画面出现时通知外层继续剧情 */
+(function () {
+  var done = false;
+  var target = null;
+  function visible(el) {
+    if (!el) return false;
+    var s = getComputedStyle(el);
+    if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) < 0.05) return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 8 && r.height > 8;
+  }
+  setInterval(function () {
+    if (done) return;
+    if (!target) target = document.querySelector('#endingCinema');
+    if (visible(target)) {
+      done = true;
+      try { parent.postMessage({ source: 'oubujidao-minigame', type: 'done', note: 'boat' }, '*'); } catch (e) {}
+    }
+  }, 400);
+})();
+</script>
+</body>
+</html>

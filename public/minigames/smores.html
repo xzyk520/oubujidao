@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>小吉的篝火露营小铺 | Xiao Ji's Campfire Counter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --outline: #2b1810;
+      --paper: #fffdf5;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Fredoka', 'Noto Sans SC', sans-serif;
+      background: #100e1c;
+      color: #2b1810;
+    }
+
+    .papa-card {
+      background: var(--paper);
+      border: 3px solid var(--outline);
+      border-radius: 16px;
+      box-shadow: 0 5px 0 var(--outline);
+    }
+
+    .papa-btn {
+      border: 2.5px solid var(--outline);
+      border-radius: 12px;
+      box-shadow: 0 4px 0 var(--outline);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+      cursor: pointer;
+    }
+    .papa-btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 var(--outline);
+    }
+    .papa-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--outline);
+    }
+
+    /* Active Plate / Selected Item Highlight */
+    .active-plate-ring {
+      outline: 4px solid #38bdf8;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 2px #2b1810, 0 5px 0 #2b1810;
+    }
+
+    .selected-ring {
+      outline: 4px solid #facc15;
+      outline-offset: 2px;
+      animation: pulseRing 1.1s infinite ease-in-out;
+    }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .drop-target-hover {
+      outline: 4px solid #4ade80 !important;
+      outline-offset: 2px;
+      transform: scale(1.04);
+    }
+
+    .trash-target-hover {
+      outline: 4px solid #fb7185 !important;
+      outline-offset: 2px;
+      transform: scale(1.04);
+    }
+
+    /* Floating Vertical Order Card */
+    .order-bubble-card {
+      background: linear-gradient(180deg, #fff8eb 0%, #ffedd5 100%);
+      border: 3.5px solid #f59e0b;
+      border-radius: 16px;
+      box-shadow: 0 6px 0 #2b1810, 0 0 16px rgba(251, 191, 36, 0.35);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.15s;
+    }
+    .order-bubble-card:hover {
+      transform: translateY(-3px) scale(1.02);
+      border-color: #fbbf24;
+    }
+
+    /* Customer Silhouette Walk-in & Idle Sway */
+    @keyframes silhouetteWalkIn {
+      0% { transform: translateY(24px) scale(0.94); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .customer-enter {
+      animation: silhouetteWalkIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes silhouetteBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .silhouette-idle {
+      animation: silhouetteBob 2.8s ease-in-out infinite;
+    }
+
+    /* Perspective Zoom Transitions for Xiao Ji's Memory */
+    .scene-zoom-enter {
+      animation: enterMemoryZoom 1.0s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .scene-zoom-exit {
+      animation: exitMemoryZoom 1.0s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes enterMemoryZoom {
+      0% { transform: scale(1) translateY(0); filter: brightness(1); }
+      60% { transform: scale(1.6) translateY(6%); filter: brightness(1.35) blur(2px); }
+      100% { transform: scale(2.05) translateY(10%); opacity: 0; }
+    }
+    @keyframes exitMemoryZoom {
+      0% { transform: scale(2.05) translateY(10%); opacity: 0; }
+      40% { transform: scale(1.45) translateY(5%); opacity: 1; filter: brightness(1.2); }
+      100% { transform: scale(1) translateY(0); opacity: 1; filter: brightness(1); }
+    }
+
+    /* Campfire Flame Flicker */
+    @keyframes flameDance {
+      0%, 100% { transform: scaleY(1) scaleX(1) rotate(-1deg); }
+      50% { transform: scaleY(1.12) scaleX(0.94) rotate(2deg); }
+    }
+    .flame-anim {
+      transform-origin: bottom center;
+      animation: flameDance 0.65s ease-in-out infinite;
+    }
+
+    /* Floating Score Pop */
+    @keyframes floatScore {
+      0% { transform: translateY(0) scale(0.85); opacity: 1; }
+      100% { transform: translateY(-42px) scale(1.15); opacity: 0; }
+    }
+    .score-floater {
+      animation: floatScore 0.95s ease-out forwards;
+      pointer-events: none;
+    }
+
+    .camp-counter-top {
+      background: linear-gradient(180deg, #b88456 0%, #99643a 35%, #7c4c27 100%);
+      border-top: 4px solid #2b1810;
+      border-bottom: 4px solid #2b1810;
+      box-shadow: inset 0 4px 0 rgba(255, 232, 195, 0.35);
+    }
+
+    .camp-counter-front {
+      background: linear-gradient(180deg, #5d351a 0%, #3d210f 100%);
+    }
+  </style>
+</head>
+<body class="w-screen h-screen overflow-hidden select-none">
+
+  <!-- ==================== 1. MEMORY INTRO / OUTRO OVERLAY (BEHIND XIAO JI'S SHOULDER) ==================== -->
+  <div id="narrativeScene" class="fixed inset-0 z-50 flex flex-col items-center justify-between bg-[#0f1021] text-white overflow-hidden">
+    <canvas id="narrativeCanvas" class="absolute inset-0 w-full h-full"></canvas>
+
+    <div class="relative z-10 w-full max-w-3xl px-4 pt-5 text-center">
+      <div class="inline-block px-4 py-1 rounded-full bg-amber-500/20 border-2 border-amber-400/50 text-amber-200 text-xs font-bold tracking-wider uppercase mb-1.5 backdrop-blur-sm">
+        ✦ 记忆碎片 · Campfire Memory ✦
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-black text-amber-100 drop-shadow-[0_4px_0_#2b1810]">
+        小吉的篝火露营小铺
+      </h1>
+      <p class="text-xs sm:text-sm text-amber-200/85 font-semibold mt-0.5">
+        Xiao Ji's Campfire S'mores & Cocoa Counter
+      </p>
+    </div>
+
+    <div class="relative z-10 w-full max-w-2xl mx-auto px-4 pb-5 sm:pb-8">
+      <div class="papa-card p-4 sm:p-6 text-[#2b1810] bg-[#fffdf5]/95 backdrop-blur">
+        <div id="introContent">
+          <div class="flex items-center gap-3.5 mb-3">
+            <div class="w-11 h-11 rounded-2xl bg-amber-100 border-2 border-[#2b1810] flex items-center justify-center text-2xl shrink-0">
+              🏕️
+            </div>
+            <div>
+              <h2 class="font-black text-base sm:text-lg text-[#2b1810]">站在小吉的肩膀后面...</h2>
+              <p class="text-xs sm:text-sm text-stone-700 leading-snug mt-0.5">
+                暮色四合，营地篝火亮起。你正站在<strong>小吉</strong>的身后，看着他面前的木质露营餐台。点击下方按钮<strong>进入小吉的视角</strong>，同时接待多位露营客人，烤棉花糖、组装 S'mores 并冲泡热可可！
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 mb-4 text-center text-xs">
+            <div class="bg-orange-50 border-2 border-[#2b1810]/20 rounded-xl p-2">
+              <div class="text-base mb-0.5">🔥</div>
+              <div class="font-black">1. 篝火自动烤串</div>
+              <div class="text-[11px] text-stone-500">浅黄 / 金黄及时取下</div>
+            </div>
+            <div class="bg-amber-50 border-2 border-[#2b1810]/20 rounded-xl p-2">
+              <div class="text-base mb-0.5">🍫</div>
+              <div class="font-black">2. 餐盘快速组装</div>
+              <div class="text-[11px] text-stone-500">点餐盘→点饼干/配料</div>
+            </div>
+            <div class="bg-sky-50 border-2 border-[#2b1810]/20 rounded-xl p-2">
+              <div class="text-base mb-0.5">☕</div>
+              <div class="font-black">3. 多客并行出餐</div>
+              <div class="text-[11px] text-stone-500">点击或拖拽递给客人</div>
+            </div>
+          </div>
+
+          <button id="enterMemoryBtn" class="papa-btn w-full py-3 bg-gradient-to-b from-amber-400 to-orange-500 text-white font-black text-base sm:text-lg tracking-wide flex items-center justify-center gap-2">
+            <span>进入小吉的记忆 · 开始营业</span>
+            <span class="text-xl">➔</span>
+          </button>
+        </div>
+
+        <div id="outroContent" class="hidden">
+          <div class="flex items-center justify-between border-b-2 border-dashed border-stone-300 pb-2.5 mb-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-400">记忆结束 · 回到现实</span>
+              <h2 class="font-black text-lg sm:text-xl text-[#2b1810] mt-1">你已退回到小吉的肩膀后面</h2>
+            </div>
+            <div class="text-3xl">✨</div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-stone-700 mb-3">
+            篝火渐渐化作温暖的余烬，露营伙伴们的欢笑声留在了这段美好的回忆里。
+          </p>
+
+          <div class="grid grid-cols-3 gap-2.5 mb-4 text-center">
+            <div class="bg-amber-50 border-2 border-[#2b1810] rounded-xl p-2">
+              <div class="text-[11px] text-stone-500 font-bold">服务客人</div>
+              <div id="outroServed" class="text-xl font-black text-[#2b1810]">0</div>
+            </div>
+            <div class="bg-emerald-50 border-2 border-[#2b1810] rounded-xl p-2">
+              <div class="text-[11px] text-stone-500 font-bold">营业总分</div>
+              <div id="outroScore" class="text-xl font-black text-emerald-700">0</div>
+            </div>
+            <div class="bg-yellow-50 border-2 border-[#2b1810] rounded-xl p-2">
+              <div class="text-[11px] text-stone-500 font-bold">小费收入</div>
+              <div id="outroTips" class="text-xl font-black text-amber-600">$0.00</div>
+            </div>
+          </div>
+
+          <button id="replayBtn" class="papa-btn w-full py-2.5 bg-gradient-to-b from-emerald-400 to-teal-600 text-white font-black text-base flex items-center justify-center gap-2">
+            <span>🔄 再次进入小吉的记忆</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. HORIZONTAL SINGLE-SCREEN COUNTER GAME ==================== -->
+  <div id="gameContainer" class="hidden flex-col w-screen h-screen overflow-hidden relative">
+
+    <!-- TOP COMPACT HUD BAR -->
+    <header class="h-11 bg-[#2b1810] border-b-3 border-[#1a0d08] px-3 flex items-center justify-between text-white z-30 shrink-0">
+      <div class="flex items-center gap-2.5">
+        <div class="bg-amber-400 text-[#2b1810] px-2.5 py-0.5 rounded-lg font-black text-xs sm:text-sm flex items-center gap-1 border border-[#1a0d08]">
+          <span>🔥</span>
+          <span>小吉篝火小铺</span>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-4 text-xs font-bold bg-black/35 px-3 py-1 rounded-lg border border-amber-500/30">
+          <div>⏱️ <span id="hudTimer" class="text-amber-300 font-black">02:00</span></div>
+          <div>⭐ <span id="hudScore" class="text-yellow-300 font-black">0</span></div>
+          <div>💵 <span id="hudTips" class="text-emerald-300 font-black">$0.00</span></div>
+          <div class="hidden sm:block">👥 已服务: <span id="hudServed" class="text-sky-300 font-black">0</span></div>
+          <div id="hudComboBadge" class="hidden px-1.5 py-0.2 bg-rose-500 rounded text-[11px] font-black">🔥 x2 COMBO</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div id="focusIndicator" class="hidden md:flex items-center gap-1.5 bg-sky-100 text-[#2b1810] px-2.5 py-0.5 rounded-lg text-xs font-black border border-sky-400">
+          <span>🍽️ 当前餐盘:</span>
+          <span id="focusPlateName">#1</span>
+        </div>
+        <button id="muteBtn" title="开关音效" class="papa-btn bg-amber-100 text-[#2b1810] px-2 py-0.5 text-xs font-black">🔊</button>
+        <button id="exitMemoryBtn" class="papa-btn bg-rose-500 text-white px-2.5 py-0.5 text-xs font-black">退出视角</button>
+      </div>
+    </header>
+
+    <!-- UPPER HALF (46% HEIGHT): SCENIC CAMPING BACKGROUND + 3 SILHOUETTE CUSTOMERS & ORDER BUBBLES -->
+    <section class="relative w-full h-[46%] overflow-hidden flex flex-col justify-end">
+      <svg viewBox="0 0 1440 420" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full pointer-events-none">
+        <defs>
+          <linearGradient id="campSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#141838"/>
+            <stop offset="48%" stop-color="#2b2654"/>
+            <stop offset="82%" stop-color="#5a3858"/>
+            <stop offset="100%" stop-color="#9e5446"/>
+          </linearGradient>
+          <radialGradient id="tentGlow" cx="50%" cy="65%" r="55%">
+            <stop offset="0%" stop-color="#fde047" stop-opacity="0.95"/>
+            <stop offset="55%" stop-color="#f97316" stop-opacity="0.65"/>
+            <stop offset="100%" stop-color="#ea580c" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="moonHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.5"/>
+            <stop offset="100%" stop-color="#fef9c3" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <rect width="1440" height="420" fill="url(#campSky)"/>
+
+        <circle cx="1220" cy="78" r="75" fill="url(#moonHalo)"/>
+        <circle cx="1220" cy="78" r="24" fill="#fef08a"/>
+        <circle cx="1210" cy="72" r="21" fill="#1d2045"/>
+
+        <g fill="#fffbeb" opacity="0.85">
+          <circle cx="140" cy="45" r="2"/><circle cx="290" cy="72" r="1.6"/><circle cx="440" cy="35" r="2.2"/>
+          <circle cx="620" cy="58" r="1.5"/><circle cx="790" cy="32" r="2"/><circle cx="960" cy="65" r="1.8"/>
+          <circle cx="1090" cy="42" r="2.1"/><circle cx="1350" cy="95" r="1.7"/><circle cx="80" cy="110" r="1.5"/>
+        </g>
+
+        <polygon points="0,310 180,165 370,310" fill="#231f42"/>
+        <polygon points="260,310 490,140 730,310" fill="#1d1a38"/>
+        <polygon points="640,310 890,155 1140,310" fill="#252045"/>
+        <polygon points="1020,310 1260,145 1480,310" fill="#1c1936"/>
+
+        <g fill="#16212c">
+          <polygon points="30,330 75,180 120,330"/>
+          <polygon points="95,330 145,155 195,330"/>
+          <polygon points="270,330 315,195 360,330"/>
+          <polygon points="560,330 605,175 650,330"/>
+          <polygon points="840,330 885,185 930,330"/>
+          <polygon points="1130,330 1180,160 1230,330"/>
+          <polygon points="1290,330 1340,185 1390,330"/>
+        </g>
+
+        <circle cx="215" cy="275" r="95" fill="url(#tentGlow)"/>
+        <polygon points="145,320 215,215 285,320" fill="#fb923c" stroke="#2b1810" stroke-width="3"/>
+        <polygon points="188,320 215,248 242,320" fill="#fef08a"/>
+        <line x1="215" y1="215" x2="215" y2="320" stroke="#7c2d12" stroke-width="3"/>
+
+        <circle cx="1065" cy="280" r="85" fill="url(#tentGlow)"/>
+        <polygon points="1005,320 1065,228 1125,320" fill="#f59e0b" stroke="#2b1810" stroke-width="3"/>
+        <polygon points="1044,320 1065,256 1086,320" fill="#fef9c3"/>
+
+        <path d="M 0,42 Q 360,115 720,58 Q 1080,115 1440,38" fill="none" stroke="#2b1810" stroke-width="2.5"/>
+        <g fill="#fde047">
+          <circle cx="120" cy="64" r="5"/><circle cx="240" cy="82" r="5"/><circle cx="360" cy="88" r="5"/>
+          <circle cx="480" cy="82" r="5"/><circle cx="600" cy="68" r="5"/><circle cx="720" cy="58" r="5"/>
+          <circle cx="840" cy="70" r="5"/><circle cx="960" cy="84" r="5"/><circle cx="1080" cy="88" r="5"/>
+          <circle cx="1200" cy="78" r="5"/><circle cx="1320" cy="58" r="5"/>
+        </g>
+
+        <rect x="0" y="315" width="1440" height="105" fill="#1e2923"/>
+        <ellipse cx="720" cy="350" rx="680" ry="45" fill="#29382f"/>
+
+        <g fill="#fef08a" opacity="0.8">
+          <circle cx="320" cy="240" r="3"/><circle cx="510" cy="210" r="2.5"/><circle cx="760" cy="230" r="3"/>
+          <circle cx="940" cy="200" r="2.5"/><circle cx="1260" cy="245" r="3"/>
+        </g>
+      </svg>
+
+      <!-- 3 PERSISTENT CUSTOMER SLOTS (NO FLICKERING!) -->
+      <div id="customerSlotsRow" class="relative z-10 w-full max-w-6xl mx-auto px-3 sm:px-6 h-full grid grid-cols-2 gap-2 sm:gap-5 items-end pb-1">
+        <div id="cust-slot-0" class="h-full flex items-end justify-center relative"></div>
+        <div id="cust-slot-1" class="h-full flex items-end justify-center relative"></div>
+              </div>
+    </section>
+
+    <!-- LOWER HALF (54% HEIGHT): FOREGROUND CAMPING COUNTER -->
+    <section class="relative w-full h-[54%] flex flex-col z-20 shadow-[0_-6px_20px_rgba(0,0,0,0.45)]">
+
+      <div class="camp-counter-top flex-1 px-2 sm:px-5 py-2 grid grid-cols-12 gap-2 sm:gap-4 items-center relative">
+
+        <!-- LEFT ZONE (COLS 1-4): STONE CAMPFIRE & 3 ROASTING SKEWER SLOTS -->
+        <div class="col-span-4 h-full flex flex-col justify-between bg-[#2b1810]/25 rounded-2xl p-2 border-2 border-[#2b1810]/40 relative">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[11px] sm:text-xs font-black text-amber-100 drop-shadow">🔥 篝火烤串架 (自动烘烤)</span>
+            <span class="text-[10px] font-bold text-amber-200/90 hidden sm:inline">点击或拖拽取下</span>
+          </div>
+
+          <div id="roastSlotsContainer" class="grid grid-cols-3 gap-1.5 sm:gap-2 my-auto z-10">
+            <div id="roast-slot-0" class="h-20 sm:h-24 rounded-xl border-2 border-[#2b1810] flex flex-col items-center justify-between p-1.5 cursor-pointer transition-transform"></div>
+            <div id="roast-slot-1" class="h-20 sm:h-24 rounded-xl border-2 border-[#2b1810] flex flex-col items-center justify-between p-1.5 cursor-pointer transition-transform"></div>
+            <div id="roast-slot-2" class="h-20 sm:h-24 rounded-xl border-2 border-[#2b1810] flex flex-col items-center justify-between p-1.5 cursor-pointer transition-transform"></div>
+          </div>
+
+          <div class="relative h-12 sm:h-14 w-full flex items-end justify-center overflow-hidden rounded-xl bg-[#1c110c]/85 border-2 border-[#2b1810]">
+            <div class="absolute inset-0 bg-gradient-to-t from-orange-600/60 via-amber-500/20 to-transparent"></div>
+            <svg viewBox="0 0 220 60" class="w-48 h-12 relative z-10 pointer-events-none">
+              <rect x="45" y="42" width="130" height="10" rx="5" fill="#5c2d16" stroke="#1c0d06" stroke-width="2" transform="rotate(-6 110 47)"/>
+              <rect x="45" y="42" width="130" height="10" rx="5" fill="#743a1d" stroke="#1c0d06" stroke-width="2" transform="rotate(6 110 47)"/>
+              <path class="flame-anim" d="M65,45 Q75,12 90,45 Z" fill="#ea580c"/>
+              <path class="flame-anim" style="animation-delay:0.15s" d="M90,45 Q110,4 130,45 Z" fill="#f59e0b"/>
+              <path class="flame-anim" style="animation-delay:0.3s" d="M125,45 Q142,14 155,45 Z" fill="#ea580c"/>
+              <path class="flame-anim" style="animation-delay:0.1s" d="M98,45 Q110,18 122,45 Z" fill="#fef08a"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- CENTER ZONE (COLS 5-9): 3 S'MORES ASSEMBLY PLATES + TOPPINGS ROW -->
+        <div class="col-span-5 h-full flex flex-col justify-between bg-[#fffdf5]/15 rounded-2xl p-2 border-2 border-[#2b1810]/35">
+          <div class="flex items-center justify-between gap-1.5 bg-[#5c3317]/65 px-2 py-1.5 rounded-xl border-2 border-[#2b1810]">
+            <span class="text-[10px] sm:text-xs font-black text-amber-100 shrink-0">配料台:</span>
+            <div class="flex items-center gap-1.5 sm:gap-2 flex-1 justify-around">
+              <button data-ing="milk_choc" title="牛奶巧克力" class="ing-tool papa-btn bg-[#8a4b24] text-white px-2 py-1 text-[11px] font-black flex items-center gap-1">
+                <span>🟫</span><span>牛奶巧</span>
+              </button>
+              <button data-ing="dark_choc" title="黑巧克力" class="ing-tool papa-btn bg-[#3d1e0d] text-white px-2 py-1 text-[11px] font-black flex items-center gap-1">
+                <span>⬛</span><span>黑巧</span>
+              </button>
+              <button data-ing="white_choc" title="白巧克力" class="ing-tool papa-btn bg-[#fcf6e3] text-[#2b1810] px-2 py-1 text-[11px] font-black flex items-center gap-1">
+                <span>⬜</span><span>白巧</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3 Persistent Enamel Assembly Plates -->
+          <div id="platesContainer" class="grid grid-cols-3 gap-2 my-auto">
+            <div id="plate-slot-0" class="h-24 sm:h-28 rounded-2xl bg-gradient-to-b from-white to-stone-200 border-3 border-[#2b1810] shadow-[0_4px_0_#2b1810] flex flex-col items-center justify-end p-1.5 cursor-pointer relative transition-transform"></div>
+            <div id="plate-slot-1" class="h-24 sm:h-28 rounded-2xl bg-gradient-to-b from-white to-stone-200 border-3 border-[#2b1810] shadow-[0_4px_0_#2b1810] flex flex-col items-center justify-end p-1.5 cursor-pointer relative transition-transform"></div>
+            <div id="plate-slot-2" class="h-24 sm:h-28 rounded-2xl bg-gradient-to-b from-white to-stone-200 border-3 border-[#2b1810] shadow-[0_4px_0_#2b1810] flex flex-col items-center justify-end p-1.5 cursor-pointer relative transition-transform"></div>
+          </div>
+
+          <div class="text-center text-[10px] sm:text-[11px] font-bold text-amber-100/90">
+            💡 点任意餐盘即可切换目标，再点饼干/配料或拖入烤棉花糖！
+          </div>
+        </div>
+
+        <!-- RIGHT ZONE (COLS 10-12): CAMPING HOT COCOA MACHINE + TRASH BIN -->
+        <div class="col-span-3 h-full flex flex-col justify-between bg-[#2b1810]/20 rounded-2xl p-2 border-2 border-[#2b1810]/35">
+          <div class="flex-1 flex flex-col justify-between bg-gradient-to-b from-[#dc2626] to-[#991b1b] border-3 border-[#2b1810] rounded-xl p-1.5 shadow-inner">
+            <div class="flex items-center justify-between px-1 text-white">
+              <span class="text-[11px] font-black">☕ 营地热可可机</span>
+              <span class="text-[10px] bg-amber-400 text-[#2b1810] px-1.5 rounded font-black">点击冲泡</span>
+            </div>
+
+            <div id="cocoaSlotsContainer" class="grid grid-cols-2 gap-1.5 my-auto pt-1">
+              <div id="cocoa-slot-0" class="h-20 sm:h-22 rounded-xl bg-[#2b1810]/60 border-2 border-[#1a0d08] p-1.5 flex flex-col items-center justify-between cursor-pointer text-white"></div>
+              <div id="cocoa-slot-1" class="h-20 sm:h-22 rounded-xl bg-[#2b1810]/60 border-2 border-[#1a0d08] p-1.5 flex flex-col items-center justify-between cursor-pointer text-white"></div>
+            </div>
+          </div>
+
+          <button id="trashBtn" class="mt-1.5 papa-btn bg-stone-700 hover:bg-rose-700 text-white py-1.5 px-2 flex items-center justify-center gap-1.5 text-xs font-black">
+            <span>🗑️</span>
+            <span>回收桶 (清空/丢弃)</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- LOWER CABINET SHELF (BASE INGREDIENTS TRAY) -->
+      <div class="camp-counter-front h-16 sm:h-20 px-3 sm:px-8 flex items-center justify-between gap-3 shrink-0">
+        <button id="addRawMallowBtn" class="papa-btn flex-1 max-w-xs h-12 sm:h-14 bg-gradient-to-b from-amber-100 to-amber-200 px-3 flex items-center justify-center gap-2.5">
+          <div class="flex -space-x-1">
+            <span class="w-5 h-6 bg-white border-2 border-[#2b1810] rounded-md inline-block"></span>
+            <span class="w-5 h-6 bg-white border-2 border-[#2b1810] rounded-md inline-block"></span>
+          </div>
+          <div class="text-left leading-tight">
+            <div class="text-xs sm:text-sm font-black text-[#2b1810]">+ 放上生棉花糖串</div>
+            <div class="text-[10px] font-bold text-amber-800">填入空闲篝火烤架</div>
+          </div>
+        </button>
+
+        <button id="addCrackerBtn" class="papa-btn flex-1 max-w-xs h-12 sm:h-14 bg-gradient-to-b from-[#f6cc84] to-[#dfa04b] px-3 flex items-center justify-center gap-2.5">
+          <div class="w-9 h-6 bg-[#c98232] border-2 border-[#2b1810] rounded flex items-center justify-center text-[9px] font-black text-[#4a2505]">
+            [:: ::]
+          </div>
+          <div class="text-left leading-tight">
+            <div class="text-xs sm:text-sm font-black text-[#2b1810]">+ 全麦饼干 (底/顶)</div>
+            <div class="text-[10px] font-bold text-amber-950">直接添加到当前餐盘</div>
+          </div>
+        </button>
+
+        <button id="clearPlateBtn" class="papa-btn h-12 sm:h-14 bg-amber-100 px-3 sm:px-4 flex flex-col items-center justify-center text-[#2b1810]">
+          <span class="text-xs font-black">🧼 清空当前餐盘</span>
+          <span class="text-[10px] font-bold text-stone-600">重置选中餐盘</span>
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Floating Pointer Drag Preview Ghost -->
+  <div id="dragGhost" class="fixed z-50 pointer-events-none hidden -translate-x-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl bg-[#fffdf5] border-3 border-[#2b1810] shadow-[0_5px_0_#2b1810] text-xs font-black text-[#2b1810] whitespace-nowrap">
+    拖拽中...
+  </div>
+
+  <!-- Toast Pill -->
+  <div id="toastMsg" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 bg-[#2b1810] text-amber-100 border-2 border-amber-400 px-4 py-1.5 rounded-full text-xs font-bold shadow-lg">
+    提示
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * WEB AUDIO API SOUND EFFECTS
+     * ============================================================================
+     */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+      tone(freq, type = 'sine', dur = 0.14, vol = 0.11, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      }
+      playClick() { this.tone(540, 'triangle', 0.08, 0.1); }
+      playPlace() { this.tone(360, 'triangle', 0.11, 0.13); this.tone(480, 'sine', 0.1, 0.09, 0.04); }
+      playReadyDing() { this.tone(880, 'sine', 0.22, 0.09); this.tone(1174.66, 'sine', 0.25, 0.07, 0.08); }
+      playBurnWarn() { this.tone(190, 'sawtooth', 0.2, 0.08); }
+      playTrash() { this.tone(240, 'triangle', 0.14, 0.11); this.tone(160, 'triangle', 0.16, 0.11, 0.06); }
+      playServeSuccess() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 'triangle', 0.2, 0.13, i * 0.07));
+      }
+      playArriveBell() {
+        this.tone(784, 'sine', 0.18, 0.08);
+        this.tone(1046.5, 'sine', 0.26, 0.08, 0.1);
+      }
+      playMemoryShift() {
+        [392, 493.88, 587.33, 783.99].forEach((f, i) => this.tone(f, 'sine', 0.4, 0.1, i * 0.11));
+      }
+    }
+    const sfx = new SoundEngine();
+
+    /**
+     * ============================================================================
+     * MENU RECIPES & SILHOUETTE CUSTOMER TEMPLATES (NO FACES — SHADOWS ONLY!)
+     * ============================================================================
+     */
+    function smoreIcon(marshColor, chocColors) {
+      const chocs = chocColors.map(c => `<span class="w-6 h-1.5 border-x border-[#2b1810]" style="background:${c}"></span>`).join('');
+      const crackerHtml = '<span class="w-7 h-1.5 bg-[#c98232] border border-[#2b1810] rounded-xs"></span>';
+      return `<div class="flex flex-col items-center leading-none">${crackerHtml}${chocs}<span class="w-6 h-2 border-x border-[#2b1810]" style="background:${marshColor}"></span>${crackerHtml}</div>`;
+    }
+
+    const MENU_ITEMS = {
+      stick_light: {
+        id: 'stick_light',
+        name: '浅黄烤棉花糖串',
+        type: 'stick',
+        doneness: 'light',
+        iconHtml: `<div class="flex items-center gap-1"><span class="w-5 h-4 rounded bg-[#f5cf6b] border-2 border-[#2b1810] inline-block"></span><span class="text-[10px] font-black text-amber-800">浅黄串</span></div>`
+      },
+      stick_golden: {
+        id: 'stick_golden',
+        name: '金黄烤棉花糖串',
+        type: 'stick',
+        doneness: 'golden',
+        iconHtml: `<div class="flex items-center gap-1"><span class="w-5 h-4 rounded bg-[#d47e24] border-2 border-[#2b1810] inline-block"></span><span class="text-[10px] font-black text-orange-900">金黄串</span></div>`
+      },
+      smore_milk: {
+        id: 'smore_milk',
+        name: '牛奶巧克力 S’more',
+        type: 'smore',
+        doneness: 'golden',
+        reqs: ['cracker', 'marshmallow', 'milk_choc', 'cracker'],
+        iconHtml: smoreIcon('#d47e24', ['#8a4b24'])
+      },
+      smore_dark: {
+        id: 'smore_dark',
+        name: '黑巧克力 S’more',
+        type: 'smore',
+        doneness: 'golden',
+        reqs: ['cracker', 'marshmallow', 'dark_choc', 'cracker'],
+        iconHtml: smoreIcon('#d47e24', ['#3d1e0d'])
+      },
+      smore_white: {
+        id: 'smore_white',
+        name: '白巧克力 S’more',
+        type: 'smore',
+        doneness: 'light',
+        reqs: ['cracker', 'marshmallow', 'white_choc', 'cracker'],
+        iconHtml: smoreIcon('#f5cf6b', ['#fcf6e3'])
+      },
+      smore_nochoc: {
+        id: 'smore_nochoc',
+        name: '无巧克力夹心饼',
+        type: 'smore',
+        doneness: 'light',
+        reqs: ['cracker', 'marshmallow', 'cracker'],
+        iconHtml: smoreIcon('#f5cf6b', [])
+      },
+      smore_duo: {
+        id: 'smore_duo',
+        name: '黑白双巧 S’more',
+        type: 'smore',
+        doneness: 'light',
+        reqs: ['cracker', 'marshmallow', 'dark_choc', 'white_choc', 'cracker'],
+        iconHtml: smoreIcon('#f5cf6b', ['#fcf6e3', '#3d1e0d'])
+      },
+      hot_cocoa: {
+        id: 'hot_cocoa',
+        name: '营地暖心热可可',
+        type: 'cocoa',
+        iconHtml: `<div class="flex items-center gap-1"><span class="text-sm">☕</span><span class="text-[10px] font-black text-amber-950">热可可</span></div>`
+      }
+    };
+
+    const SILHOUETTE_STYLES = [
+      {
+        svg: `
+          <svg viewBox="0 0 140 165" class="w-full h-full overflow-visible drop-shadow-[0_6px_10px_rgba(0,0,0,0.65)]">
+            <rect x="24" y="88" width="24" height="58" rx="10" fill="#121020" stroke="#fb923c" stroke-width="2"/>
+            <path d="M22,165 C25,112 115,112 118,165 Z" fill="#181529" stroke="#fb923c" stroke-width="2.5"/>
+            <path d="M48,112 Q70,124 92,112 L96,126 Q70,136 44,126 Z" fill="#231d3b" stroke="#fdba74" stroke-width="1.8"/>
+            <circle cx="70" cy="76" r="31" fill="#181529" stroke="#fb923c" stroke-width="2.5"/>
+            <path d="M39,68 C39,36 101,36 101,68 Z" fill="#231d3b" stroke="#fdba74" stroke-width="2"/>
+            <circle cx="70" cy="34" r="8" fill="#181529" stroke="#fdba74" stroke-width="2"/>
+          </svg>`
+      },
+      {
+        svg: `
+          <svg viewBox="0 0 140 165" class="w-full h-full overflow-visible drop-shadow-[0_6px_10px_rgba(0,0,0,0.65)]">
+            <circle cx="34" cy="76" r="14" fill="#161326" stroke="#facc15" stroke-width="2"/>
+            <circle cx="106" cy="76" r="14" fill="#161326" stroke="#facc15" stroke-width="2"/>
+            <path d="M26,165 C30,114 110,114 114,165 Z" fill="#1b162e" stroke="#facc15" stroke-width="2.5"/>
+            <ellipse cx="70" cy="112" rx="26" ry="9" fill="#262040" stroke="#fde047" stroke-width="1.8"/>
+            <circle cx="70" cy="74" r="30" fill="#1b162e" stroke="#facc15" stroke-width="2.5"/>
+            <path d="M40,70 C42,38 98,38 100,70 C88,58 52,58 40,70 Z" fill="#131021"/>
+          </svg>`
+      },
+      {
+        svg: `
+          <svg viewBox="0 0 140 165" class="w-full h-full overflow-visible drop-shadow-[0_6px_10px_rgba(0,0,0,0.65)]">
+            <path d="M20,165 C24,110 116,110 120,165 Z" fill="#16182c" stroke="#7dd3fc" stroke-width="2.5"/>
+            <circle cx="70" cy="80" r="29" fill="#16182c" stroke="#7dd3fc" stroke-width="2.2"/>
+            <ellipse cx="70" cy="58" rx="48" ry="10" fill="#202440" stroke="#bae6fd" stroke-width="2"/>
+            <path d="M46,58 L52,32 Q70,26 88,32 L94,58 Z" fill="#16182c" stroke="#bae6fd" stroke-width="2"/>
+          </svg>`
+      },
+      {
+        svg: `
+          <svg viewBox="0 0 140 165" class="w-full h-full overflow-visible drop-shadow-[0_6px_10px_rgba(0,0,0,0.65)]">
+            <circle cx="70" cy="34" r="15" fill="#1e152b" stroke="#f9a8d4" stroke-width="2.2"/>
+            <path d="M24,165 C28,114 112,114 116,165 Z" fill="#1e152b" stroke="#f9a8d4" stroke-width="2.5"/>
+            <circle cx="70" cy="75" r="30" fill="#1e152b" stroke="#f9a8d4" stroke-width="2.5"/>
+          </svg>`
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * GAME STATE
+     * ============================================================================
+     */
+    const state = {
+      inMemory: false,
+      timeLeft: 120,
+      score: 0,
+      tips: 0,
+      servedCount: 0,
+      combo: 0,
+
+      customers: [null, null],
+      customerSignatures: ['', ''],
+      spawnCooldown: 1.5,
+
+      roastSlots: [null, null, null],
+      roastSignatures: ['', '', ''],
+
+      plates: [
+        { layers: [], mallowDoneness: null },
+        { layers: [], mallowDoneness: null },
+        { layers: [], mallowDoneness: null }
+      ],
+      plateSignatures: ['', '', ''],
+      activePlateIdx: 0, // Always focuses a plate cleanly without needing to "unclick"!
+
+      cocoaSlots: [
+        { status: 'empty', progress: 0 },
+        { status: 'empty', progress: 0 }
+      ],
+      cocoaSignatures: ['', ''],
+
+      // Held item for serving or dragging (e.g., ready skewer or ready cocoa)
+      heldServeItem: null
+    };
+
+    // Active pointer drag state
+    let dragState = null;
+    let suppressNextClick = false;
+
+    /**
+     * ============================================================================
+     * HELPER FUNCTIONS
+     * ============================================================================
+     */
+    function getMarshmallowColor(roast) {
+      if (roast < 30) return '#fffdf9';
+      if (roast < 62) return '#f5cf6b';
+      if (roast < 88) return '#d47e24';
+      return '#261a15';
+    }
+
+    function getDonenessCategory(roast) {
+      if (roast < 30) return 'raw';
+      if (roast < 62) return 'light';
+      if (roast < 88) return 'golden';
+      return 'burnt';
+    }
+
+    function getDonenessLabel(cat) {
+      if (cat === 'raw') return '生白';
+      if (cat === 'light') return '浅黄';
+      if (cat === 'golden') return '金黄';
+      return '烧焦!';
+    }
+
+    function showToast(text) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = text;
+      el.style.opacity = '1';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.opacity = '0'; }, 1700);
+    }
+
+    function spawnFloatingText(x, y, text, colorClass = 'text-emerald-300') {
+      const div = document.createElement('div');
+      div.className = `fixed z-50 font-black text-base sm:text-lg drop-shadow-[0_2px_0_#2b1810] score-floater ${colorClass}`;
+      div.style.left = `${x}px`;
+      div.style.top = `${y}px`;
+      div.textContent = text;
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 950);
+    }
+
+    function focusPlate(idx) {
+      state.activePlateIdx = idx;
+      const ind = document.getElementById('focusIndicator');
+      const nameEl = document.getElementById('focusPlateName');
+      ind.classList.remove('hidden');
+      nameEl.textContent = `#${idx + 1}`;
+      renderPlates(true);
+    }
+
+    function setHeldServeItem(item) {
+      state.heldServeItem = item;
+      renderRoastSlots(true);
+      renderCocoaSlots(true);
+    }
+
+    /**
+     * ============================================================================
+     * NARRATIVE CANVAS (BEHIND XIAO JI'S SHOULDER)
+     * ============================================================================
+     */
+    const narrativeCanvas = document.getElementById('narrativeCanvas');
+    const nCtx = narrativeCanvas.getContext('2d');
+    let nStars = [], nSparks = [];
+
+    function initNarrativeScene() {
+      narrativeCanvas.width = window.innerWidth;
+      narrativeCanvas.height = window.innerHeight;
+      nStars = Array.from({ length: 80 }, () => ({
+        x: Math.random() * narrativeCanvas.width,
+        y: Math.random() * narrativeCanvas.height * 0.62,
+        r: Math.random() * 2 + 0.6,
+        phase: Math.random() * Math.PI * 2
+      }));
+      nSparks = Array.from({ length: 26 }, () => ({
+        x: narrativeCanvas.width * 0.54 + (Math.random() - 0.5) * 80,
+        y: narrativeCanvas.height * 0.64,
+        vy: -(Math.random() * 1.3 + 0.6),
+        vx: (Math.random() - 0.5) * 0.8,
+        life: Math.random()
+      }));
+    }
+
+    function drawNarrativeFrame(time) {
+      const w = narrativeCanvas.width;
+      const h = narrativeCanvas.height;
+      nCtx.clearRect(0, 0, w, h);
+
+      const sky = nCtx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, '#0a0c1d');
+      sky.addColorStop(0.55, '#1d183b');
+      sky.addColorStop(1, '#2c1914');
+      nCtx.fillStyle = sky;
+      nCtx.fillRect(0, 0, w, h);
+
+      nStars.forEach(s => {
+        const a = 0.35 + 0.65 * Math.abs(Math.sin(time * 0.002 + s.phase));
+        nCtx.fillStyle = `rgba(255, 250, 220, ${a})`;
+        nCtx.beginPath();
+        nCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        nCtx.fill();
+      });
+
+      nCtx.fillStyle = '#0e0f1f';
+      for (let i = 0; i < w + 80; i += 64) {
+        const th = 85 + (i % 3) * 32;
+        const by = h * 0.62;
+        nCtx.beginPath();
+        nCtx.moveTo(i, by);
+        nCtx.lineTo(i + 32, by - th);
+        nCtx.lineTo(i + 64, by);
+        nCtx.closePath();
+        nCtx.fill();
+      }
+
+      nCtx.fillStyle = '#1b110d';
+      nCtx.fillRect(0, h * 0.61, w, h * 0.39);
+
+      const fx = w * 0.54;
+      const fy = h * 0.63;
+      const pulse = 1 + Math.sin(time * 0.008) * 0.06;
+      const glow = nCtx.createRadialGradient(fx, fy, 10, fx, fy, 200 * pulse);
+      glow.addColorStop(0, 'rgba(255, 175, 50, 0.55)');
+      glow.addColorStop(0.5, 'rgba(234, 88, 12, 0.2)');
+      glow.addColorStop(1, 'rgba(234, 88, 12, 0)');
+      nCtx.fillStyle = glow;
+      nCtx.beginPath();
+      nCtx.arc(fx, fy, 200 * pulse, 0, Math.PI * 2);
+      nCtx.fill();
+
+      nCtx.strokeStyle = '#2b1810';
+      nCtx.lineWidth = 3;
+      nCtx.fillStyle = '#592e16';
+      nCtx.save();
+      nCtx.translate(fx, fy + 10);
+      nCtx.rotate(-0.2);
+      nCtx.fillRect(-46, -8, 92, 16);
+      nCtx.strokeRect(-46, -8, 92, 16);
+      nCtx.rotate(0.4);
+      nCtx.fillRect(-46, -8, 92, 16);
+      nCtx.strokeRect(-46, -8, 92, 16);
+      nCtx.restore();
+
+      const flk = Math.sin(time * 0.015) * 7;
+      nCtx.fillStyle = '#f97316';
+      nCtx.beginPath();
+      nCtx.moveTo(fx - 32, fy + 6);
+      nCtx.quadraticCurveTo(fx - 22, fy - 46 + flk, fx, fy - 64 - flk);
+      nCtx.quadraticCurveTo(fx + 22, fy - 46 - flk, fx + 32, fy + 6);
+      nCtx.fill();
+
+      nCtx.fillStyle = '#facc15';
+      nCtx.beginPath();
+      nCtx.moveTo(fx - 16, fy + 5);
+      nCtx.quadraticCurveTo(fx - 9, fy - 28 - flk, fx, fy - 42 + flk);
+      nCtx.quadraticCurveTo(fx + 9, fy - 28 + flk, fx + 16, fy + 5);
+      nCtx.fill();
+
+      nSparks.forEach(sp => {
+        sp.y += sp.vy;
+        sp.x += sp.vx;
+        sp.life -= 0.008;
+        if (sp.life <= 0) {
+          sp.x = fx + (Math.random() - 0.5) * 40;
+          sp.y = fy - 10;
+          sp.life = 1;
+        }
+        nCtx.fillStyle = `rgba(253, 224, 71, ${sp.life})`;
+        nCtx.beginPath();
+        nCtx.arc(sp.x, sp.y, 2.2, 0, Math.PI * 2);
+        nCtx.fill();
+      });
+
+      const xjX = w * 0.34;
+      const xjY = h * 0.67;
+
+      nCtx.strokeStyle = '#9a5b2e';
+      nCtx.lineWidth = 6;
+      nCtx.lineCap = 'round';
+      nCtx.beginPath();
+      nCtx.moveTo(xjX + 25, xjY - 5);
+      nCtx.lineTo(fx - 16, fy - 32);
+      nCtx.stroke();
+
+      nCtx.fillStyle = '#fffdf7';
+      nCtx.strokeStyle = '#2b1810';
+      nCtx.lineWidth = 2.5;
+      nCtx.beginPath();
+      nCtx.roundRect(fx - 24, fy - 41, 18, 16, 5);
+      nCtx.fill();
+      nCtx.stroke();
+
+      nCtx.fillStyle = '#d97706';
+      nCtx.strokeStyle = '#2b1810';
+      nCtx.lineWidth = 4;
+      nCtx.beginPath();
+      nCtx.moveTo(xjX - 58, xjY + 95);
+      nCtx.quadraticCurveTo(xjX - 52, xjY - 15, xjX, xjY - 18);
+      nCtx.quadraticCurveTo(xjX + 52, xjY - 15, xjX + 58, xjY + 95);
+      nCtx.closePath();
+      nCtx.fill();
+      nCtx.stroke();
+
+      nCtx.fillStyle = '#231712';
+      nCtx.beginPath();
+      nCtx.arc(xjX, xjY - 46, 30, 0, Math.PI * 2);
+      nCtx.fill();
+      nCtx.stroke();
+
+      nCtx.strokeStyle = 'rgba(253, 186, 116, 0.75)';
+      nCtx.lineWidth = 3;
+      nCtx.beginPath();
+      nCtx.arc(xjX, xjY - 46, 28, -0.6, 0.7);
+      nCtx.stroke();
+
+      if (!state.inMemory) requestAnimationFrame(drawNarrativeFrame);
+    }
+
+    /**
+     * ============================================================================
+     * FLICKER-FREE SLOT RENDERERS (ONLY REBUILD WHEN STRUCTURAL SIGNATURE CHANGES)
+     * ============================================================================
+     */
+    function spawnCustomerInSlot(slotIdx) {
+      const style = SILHOUETTE_STYLES[Math.floor(Math.random() * SILHOUETTE_STYLES.length)];
+      const itemKeys = Object.keys(MENU_ITEMS);
+      const count = Math.random() < 0.35 ? 1 : (Math.random() < 0.75 ? 2 : 3);
+      const items = [];
+      for (let i = 0; i < count; i++) {
+        const pool = i === 2 ? ['hot_cocoa', 'stick_golden', 'stick_light'] : itemKeys;
+        items.push({
+          recipeId: pool[Math.floor(Math.random() * pool.length)],
+          done: false
+        });
+      }
+
+      state.customers[slotIdx] = {
+        slotIdx,
+        style,
+        items,
+        patience: 100
+      };
+      state.customerSignatures[slotIdx] = ''; // Force initial build
+      sfx.playArriveBell();
+      renderCustomers();
+    }
+
+    const INGREDIENT_LABELS = {
+      cracker: '🍪饼干',
+      milk_choc: '🟫牛奶巧',
+      dark_choc: '⬛黑巧',
+      white_choc: '⬜白巧'
+    };
+
+    function recipeStepsHtml(recipe) {
+      if (recipe.type !== 'smore') return '';
+      const doneness = getDonenessLabel(recipe.doneness);
+      const chips = recipe.reqs.map(layer => {
+        const label = layer === 'marshmallow' ? `🍡${doneness}糖` : INGREDIENT_LABELS[layer];
+        return `<span class="px-1 py-0.5 rounded bg-amber-100 border border-[#2b1810]/30 text-[10px] font-black whitespace-nowrap">${label}</span>`;
+      });
+      return `<div class="flex flex-wrap items-center gap-0.5 mt-0.5">${chips.join('<span class="text-[9px] text-stone-400">›</span>')}</div>`;
+    }
+
+    function renderCustomers() {
+      for (let i = 0; i < 2; i++) {
+        const slotEl = document.getElementById(`cust-slot-${i}`);
+        const cust = state.customers[i];
+
+        if (!cust) {
+          if (state.customerSignatures[i] !== 'empty') {
+            state.customerSignatures[i] = 'empty';
+            slotEl.innerHTML = `
+              <div class="mb-4 px-3 py-1 rounded-full bg-black/25 border border-white/15 text-white/40 text-xs font-bold">
+                空位 #${i + 1}
+              </div>
+            `;
+          }
+          continue;
+        }
+
+        const sig = `${cust.slotIdx}-${cust.items.map(x => `${x.recipeId}:${x.done ? 1 : 0}`).join(',')}`;
+        if (state.customerSignatures[i] !== sig) {
+          state.customerSignatures[i] = sig;
+
+          const itemsHtml = cust.items.map((itemObj) => {
+            const recipe = MENU_ITEMS[itemObj.recipeId];
+            const icon = recipe.iconHtml.replace(/<span class="text-\[10px\][^>]*>[^<]*<\/span>/, '');
+            return `
+              <div class="flex items-start justify-between gap-1.5 px-1.5 py-1 rounded-lg border-2 ${itemObj.done ? 'bg-emerald-100 border-emerald-500 opacity-60' : 'bg-white border-[#2b1810]/40'}">
+                <div class="flex flex-col min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <div class="shrink-0 w-8 flex justify-center">${icon}</div>
+                    <span class="text-[11px] sm:text-xs font-black leading-tight ${itemObj.done ? 'line-through' : ''}">${recipe.name}</span>
+                  </div>
+                  ${itemObj.done ? '' : recipeStepsHtml(recipe)}
+                </div>
+                <div class="w-4 h-4 mt-0.5 rounded border-2 border-[#2b1810] flex items-center justify-center text-[10px] font-black shrink-0 ${itemObj.done ? 'bg-emerald-500 text-white' : 'bg-stone-100'}">
+                  ${itemObj.done ? '✓' : ''}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          slotEl.innerHTML = `
+            <div data-drop-cust="${i}" class="customer-enter flex items-end justify-center gap-1.5 sm:gap-2.5 w-full max-w-[460px] cursor-pointer group">
+              <div class="w-16 h-20 sm:w-28 sm:h-32 shrink-0 silhouette-idle pointer-events-none">
+                ${cust.style.svg}
+              </div>
+
+              <div class="order-bubble-card mb-3 p-1.5 sm:p-2 flex gap-1.5 items-stretch min-w-[170px] sm:min-w-[220px]">
+                <div class="flex-1 flex flex-col gap-1 justify-center">
+                  ${itemsHtml}
+                </div>
+
+                <div class="w-2.5 bg-stone-300 rounded-full border border-[#2b1810] overflow-hidden flex flex-col justify-end">
+                  <div id="patience-bar-${i}" class="w-full bg-emerald-400 transition-all duration-150" style="height: ${Math.max(4, cust.patience)}%"></div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          const cardEl = slotEl.querySelector('[data-drop-cust]');
+          cardEl.addEventListener('click', (e) => {
+            if (suppressNextClick) return;
+            tryServeCustomer(i, e.clientX, e.clientY);
+          });
+        }
+
+        // Smoothly update patience bar height & color without touching DOM structure
+        const barEl = document.getElementById(`patience-bar-${i}`);
+        if (barEl) {
+          barEl.style.height = `${Math.max(4, cust.patience)}%`;
+          barEl.className = `w-full transition-all duration-150 ${
+            cust.patience > 50 ? 'bg-emerald-400' : (cust.patience > 25 ? 'bg-amber-400' : 'bg-rose-500 animate-pulse')
+          }`;
+        }
+      }
+    }
+
+    function renderRoastSlots(force = false) {
+      state.roastSlots.forEach((slot, idx) => {
+        const slotEl = document.getElementById(`roast-slot-${idx}`);
+        const isHeld = state.heldServeItem && state.heldServeItem.source === 'roast' && state.heldServeItem.index === idx;
+
+        if (!slot) {
+          const sig = `empty-${isHeld ? 1 : 0}`;
+          if (force || state.roastSignatures[idx] !== sig) {
+            state.roastSignatures[idx] = sig;
+            slotEl.className = 'h-20 sm:h-24 rounded-xl border-2 border-dashed border-amber-200/45 bg-black/25 hover:bg-black/35 text-amber-200/70 flex flex-col items-center justify-between p-1.5 cursor-pointer transition-transform';
+            slotEl.innerHTML = `
+              <span class="text-[10px] font-bold">烤架 #${idx + 1}</span>
+              <span class="text-lg opacity-65">+</span>
+              <span class="text-[9px]">点击放串</span>
+            `;
+            slotEl.onclick = () => {
+              if (suppressNextClick) return;
+              placeRawMarshmallowInSlot(idx);
+            };
+            slotEl.onpointerdown = null;
+          }
+          return;
+        }
+
+        const cat = getDonenessCategory(slot.roast);
+        const mColor = getMarshmallowColor(slot.roast);
+        const sig = `filled-${cat}-${isHeld ? 1 : 0}`;
+
+        if (force || state.roastSignatures[idx] !== sig) {
+          state.roastSignatures[idx] = sig;
+          const badgeBg = cat === 'raw' ? 'bg-stone-200 text-stone-800'
+            : cat === 'light' ? 'bg-yellow-300 text-amber-950'
+            : cat === 'golden' ? 'bg-amber-500 text-white'
+            : 'bg-rose-600 text-white animate-bounce';
+
+          slotEl.className = `h-20 sm:h-24 rounded-xl border-2 border-[#2b1810] bg-[#3d2214]/90 text-white flex flex-col items-center justify-between p-1.5 cursor-pointer transition-transform ${isHeld ? 'selected-ring' : ''}`;
+          slotEl.innerHTML = `
+            <span id="roast-badge-${idx}" class="px-1.5 py-0.2 rounded text-[10px] font-black ${badgeBg}">${getDonenessLabel(cat)}</span>
+            <div class="relative w-full flex items-center justify-center my-0.5 pointer-events-none">
+              <div class="w-full h-1.5 bg-[#b0703c] border border-[#2b1810] rounded-full"></div>
+              <div id="roast-mallow-${idx}" class="absolute w-8 h-6 sm:w-9 sm:h-7 rounded-lg border-2 border-[#2b1810] shadow-inner" style="background:${mColor}"></div>
+            </div>
+            <div class="w-full h-1.5 bg-black/50 rounded-full overflow-hidden border border-white/20 pointer-events-none">
+              <div id="roast-bar-${idx}" class="h-full" style="width:${Math.min(100, slot.roast)}%; background:${mColor}"></div>
+            </div>
+          `;
+
+          slotEl.onclick = () => {
+            if (suppressNextClick) return;
+            handleRoastSlotClick(idx);
+          };
+
+          slotEl.onpointerdown = (e) => {
+            if (e.button !== 0) return;
+            const currentCat = getDonenessCategory(slot.roast);
+            if (currentCat === 'raw') return;
+            beginPointerDrag(e, {
+              source: 'roast',
+              index: idx,
+              doneness: currentCat,
+              label: currentCat === 'burnt' ? '🗑️ 烧焦棉花糖串' : `🍡 ${getDonenessLabel(currentCat)}烤串`
+            });
+          };
+        }
+
+        // Smooth per-frame progress bar & color update without flickering
+        const bar = document.getElementById(`roast-bar-${idx}`);
+        const mallow = document.getElementById(`roast-mallow-${idx}`);
+        if (bar && mallow) {
+          bar.style.width = `${Math.min(100, slot.roast)}%`;
+          bar.style.background = mColor;
+          mallow.style.background = mColor;
+        }
+      });
+    }
+
+    function renderPlates(force = false) {
+      state.plates.forEach((plate, idx) => {
+        const slotEl = document.getElementById(`plate-slot-${idx}`);
+        const isActive = state.activePlateIdx === idx;
+        const sig = `${plate.layers.join(',')}|${plate.mallowDoneness || ''}|${isActive ? 1 : 0}`;
+
+        if (force || state.plateSignatures[idx] !== sig) {
+          state.plateSignatures[idx] = sig;
+          slotEl.setAttribute('data-drop-plate', idx);
+          slotEl.className = `h-24 sm:h-28 rounded-2xl bg-gradient-to-b from-white to-stone-200 border-3 border-[#2b1810] shadow-[0_4px_0_#2b1810] flex flex-col items-center justify-end p-1.5 cursor-pointer relative transition-transform ${
+            isActive ? 'active-plate-ring' : 'hover:-translate-y-0.5'
+          }`;
+
+          const layersHtml = plate.layers.map((layer) => {
+            if (layer === 'cracker') {
+              return `<div class="w-16 sm:w-20 h-2.5 bg-[#d89643] border-2 border-[#2b1810] rounded-xs -mb-0.5"></div>`;
+            }
+            if (layer === 'marshmallow') {
+              const c = plate.mallowDoneness === 'light' ? '#f5cf6b' : (plate.mallowDoneness === 'golden' ? '#d47e24' : '#261a15');
+              return `<div class="w-14 sm:w-16 h-4 border-2 border-[#2b1810] rounded-md -mb-0.5" style="background:${c}"></div>`;
+            }
+            if (layer === 'milk_choc') {
+              return `<div class="w-14 sm:w-16 h-2 bg-[#8a4b24] border-x-2 border-[#2b1810] -mb-0.5"></div>`;
+            }
+            if (layer === 'dark_choc') {
+              return `<div class="w-14 sm:w-16 h-2 bg-[#3d1e0d] border-x-2 border-[#2b1810] -mb-0.5"></div>`;
+            }
+            if (layer === 'white_choc') {
+              return `<div class="w-14 sm:w-16 h-2 bg-[#fcf6e3] border-x-2 border-[#2b1810] -mb-0.5"></div>`;
+            }
+            return '';
+          }).join('');
+
+          slotEl.innerHTML = `
+            <span class="absolute top-1 left-1.5 text-[10px] font-black ${isActive ? 'text-sky-700' : 'text-stone-400'}">
+              ${isActive ? `★ 餐盘 #${idx + 1}` : `#${idx + 1}`}
+            </span>
+            <div class="flex flex-col-reverse items-center justify-start w-full mb-1 pointer-events-none">
+              ${layersHtml || '<span class="text-[10px] font-bold text-stone-400 mb-3">点击选中</span>'}
+            </div>
+            <div class="w-18 sm:w-22 h-1.5 bg-stone-300 rounded-full border border-stone-400 pointer-events-none"></div>
+          `;
+
+          // Clicking a plate ALWAYS focuses it immediately (never requires unclicking anything!)
+          slotEl.onclick = (e) => {
+            if (suppressNextClick) return;
+            handlePlateClick(idx, e.clientX, e.clientY);
+          };
+
+          slotEl.onpointerdown = (e) => {
+            if (e.button !== 0) return;
+            // Immediately focus this plate on pointer down so subsequent ingredient clicks target it
+            focusPlate(idx);
+            if (plate.layers.length > 0) {
+              beginPointerDrag(e, {
+                source: 'plate',
+                index: idx,
+                label: `🍽️ 餐盘 #${idx + 1} S’more`
+              });
+            }
+          };
+        }
+      });
+    }
+
+    function renderCocoaSlots(force = false) {
+      state.cocoaSlots.forEach((slot, idx) => {
+        const slotEl = document.getElementById(`cocoa-slot-${idx}`);
+        const isHeld = state.heldServeItem && state.heldServeItem.source === 'cocoa' && state.heldServeItem.index === idx;
+        const sig = `${slot.status}-${isHeld ? 1 : 0}`;
+
+        if (force || state.cocoaSignatures[idx] !== sig) {
+          state.cocoaSignatures[idx] = sig;
+          slotEl.className = `h-20 sm:h-22 rounded-xl bg-[#2b1810]/60 border-2 border-[#1a0d08] p-1.5 flex flex-col items-center justify-between cursor-pointer text-white ${isHeld ? 'selected-ring' : 'hover:bg-[#2b1810]/80'}`;
+
+          if (slot.status === 'empty') {
+            slotEl.innerHTML = `
+              <span class="text-[9px] text-amber-200 font-bold">杯位 ${idx + 1}</span>
+              <span class="text-xl opacity-50">☕</span>
+              <span class="text-[9px] bg-amber-500/30 px-1.5 rounded">点击接杯</span>
+            `;
+            slotEl.onpointerdown = null;
+          } else if (slot.status === 'brewing') {
+            slotEl.innerHTML = `
+              <span class="text-[9px] text-amber-300 font-black animate-pulse">冲泡中...</span>
+              <span class="text-xl">☕</span>
+              <div class="w-full h-1.5 bg-black/50 rounded-full overflow-hidden">
+                <div id="cocoa-bar-${idx}" class="h-full bg-amber-400" style="width:${slot.progress}%"></div>
+              </div>
+            `;
+            slotEl.onpointerdown = null;
+          } else {
+            slotEl.innerHTML = `
+              <span class="text-[9px] bg-emerald-500 text-white px-1.5 rounded font-black">可可好了!</span>
+              <span class="text-2xl">☕</span>
+              <span class="text-[9px] text-emerald-200 font-bold">点击/拖拽递出</span>
+            `;
+            slotEl.onpointerdown = (e) => {
+              if (e.button !== 0) return;
+              beginPointerDrag(e, {
+                source: 'cocoa',
+                index: idx,
+                label: '☕ 营地暖心热可可'
+              });
+            };
+          }
+
+          slotEl.onclick = () => {
+            if (suppressNextClick) return;
+            handleCocoaSlotClick(idx);
+          };
+        }
+
+        if (slot.status === 'brewing') {
+          const bar = document.getElementById(`cocoa-bar-${idx}`);
+          if (bar) bar.style.width = `${slot.progress}%`;
+        }
+      });
+    }
+
+    /**
+     * ============================================================================
+     * CUSTOM SMOOTH POINTER DRAG-AND-DROP (REPLACES BUGGY NATIVE HTML5 DRAG)
+     * ============================================================================
+     */
+    function beginPointerDrag(e, payload) {
+      dragState = {
+        payload,
+        startX: e.clientX,
+        startY: e.clientY,
+        active: false
+      };
+    }
+
+    function clearDropHighlights() {
+      document.querySelectorAll('.drop-target-hover, .trash-target-hover').forEach(el => {
+        el.classList.remove('drop-target-hover', 'trash-target-hover');
+      });
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      if (!dragState) return;
+      const dist = Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY);
+      if (!dragState.active && dist > 6) {
+        dragState.active = true;
+        suppressNextClick = true;
+        const ghost = document.getElementById('dragGhost');
+        ghost.textContent = dragState.payload.label;
+        ghost.classList.remove('hidden');
+      }
+      if (!dragState.active) return;
+
+      const ghost = document.getElementById('dragGhost');
+      ghost.style.left = `${e.clientX}px`;
+      ghost.style.top = `${e.clientY}px`;
+
+      clearDropHighlights();
+      const target = document.elementFromPoint(e.clientX, e.clientY);
+      if (!target) return;
+
+      const custEl = target.closest('[data-drop-cust]');
+      const plateEl = target.closest('[data-drop-plate]');
+      const trashEl = target.closest('#trashBtn');
+
+      if (custEl) custEl.classList.add('drop-target-hover');
+      else if (plateEl) plateEl.classList.add('drop-target-hover');
+      else if (trashEl) trashEl.classList.add('trash-target-hover');
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (!dragState) return;
+      const wasDragging = dragState.active;
+      const payload = dragState.payload;
+      dragState = null;
+
+      const ghost = document.getElementById('dragGhost');
+      ghost.classList.add('hidden');
+      clearDropHighlights();
+
+      if (wasDragging) {
+        const target = document.elementFromPoint(e.clientX, e.clientY);
+        if (target) {
+          const custEl = target.closest('[data-drop-cust]');
+          const plateEl = target.closest('[data-drop-plate]');
+          const trashEl = target.closest('#trashBtn');
+
+          if (custEl) {
+            const cIdx = Number(custEl.getAttribute('data-drop-cust'));
+            setHeldServeItem(payload);
+            tryServeCustomer(cIdx, e.clientX, e.clientY);
+          } else if (plateEl && payload.source === 'roast') {
+            const pIdx = Number(plateEl.getAttribute('data-drop-plate'));
+            focusPlate(pIdx);
+            placeRoastedSkewersOnPlate(payload.index, pIdx);
+          } else if (trashEl) {
+            discardSpecificPayload(payload);
+          }
+        }
+        setTimeout(() => { suppressNextClick = false; }, 30);
+      }
+    });
+
+    /**
+     * ============================================================================
+     * INTERACTION HANDLERS (SEAMLESS PLATE TARGETING, NO "UNCLICK" NEEDED!)
+     * ============================================================================
+     */
+    function placeRawMarshmallowInSlot(slotIdx) {
+      if (state.roastSlots[slotIdx]) return;
+      state.roastSlots[slotIdx] = {
+        roast: 0,
+        dingedLight: false,
+        dingedGolden: false,
+        dingedBurnt: false
+      };
+      sfx.playPlace();
+      renderRoastSlots(true);
+    }
+
+    function addRawMarshmallowToFirstFreeSlot() {
+      const freeIdx = state.roastSlots.findIndex(s => s === null);
+      if (freeIdx === -1) {
+        showToast('🔥 3个篝火烤架都放满啦！');
+        return;
+      }
+      placeRawMarshmallowInSlot(freeIdx);
+    }
+
+    function handleRoastSlotClick(idx) {
+      const slot = state.roastSlots[idx];
+      if (!slot) return;
+      const cat = getDonenessCategory(slot.roast);
+
+      if (cat === 'burnt') {
+        state.roastSlots[idx] = null;
+        if (state.heldServeItem && state.heldServeItem.source === 'roast' && state.heldServeItem.index === idx) {
+          setHeldServeItem(null);
+        }
+        sfx.playTrash();
+        showToast('🗑️ 烤焦的棉花糖已丢进回收桶！');
+        renderRoastSlots(true);
+        return;
+      }
+
+      if (cat === 'raw') {
+        showToast('⏳ 还是生的哦！再烤一会儿变成浅黄或金黄吧~');
+        return;
+      }
+
+      // Toggle selection for serving directly to a customer
+      if (state.heldServeItem && state.heldServeItem.source === 'roast' && state.heldServeItem.index === idx) {
+        setHeldServeItem(null);
+      } else {
+        sfx.playClick();
+        setHeldServeItem({
+          source: 'roast',
+          index: idx,
+          doneness: cat,
+          label: `🍡 ${getDonenessLabel(cat)}烤串`
+        });
+        showToast(`🍡 已选中【${getDonenessLabel(cat)}烤串】：点击客人上菜，或拖到餐盘夹心！`);
+      }
+    }
+
+    function placeRoastedSkewersOnPlate(roastIdx, plateIdx) {
+      const rSlot = state.roastSlots[roastIdx];
+      if (!rSlot) return;
+      const cat = getDonenessCategory(rSlot.roast);
+      if (cat === 'raw') {
+        showToast('⏳ 棉花糖还没烤熟哦！');
+        return;
+      }
+      const plate = state.plates[plateIdx];
+      if (plate.layers.includes('marshmallow')) {
+        showToast('⚠️ 这个餐盘里已经有烤棉花糖啦！');
+        return;
+      }
+      // 没放饼干就不允许直接放棉花糖（原来是自动铺一块，看起来像游戏自己放饼干）
+      if (!plate.layers.includes('cracker')) {
+        showToast('⚠️ 你还没有放饼干，先点一下饼干再放棉花糖。');
+        return;
+      }
+      plate.layers.push('marshmallow');
+      plate.mallowDoneness = cat;
+      state.roastSlots[roastIdx] = null;
+      if (state.heldServeItem && state.heldServeItem.source === 'roast' && state.heldServeItem.index === roastIdx) {
+        setHeldServeItem(null);
+      }
+      sfx.playPlace();
+      renderRoastSlots(true);
+      renderPlates(true);
+    }
+
+    function handlePlateClick(plateIdx, clientX, clientY) {
+      // Always switch active focused plate to whichever plate the user clicks!
+      focusPlate(plateIdx);
+
+      // If user clicked a plate while holding a ready roasted skewer, place marshmallow on this plate
+      if (state.heldServeItem && state.heldServeItem.source === 'roast') {
+        placeRoastedSkewersOnPlate(state.heldServeItem.index, plateIdx);
+        return;
+      }
+
+      // If user clicked a plate while holding a finished plate, try serving this plate to a customer or just keep focus
+      const plate = state.plates[plateIdx];
+      if (plate.layers.length > 0 && !state.heldServeItem) {
+        // Check if this plate already matches any waiting customer's remaining order!
+        const matchingCustIdx = state.customers.findIndex(c => c && findMatchingOrderItemIdx(c, { source: 'plate', index: plateIdx }) !== -1);
+        if (matchingCustIdx !== -1) {
+          setHeldServeItem({ source: 'plate', index: plateIdx, label: `🍽️ 餐盘 #${plateIdx + 1}` });
+          tryServeCustomer(matchingCustIdx, clientX, clientY);
+          setHeldServeItem(null);
+        }
+      }
+    }
+
+    function addIngredientToActivePlate(ingKey) {
+      // Directly targets state.activePlateIdx — clicking another plate immediately switches focus without unclicking!
+      const idx = state.activePlateIdx;
+      const plate = state.plates[idx];
+
+      if (plate.layers.length >= 6) {
+        showToast(`⚠️ 餐盘 #${idx + 1} 叠太高啦！`);
+        return;
+      }
+
+      // If adding chocolate to a completely empty plate, put bottom graham cracker first
+      if (ingKey !== 'cracker' && plate.layers.length === 0) {
+        plate.layers.push('cracker');
+      }
+
+      plate.layers.push(ingKey);
+      sfx.playPlace();
+      renderPlates(true);
+    }
+
+    function clearActivePlate() {
+      const idx = state.activePlateIdx;
+      state.plates[idx] = { layers: [], mallowDoneness: null };
+      if (state.heldServeItem && state.heldServeItem.source === 'plate' && state.heldServeItem.index === idx) {
+        setHeldServeItem(null);
+      }
+      sfx.playTrash();
+      renderPlates(true);
+    }
+
+    function handleCocoaSlotClick(idx) {
+      const slot = state.cocoaSlots[idx];
+      if (slot.status === 'empty') {
+        slot.status = 'brewing';
+        slot.progress = 0;
+        sfx.playClick();
+        renderCocoaSlots(true);
+      } else if (slot.status === 'ready') {
+        if (state.heldServeItem && state.heldServeItem.source === 'cocoa' && state.heldServeItem.index === idx) {
+          setHeldServeItem(null);
+        } else {
+          sfx.playClick();
+          setHeldServeItem({ source: 'cocoa', index: idx, label: '☕ 营地暖心热可可' });
+          showToast('☕ 已选中【热可可】，点击点单客人即可递出！');
+        }
+      }
+    }
+
+    function discardSpecificPayload(payload) {
+      if (!payload) return;
+      if (payload.source === 'roast') state.roastSlots[payload.index] = null;
+      if (payload.source === 'plate') state.plates[payload.index] = { layers: [], mallowDoneness: null };
+      if (payload.source === 'cocoa') state.cocoaSlots[payload.index] = { status: 'empty', progress: 0 };
+      setHeldServeItem(null);
+      sfx.playTrash();
+      showToast('🗑️ 已放入回收桶！');
+      renderRoastSlots(true);
+      renderPlates(true);
+      renderCocoaSlots(true);
+    }
+
+    function discardHeldItem() {
+      if (state.heldServeItem) {
+        discardSpecificPayload(state.heldServeItem);
+      } else {
+        clearActivePlate();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * SERVING & MATCHING CUSTOMER ORDERS
+     * ============================================================================
+     */
+    function findMatchingOrderItemIdx(cust, itemRef) {
+      if (!cust || !itemRef) return -1;
+      const { source, index } = itemRef;
+
+      if (source === 'roast') {
+        const rSlot = state.roastSlots[index];
+        if (!rSlot) return -1;
+        const cat = getDonenessCategory(rSlot.roast);
+        return cust.items.findIndex(it => {
+          if (it.done) return false;
+          const rec = MENU_ITEMS[it.recipeId];
+          return rec.type === 'stick' && rec.doneness === cat;
+        });
+      }
+
+      if (source === 'cocoa') {
+        const cSlot = state.cocoaSlots[index];
+        if (!cSlot || cSlot.status !== 'ready') return -1;
+        return cust.items.findIndex(it => !it.done && MENU_ITEMS[it.recipeId].type === 'cocoa');
+      }
+
+      if (source === 'plate') {
+        const plate = state.plates[index];
+        return cust.items.findIndex(it => {
+          if (it.done) return false;
+          const rec = MENU_ITEMS[it.recipeId];
+          if (rec.type !== 'smore') return false;
+          if (plate.mallowDoneness !== rec.doneness) return false;
+          if (plate.layers.length !== rec.reqs.length) return false;
+          return rec.reqs.every((reqLayer, li) => plate.layers[li] === reqLayer);
+        });
+      }
+
+      return -1;
+    }
+
+    function tryServeCustomer(custSlotIdx, clientX, clientY) {
+      const cust = state.customers[custSlotIdx];
+      if (!cust) return;
+
+      // Determine what item to serve: explicitly held item, or active plate if it has layers
+      let itemRef = state.heldServeItem;
+      if (!itemRef && state.plates[state.activePlateIdx].layers.length > 0) {
+        itemRef = { source: 'plate', index: state.activePlateIdx };
+      }
+
+      if (!itemRef) {
+        showToast('✋ 请先组装 S’more、点选烤串/热可可，再点击客人上菜！');
+        return;
+      }
+
+      const matchedItemIndex = findMatchingOrderItemIdx(cust, itemRef);
+      if (matchedItemIndex === -1) {
+        sfx.playBurnWarn();
+        showToast('❌ 这位客人点的不是这个哦，再核对一下订单图标和火候！');
+        return;
+      }
+
+      // Consume served item
+      if (itemRef.source === 'roast') state.roastSlots[itemRef.index] = null;
+      if (itemRef.source === 'plate') state.plates[itemRef.index] = { layers: [], mallowDoneness: null };
+      if (itemRef.source === 'cocoa') state.cocoaSlots[itemRef.index] = { status: 'empty', progress: 0 };
+      setHeldServeItem(null);
+
+      cust.items[matchedItemIndex].done = true;
+      cust.patience = Math.min(100, cust.patience + 18);
+      sfx.playServeSuccess();
+
+      const pts = 100 + state.combo * 15;
+      state.score += pts;
+      spawnFloatingText(clientX || window.innerWidth * 0.5, clientY || 180, `+${pts} PTS!`, 'text-amber-300');
+
+      if (cust.items.every(it => it.done)) {
+        state.combo += 1;
+        state.servedCount += 1;
+        const tip = Number((1.5 + (cust.patience / 100) * 2.5 + state.combo * 0.25).toFixed(2));
+        state.tips = Number((state.tips + tip).toFixed(2));
+        state.score += 150;
+
+        spawnFloatingText((clientX || window.innerWidth * 0.5) + 20, (clientY || 180) - 24, `+$${tip.toFixed(2)} 小费!`, 'text-emerald-300');
+        state.customers[custSlotIdx] = null;
+        state.spawnCooldown = 1.2;
+      }
+
+      updateHUD();
+      renderCustomers();
+      renderRoastSlots(true);
+      renderPlates(true);
+      renderCocoaSlots(true);
+    }
+
+    /**
+     * ============================================================================
+     * REAL-TIME SIMULATION LOOP
+     * ============================================================================
+     */
+    let lastTick = 0;
+    function gameTick(timestamp) {
+      if (!lastTick) lastTick = timestamp;
+      const dt = Math.min(0.1, (timestamp - lastTick) / 1000);
+      lastTick = timestamp;
+
+      if (state.inMemory) {
+        state.timeLeft -= dt;
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          updateHUD();
+          exitXiaoJiMemory();
+          return;
+        }
+
+        const activeCount = state.customers.filter(c => c !== null).length;
+        if (activeCount < 2) {
+          state.spawnCooldown -= dt;
+          if (state.spawnCooldown <= 0) {
+            const emptySlot = state.customers.findIndex(c => c === null);
+            if (emptySlot !== -1) {
+              spawnCustomerInSlot(emptySlot);
+              state.spawnCooldown = activeCount === 0 ? 1.5 : 4.5;
+            }
+          }
+        }
+
+        let custNeedRebuild = false;
+        for (let i = 0; i < 2; i++) {
+          const c = state.customers[i];
+          if (c) {
+            c.patience -= dt * 1.65;
+            if (c.patience <= 0) {
+              state.customers[i] = null;
+              state.combo = 0;
+              sfx.playBurnWarn();
+              showToast('💨 一位露营客人等太久先回帐篷了...');
+              custNeedRebuild = true;
+            }
+          }
+        }
+        if (custNeedRebuild) {
+          renderCustomers();
+        } else {
+          // Only update patience bars smoothly
+          for (let i = 0; i < 2; i++) {
+            const c = state.customers[i];
+            const barEl = document.getElementById(`patience-bar-${i}`);
+            if (c && barEl) {
+              barEl.style.height = `${Math.max(4, c.patience)}%`;
+              barEl.className = `w-full ${
+                c.patience > 50 ? 'bg-emerald-400' : (c.patience > 25 ? 'bg-amber-400' : 'bg-rose-500 animate-pulse')
+              }`;
+            }
+          }
+        }
+
+        state.roastSlots.forEach((slot, idx) => {
+          if (!slot) return;
+          const prevCat = getDonenessCategory(slot.roast);
+          slot.roast = Math.min(100, slot.roast + dt * 7.8);
+          const nextCat = getDonenessCategory(slot.roast);
+
+          if (slot.roast >= 30 && !slot.dingedLight) {
+            slot.dingedLight = true;
+            sfx.playReadyDing();
+          }
+          if (slot.roast >= 62 && !slot.dingedGolden) {
+            slot.dingedGolden = true;
+            sfx.playReadyDing();
+          }
+          if (slot.roast >= 88 && !slot.dingedBurnt) {
+            slot.dingedBurnt = true;
+            sfx.playBurnWarn();
+            showToast('🔥 注意！有棉花糖烤焦啦！');
+          }
+
+          if (prevCat !== nextCat) {
+            renderRoastSlots(true);
+          } else {
+            const mColor = getMarshmallowColor(slot.roast);
+            const bar = document.getElementById(`roast-bar-${idx}`);
+            const mallow = document.getElementById(`roast-mallow-${idx}`);
+            if (bar && mallow) {
+              bar.style.width = `${Math.min(100, slot.roast)}%`;
+              bar.style.background = mColor;
+              mallow.style.background = mColor;
+            }
+          }
+        });
+
+        state.cocoaSlots.forEach((slot, idx) => {
+          if (slot.status === 'brewing') {
+            slot.progress += dt * 34;
+            if (slot.progress >= 100) {
+              slot.progress = 100;
+              slot.status = 'ready';
+              sfx.playReadyDing();
+              renderCocoaSlots(true);
+            } else {
+              const bar = document.getElementById(`cocoa-bar-${idx}`);
+              if (bar) bar.style.width = `${slot.progress}%`;
+            }
+          }
+        });
+
+        if (Math.floor(timestamp / 250) !== Math.floor((timestamp - dt * 1000) / 250)) {
+          updateHUD();
+        }
+      }
+
+      requestAnimationFrame(gameTick);
+    }
+
+    function updateHUD() {
+      const mins = Math.floor(state.timeLeft / 60);
+      const secs = Math.floor(state.timeLeft % 60);
+      document.getElementById('hudTimer').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      document.getElementById('hudScore').textContent = state.score;
+      document.getElementById('hudTips').textContent = `$${state.tips.toFixed(2)}`;
+      document.getElementById('hudServed').textContent = state.servedCount;
+
+      const comboBadge = document.getElementById('hudComboBadge');
+      if (state.combo >= 2) {
+        comboBadge.classList.remove('hidden');
+        comboBadge.textContent = `🔥 x${state.combo} COMBO`;
+      } else {
+        comboBadge.classList.add('hidden');
+      }
+    }
+
+    /**
+     * ============================================================================
+     * PERSPECTIVE ZOOM TRANSITIONS (ENTER / EXIT XIAO JI'S MEMORY)
+     * ============================================================================
+     */
+    function enterXiaoJiMemory() {
+      sfx.init();
+      sfx.playMemoryShift();
+
+      const narrativeEl = document.getElementById('narrativeScene');
+      narrativeEl.classList.add('scene-zoom-enter');
+
+      setTimeout(() => {
+        state.inMemory = true;
+        state.timeLeft = 120;
+        state.score = 0;
+        state.tips = 0;
+        state.servedCount = 0;
+        state.combo = 0;
+        state.customers = [null, null];
+        state.customerSignatures = ['', ''];
+        state.roastSlots = [null, null, null];
+        state.roastSignatures = ['', '', ''];
+        state.plates = [
+          { layers: [], mallowDoneness: null },
+          { layers: [], mallowDoneness: null },
+          { layers: [], mallowDoneness: null }
+        ];
+        state.plateSignatures = ['', '', ''];
+        state.activePlateIdx = 0;
+        state.cocoaSlots = [
+          { status: 'empty', progress: 0 },
+          { status: 'empty', progress: 0 }
+        ];
+        state.cocoaSignatures = ['', ''];
+        state.heldServeItem = null;
+
+        narrativeEl.classList.add('hidden');
+        narrativeEl.classList.remove('scene-zoom-enter');
+
+        const gameEl = document.getElementById('gameContainer');
+        gameEl.classList.remove('hidden');
+        gameEl.classList.add('flex');
+
+        spawnCustomerInSlot(0);
+        spawnCustomerInSlot(1);
+        state.spawnCooldown = 4.0;
+
+        focusPlate(0);
+        updateHUD();
+        renderRoastSlots(true);
+        renderPlates(true);
+        renderCocoaSlots(true);
+      }, 900);
+    }
+
+    function exitXiaoJiMemory() {
+      sfx.playMemoryShift();
+      state.inMemory = false;
+
+      const gameEl = document.getElementById('gameContainer');
+      gameEl.classList.add('hidden');
+      gameEl.classList.remove('flex');
+
+      const narrativeEl = document.getElementById('narrativeScene');
+      document.getElementById('introContent').classList.add('hidden');
+      document.getElementById('outroContent').classList.remove('hidden');
+
+      document.getElementById('outroServed').textContent = state.servedCount;
+      document.getElementById('outroScore').textContent = state.score;
+      document.getElementById('outroTips').textContent = `$${state.tips.toFixed(2)}`;
+
+      narrativeEl.classList.remove('hidden');
+      narrativeEl.classList.add('scene-zoom-exit');
+      initNarrativeScene();
+      requestAnimationFrame(drawNarrativeFrame);
+
+      setTimeout(() => narrativeEl.classList.remove('scene-zoom-exit'), 1050);
+    }
+
+    /**
+     * ============================================================================
+     * EVENT LISTENERS
+     * ============================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      initNarrativeScene();
+      requestAnimationFrame(drawNarrativeFrame);
+      requestAnimationFrame(gameTick);
+
+      document.getElementById('enterMemoryBtn').addEventListener('click', enterXiaoJiMemory);
+      document.getElementById('exitMemoryBtn').addEventListener('click', exitXiaoJiMemory);
+      document.getElementById('replayBtn').addEventListener('click', enterXiaoJiMemory);
+
+      document.getElementById('muteBtn').addEventListener('click', (e) => {
+        const muted = sfx.toggleMute();
+        e.currentTarget.textContent = muted ? '🔇' : '🔊';
+      });
+
+      document.getElementById('addRawMallowBtn').addEventListener('click', addRawMarshmallowToFirstFreeSlot);
+      document.getElementById('addCrackerBtn').addEventListener('click', () => addIngredientToActivePlate('cracker'));
+
+      document.querySelectorAll('.ing-tool').forEach(btn => {
+        btn.addEventListener('click', () => addIngredientToActivePlate(btn.dataset.ing));
+      });
+
+      document.getElementById('trashBtn').addEventListener('click', discardHeldItem);
+      document.getElementById('clearPlateBtn').addEventListener('click', clearActivePlate);
+
+      window.addEventListener('resize', initNarrativeScene);
+    });
+  </script>
+
+<script>
+/* 由游戏外壳注入：把结算页那颗"再次进入"换成【再来一次 / 完成烤制】 */
+(function () {
+  var built = false;
+  var wasVisible = false;
+
+  function post(type) {
+    try { parent.postMessage({ source: 'oubujidao-minigame', type: type, note: 'smores' }, '*'); } catch (e) {}
+  }
+
+  function makeBtn(label, primary) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.style.cssText = [
+      'flex:1 1 0%', 'min-width:0', 'padding:14px 18px', 'border-radius:14px',
+      'border:3px solid #2b1810', 'font-size:16px', 'font-weight:900',
+      'font-family:inherit', 'cursor:pointer', 'letter-spacing:.02em',
+      'box-shadow:0 4px 0 rgba(43,24,16,.35)', 'transition:filter .15s,transform .08s',
+      primary
+        ? 'background:linear-gradient(180deg,#34d399,#0d9488);color:#fff'
+        : 'background:#fffdf6;color:#2b1810'
+    ].join(';');
+    b.onmouseenter = function () { b.style.filter = 'brightness(1.05)'; };
+    b.onmouseleave = function () { b.style.filter = 'none'; };
+    b.onmousedown = function () { b.style.transform = 'translateY(2px)'; b.style.boxShadow = '0 2px 0 rgba(43,24,16,.35)'; };
+    b.onmouseup = function () { b.style.transform = 'none'; b.style.boxShadow = '0 4px 0 rgba(43,24,16,.35)'; };
+    return b;
+  }
+
+  function build() {
+    if (built) return;
+    var replay = document.getElementById('replayBtn');
+    if (!replay || !replay.parentNode) return;
+    built = true;
+
+    replay.style.display = 'none';
+
+    var wrap = document.createElement('div');
+    wrap.id = '__smoresActions';
+    wrap.style.cssText = 'display:flex;gap:12px;align-items:stretch;width:100%;margin-top:10px';
+
+    var again = makeBtn('再来一次', false);
+    again.onclick = function () {
+      wrap.parentNode && wrap.parentNode.removeChild(wrap);
+      built = false;
+      wasVisible = false;
+      replay.style.display = '';
+      var outro = document.getElementById('outroContent');
+      if (outro) outro.classList.add('hidden');
+      replay.click();
+    };
+
+    var done = makeBtn('完成烤制', true);
+    done.onclick = function () {
+      wrap.parentNode && wrap.parentNode.removeChild(wrap);
+      built = false;
+      replay.style.display = '';
+      // 点「完成烤制」直接推进剧情（不再弹统一结算框）
+      post('advance');
+    };
+
+    wrap.appendChild(again);
+    wrap.appendChild(done);
+    replay.parentNode.insertBefore(wrap, replay);
+  }
+
+  function check() {
+    var outro = document.getElementById('outroContent');
+    if (!outro) return;
+    var cs = getComputedStyle(outro);
+    var visible = !outro.classList.contains('hidden') && cs.display !== 'none' && cs.visibility !== 'hidden';
+    if (visible) { if (!wasVisible) { wasVisible = true; build(); } }
+    else wasVisible = false;
+  }
+
+  setInterval(check, 120);
+  new MutationObserver(check).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class', 'style'] });
+})();
+</script>
+</body>
+</html>

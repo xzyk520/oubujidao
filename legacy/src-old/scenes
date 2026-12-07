@@ -1,0 +1,49 @@
+import { Scene } from './Scene'
+
+interface Props {
+  hasSave: boolean
+  ended: boolean
+  collected: number
+  total: number
+  onNew: () => void
+  onContinue: () => void
+  onGallery: () => void
+}
+
+export function Title({ hasSave, ended, collected, total, onNew, onContinue, onGallery }: Props) {
+  return (
+    <Scene emotion="prologue">
+      <div className="title">
+        <div className="title__mark">✦</div>
+        <h1 className="title__name">拾梦</h1>
+        <div className="title__rule" />
+        <p className="title__sub">四个房间，一间展厅</p>
+
+        <nav className="title__menu">
+          {hasSave && !ended && (
+            <button type="button" className="menu-btn menu-btn--primary" onClick={onContinue}>
+              继续梦境
+            </button>
+          )}
+          <button
+            type="button"
+            className={hasSave && !ended ? 'menu-btn' : 'menu-btn menu-btn--primary'}
+            onClick={onNew}
+          >
+            {hasSave ? '重新开始' : '进入梦境'}
+          </button>
+          {collected > 0 && (
+            <button type="button" className="menu-btn" onClick={onGallery}>
+              走进展厅
+              <span className="menu-btn__meta">
+                {collected} / {total}
+              </span>
+            </button>
+          )}
+        </nav>
+
+        <p className="title__tip">点击画面或按空格继续</p>
+      </div>
+    </Scene>
+  )
+}

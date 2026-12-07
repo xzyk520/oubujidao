@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>雨夜归途：小吉的跑酷</title>
+    <!-- 引入 Tailwind CSS 用于精致现代的 UI 覆盖层 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Three.js 用于 3D 第三人称雨夜场景渲染 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0b1120;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        /* 玻璃拟态卡片 */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+        }
+        /* 水坑减速边缘水波晕影特效 */
+        #slow-vignette {
+            pointer-events: none;
+            position: absolute;
+            inset: 0;
+            box-shadow: inset 0 0 90px rgba(56, 189, 248, 0.55);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            z-index: 15;
+        }
+        #slow-vignette.active {
+            opacity: 1;
+        }
+        /* 暖心加速特效 */
+        #boost-vignette {
+            pointer-events: none;
+            position: absolute;
+            inset: 0;
+            box-shadow: inset 0 0 80px rgba(251, 191, 36, 0.45);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            z-index: 15;
+        }
+        #boost-vignette.active {
+            opacity: 1;
+        }
+        /* 浮动动画 */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+        /* 按钮按压感 */
+        .btn-primary {
+            background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%);
+            color: #0f172a;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 26px rgba(245, 158, 11, 0.5);
+        }
+        .btn-primary:active {
+            transform: translateY(1px) scale(0.98);
+        }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.12);
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.2s ease;
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <!-- 3D 渲染画布容器 -->
+        <div id="canvas-wrapper" class="w-full h-full"></div>
+
+        <!-- 状态屏幕边缘晕影 -->
+        <div id="slow-vignette"></div>
+        <div id="boost-vignette"></div>
+
+        <!-- 顶部游戏 HUD (游玩时显示) -->
+        <div id="hud" class="hidden absolute top-0 left-0 right-0 z-20 p-3 sm:p-5 flex flex-col gap-2 pointer-events-none">
+            <div class="max-w-4xl mx-auto w-full flex items-center justify-between gap-3">
+                <!-- 左侧：距离进度条 (医院 -> 哥哥的家) -->
+                <div class="glass-panel rounded-2xl px-3.5 py-2.5 flex-1 max-w-md">
+                    <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-200 mb-1.5">
+                        <span class="flex items-center gap-1 text-cyan-300">
+                            <span>🏥</span> 医院出发
+                        </span>
+                        <span id="hud-distance-text" class="text-amber-300 font-extrabold">距离哥哥家: 1000m</span>
+                        <span class="flex items-center gap-1 text-amber-400">
+                            哥哥家 <span>🏠</span>
+                        </span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-800/90 rounded-full overflow-hidden p-0.5 border border-slate-700/80">
+                        <div id="hud-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 via-amber-300 to-amber-500 rounded-full transition-all duration-150" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- 右侧：得分与音效按钮 -->
+                <div class="flex items-center gap-2 sm:gap-3 pointer-events-auto">
+                    <div class="glass-panel rounded-2xl px-3.5 py-2 text-right">
+                        <div class="text-[10px] sm:text-xs text-slate-400 uppercase tracking-wider">温暖积分</div>
+                        <div id="hud-score" class="text-base sm:text-xl font-black text-amber-300 tabular-nums">0</div>
+                    </div>
+                    <button id="btn-mute" title="开关雨声与音效" class="glass-panel hover:bg-slate-800/90 text-white p-3 rounded-2xl transition cursor-pointer flex items-center justify-center">
+                        <span id="icon-sound-on" class="text-lg sm:text-xl">🔊</span>
+                        <span id="icon-sound-off" class="hidden text-lg sm:text-xl">🔇</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 中央状态动态提示条 (水坑减速 / 暖心加速 / 无尽模式提示) -->
+            <div class="flex justify-center mt-1">
+                <div id="status-banner" class="hidden px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-lg backdrop-blur-md transition-all duration-200">
+                </div>
+            </div>
+        </div>
+
+        <!-- 移动端/触屏辅助虚拟按键 (可选点击，同时全屏支持滑动) -->
+        <div id="mobile-controls" class="hidden md:hidden absolute bottom-5 left-0 right-0 z-20 px-6 flex justify-between items-end pointer-events-none opacity-65">
+            <div class="flex gap-3 pointer-events-auto">
+                <button id="touch-left" class="w-14 h-14 rounded-2xl glass-panel text-white text-2xl flex items-center justify-center active:scale-90">◀</button>
+                <button id="touch-right" class="w-14 h-14 rounded-2xl glass-panel text-white text-2xl flex items-center justify-center active:scale-90">▶</button>
+            </div>
+            <div class="flex flex-col gap-3 pointer-events-auto">
+                <button id="touch-up" class="w-14 h-14 rounded-2xl glass-panel text-amber-300 text-2xl flex items-center justify-center active:scale-90">▲</button>
+                <button id="touch-down" class="w-14 h-14 rounded-2xl glass-panel text-cyan-300 text-2xl flex items-center justify-center active:scale-90">▼</button>
+            </div>
+        </div>
+
+        <!-- 开始界面 Overlay -->
+        <div id="start-screen" class="absolute inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+            <div class="glass-panel rounded-3xl max-w-lg w-full p-6 sm:p-8 text-center text-slate-100 relative overflow-hidden">
+                <!-- 顶部装饰光晕 -->
+                <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-64 h-64 bg-amber-400/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs sm:text-sm font-semibold mb-3 animate-float">
+                    <span>🌧️</span> 雨夜治愈跑酷物语
+                </div>
+
+                <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white mb-2">
+                    雨夜归途：<span class="text-amber-400">小吉的跑酷</span>
+                </h1>
+
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-5">
+                    夜雨淅沥，刚离开医院的小吉裹紧了黄色小雨衣。穿过 <span class="text-amber-300 font-bold">1000米</span> 湿润反光的小镇街道，避开路障、车辆、行人与倒下的树枝，小心别踩进积水坑——哥哥正点亮温暖的灯光在家门口等着他！
+                </p>
+
+                <!-- 操作与元素说明卡片 -->
+                <div class="grid grid-cols-2 gap-2.5 text-left text-xs sm:text-sm mb-6">
+                    <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3">
+                        <div class="font-bold text-amber-300 mb-1">🎮 操作方式</div>
+                        <p class="text-slate-300">⬅️ ➡️ / A D：切换跑道<br>⬆️ / W / 空格：跳跃<br>⬇️ / S：下蹲滑行<br><span class="text-slate-400 text-xs">(触屏支持上下左右滑动)</span></p>
+                    </div>
+                    <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3">
+                        <div class="font-bold text-cyan-300 mb-1">⚠️ 街道提示</div>
+                        <p class="text-slate-300">💧 <b>水坑</b>：踩中会显著减速<br>🌿 <b>低垂树枝</b>：下蹲滑行穿过<br>🚗 <b>车辆/行人</b>：提前变道<br>☕ <b>暖心热饮</b>：加分并恢复速度</p>
+                    </div>
+                </div>
+
+                <button id="btn-start" class="btn-primary w-full py-4 rounded-2xl font-black text-lg sm:text-xl tracking-wide cursor-pointer flex items-center justify-center gap-2">
+                    <span>披上雨衣，出发回家</span> <span>🏃‍♂️</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 失败结算界面 Overlay -->
+        <div id="gameover-screen" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+            <div class="glass-panel rounded-3xl max-w-md w-full p-6 sm:p-8 text-center text-slate-100">
+                <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-3xl">
+                    💦
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black text-white mb-1">哎呀，撞到障碍物了！</h2>
+                <p id="gameover-reason" class="text-slate-300 text-sm mb-5">小吉在雨夜中不小心绊倒了，拍拍雨衣重新出发吧！</p>
+
+                <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 mb-6 grid grid-cols-2 gap-4">
+                    <div>
+                        <div class="text-xs text-slate-400 mb-1">已奔跑距离</div>
+                        <div id="go-distance" class="text-xl font-black text-cyan-300">0 m</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-400 mb-1">温暖积分</div>
+                        <div id="go-score" class="text-xl font-black text-amber-300">0</div>
+                    </div>
+                </div>
+
+                <button id="btn-restart" class="btn-primary w-full py-3.5 rounded-2xl font-black text-lg cursor-pointer">
+                    重新从医院出发 🔄
+                </button>
+            </div>
+        </div>
+
+        <!-- 胜利抵达哥哥家界面 Overlay -->
+        <div id="victory-screen" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 bg-amber-950/55 backdrop-blur-md">
+            <div class="glass-panel rounded-3xl max-w-md w-full p-6 sm:p-8 text-center text-slate-100 border-amber-400/40">
+                <div class="w-20 h-20 mx-auto mb-3 rounded-full bg-amber-400/25 border-2 border-amber-300 flex items-center justify-center text-4xl shadow-lg shadow-amber-500/30 animate-float">
+                    🏠✨
+                </div>
+                <div class="inline-block px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold mb-2">
+                    平安抵达 · 温暖团聚
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black text-white mb-2">小吉安全到家啦！</h2>
+                <p class="text-amber-100/90 text-sm leading-relaxed mb-5">
+                    推开家门，暖黄色的灯光驱散了浑身的寒意。哥哥递来一条干毛巾和一杯热可可：“辛苦啦，小吉，欢迎回家！”
+                </p>
+
+                <div class="bg-slate-900/80 border border-amber-500/30 rounded-2xl p-4 mb-6 grid grid-cols-2 gap-4">
+                    <div>
+                        <div class="text-xs text-slate-400 mb-1">归途总里程</div>
+                        <div class="text-xl font-black text-emerald-400">1000 m ✓</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-400 mb-1">最终温暖积分</div>
+                        <div id="vic-score" class="text-xl font-black text-amber-300">0</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button id="btn-endless" class="btn-primary flex-1 py-3.5 rounded-2xl font-black text-base cursor-pointer">
+                        继续雨夜漫步 (无尽模式)
+                    </button>
+                    <button id="btn-replay" class="btn-secondary py-3.5 px-5 rounded-2xl font-bold text-base cursor-pointer">
+                        重玩剧情
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    /**
+     * ============================================================================
+     * 《雨夜归途：小吉的跑酷》 - 完整 3D 第三人称跑酷游戏引擎
+     * 技术栈：Three.js (3D渲染、动态光照、程序化纹理、粒子系统) + Web Audio API (合成音效)
+     * ============================================================================
+     */
+
+    // ----------------------------------------------------------------------------
+    // 1. Web Audio API 合成器：雨声白噪音、脚步声、跳跃、滑行、水花、收集与胜利旋律
+    // ----------------------------------------------------------------------------
+    class SoundSystem {
+        constructor() {
+            this.ctx = null;
+            this.isMuted = false;
+            this.rainNode = null;
+            this.rainGain = null;
+            this.initialized = false;
+        }
+
+        init() {
+            if (this.initialized) return;
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                this.ctx = new AudioContext();
+                this.setupRainAmbience();
+                this.initialized = true;
+            } catch (e) {
+                console.warn('Web Audio API 不受支持:', e);
+            }
+        }
+
+        // 生成持续的沙沙雨声背景白噪音
+        setupRainAmbience() {
+            if (!this.ctx) return;
+            const bufferSize = this.ctx.sampleRate * 2;
+            const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            let lastOut = 0.0;
+            for (let i = 0; i < bufferSize; i++) {
+                const white = Math.random() * 2 - 1;
+                // 粉红/棕榈滤波使雨声更柔和自然
+                output[i] = (lastOut + (0.04 * white)) / 1.04;
+                lastOut = output[i];
+                output[i] *= 2.8;
+            }
+
+            const whiteNoise = this.ctx.createBufferSource();
+            whiteNoise.buffer = noiseBuffer;
+            whiteNoise.loop = true;
+
+            // 带通滤波器模拟雨滴落在柏油路上的声音
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 950;
+            filter.Q.value = 0.7;
+
+            this.rainGain = this.ctx.createGain();
+            this.rainGain.gain.value = this.isMuted ? 0 : 0.14;
+
+            whiteNoise.connect(filter);
+            filter.connect(this.rainGain);
+            this.rainGain.connect(this.ctx.destination);
+            whiteNoise.start(0);
+            this.rainNode = whiteNoise;
+        }
+
+        toggleMute() {
+            this.isMuted = !this.isMuted;
+            if (this.rainGain && this.ctx) {
+                this.rainGain.gain.setTargetAtTime(this.isMuted ? 0 : 0.14, this.ctx.currentTime, 0.1);
+            }
+            return this.isMuted;
+        }
+
+        resume() {
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume();
+            }
+        }
+
+        // 变道音效
+        playLaneSwitch() {
+            if (this.isMuted || !this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(260, now);
+            osc.frequency.exponentialRampToValueAtTime(420, now + 0.09);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.09);
+        }
+
+        // 跳跃音效
+        playJump() {
+            if (this.isMuted || !this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.exponentialRampToValueAtTime(580, now + 0.18);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.18);
+        }
+
+        // 下蹲滑行音效
+        playSlide() {
+            if (this.isMuted || !this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(360, now);
+            osc.frequency.exponentialRampToValueAtTime(130, now + 0.22);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.22);
+        }
+
+        // 踩水坑水花声
+        playSplash() {
+            if (this.isMuted || !this.ctx) return;
+            const now = this.ctx.currentTime;
+            const bufferSize = this.ctx.sampleRate * 0.35;
+            const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.12));
+            }
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(600, now);
+            filter.frequency.linearRampToValueAtTime(1400, now + 0.2);
+
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.35, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            noise.start(now);
+        }
+
+        // 收集暖心热饮/星星音效
+        playCollect() {
+            if (this.isMuted || !this.ctx) return;
+            const now = this.ctx.currentTime;
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((freq, idx) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + idx * 0.045);
+                gain.gain.setValueAtTime(0.12, now + idx * 0.045);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.18);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now + idx * 0.045);
+                osc.stop(now + idx * 0.045 + 0.18);
+            });
+        }
+
+        // 碰撞失败音效
+        playCrash() {
+            if (this.isMuted || !this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(150, now);
+            osc.frequency.exponentialRampToValueAtTime(42, now + 0.35);
+            gain.gain.setValueAtTime(0.28, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.35);
+        }
+
+        // 抵达哥哥家温暖胜利和弦
+        playVictory() {
+            if (this.isMuted || !this.ctx) return;
+            const now = this.ctx.currentTime;
+            const chord = [523.25, 659.25, 783.99, 987.77, 1046.5];
+            chord.forEach((freq, i) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now + i * 0.12);
+                gain.gain.setValueAtTime(0.16, now + i * 0.12);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.9);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now + i * 0.12);
+                osc.stop(now + i * 0.12 + 0.9);
+            });
+        }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 2. 程序化纹理生成器 (柏油湿润路面、医院招牌、哥哥家招牌、红白路障贴图)
+    // ----------------------------------------------------------------------------
+    function createAsphaltTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        // 深蓝灰湿润柏油底色
+        ctx.fillStyle = '#182030';
+        ctx.fillRect(0, 0, 512, 512);
+
+        // 细微颗粒质感与水渍反光斑块
+        for (let i = 0; i < 4500; i++) {
+            const x = Math.random() * 512;
+            const y = Math.random() * 512;
+            const shade = Math.random() > 0.5 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.12)';
+            ctx.fillStyle = shade;
+            ctx.fillRect(x, y, 2, 2);
+        }
+
+        // 两条车道分隔虚线 (三条跑道之间的分界)
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.42)';
+        const lane1X = 512 * (1 / 3);
+        const lane2X = 512 * (2 / 3);
+        for (let y = 16; y < 512; y += 64) {
+            ctx.fillRect(lane1X - 3, y, 6, 34);
+            ctx.fillRect(lane2X - 3, y, 6, 34);
+        }
+
+        // 两侧路缘黄线
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.55)';
+        ctx.fillRect(8, 0, 8, 512);
+        ctx.fillRect(496, 0, 8, 512);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(1, 24);
+        return tex;
+    }
+
+    function createSignTexture(text, bgColor, textColor, borderColor) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 160;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, 512, 160);
+
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 10;
+        ctx.strokeRect(8, 8, 496, 144);
+
+        ctx.fillStyle = textColor;
+        ctx.font = 'bold 54px "Noto Sans SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 256, 82);
+
+        return new THREE.CanvasTexture(canvas);
+    }
+
+    function createBarrierTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 64;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, 256, 64);
+        ctx.fillStyle = '#ef4444';
+        for (let i = -64; i < 320; i += 64) {
+            ctx.beginPath();
+            ctx.moveTo(i, 0);
+            ctx.lineTo(i + 32, 0);
+            ctx.lineTo(i + 16, 64);
+            ctx.lineTo(i - 16, 64);
+            ctx.closePath();
+            ctx.fill();
+        }
+        return new THREE.CanvasTexture(canvas);
+    }
+
+    // ----------------------------------------------------------------------------
+    // 3. 主游戏引擎类
+    // ----------------------------------------------------------------------------
+    class RainyRunnerGame {
+        constructor() {
+            this.container = document.getElementById('canvas-wrapper');
+            this.sound = new SoundSystem();
+
+            // 游戏配置常量
+            this.LANE_WIDTH = 2.6;
+            this.LANES = [-this.LANE_WIDTH, 0, this.LANE_WIDTH];
+            this.TARGET_DISTANCE = 1000; // 1000米抵达哥哥家
+
+            // 游戏运行状态
+            this.state = 'MENU'; // MENU | PLAYING | GAMEOVER | VICTORY
+            this.isEndless = false;
+            this.distance = 0;
+            this.score = 0;
+            this.baseSpeed = 22;
+            this.currentSpeed = 22;
+            this.slowTimer = 0;
+            this.boostTimer = 0;
+
+            // 玩家物理状态
+            this.currentLane = 1; // 0:左, 1:中, 2:右
+            this.targetX = 0;
+            this.playerY = 0;
+            this.velocityY = 0;
+            this.isJumping = false;
+            this.isSliding = false;
+            this.slideTimer = 0;
+            this.runCycle = 0;
+
+            // 场景对象池
+            this.obstacles = [];
+            this.collectibles = [];
+            this.sceneryItems = [];
+            this.splashParticles = [];
+            this.spawnTimer = 0;
+            this.homeSpawned = false;
+            this.homeGroup = null;
+
+            this.initThree();
+            this.createEnvironment();
+            this.createPlayer();
+            this.createRainSystem();
+            this.bindEvents();
+
+            this.lastTime = performance.now();
+            this.animate = this.animate.bind(this);
+            requestAnimationFrame(this.animate);
+        }
+
+        // 初始化 Three.js 场景、相机、渲染器与雾效
+        initThree() {
+            this.scene = new THREE.Scene();
+            // 深邃雨夜蓝黑色背景与指数雾效，营造雨夜纵深感
+            this.scene.background = new THREE.Color(0x090f1d);
+            this.scene.fog = new THREE.FogExp2(0x090f1d, 0.0155);
+
+            const width = this.container.clientWidth || window.innerWidth;
+            const height = this.container.clientHeight || window.innerHeight;
+
+            this.camera = new THREE.PerspectiveCamera(58, width / height, 0.1, 160);
+            this.camera.position.set(0, 4.6, 8.2);
+            this.camera.lookAt(0, 1.5, -10);
+
+            this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            this.renderer.setSize(width, height);
+            this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            this.renderer.shadowMap.enabled = true;
+            this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            this.container.appendChild(this.renderer.domElement);
+
+            // 环境光与雨夜月光
+            const ambientLight = new THREE.AmbientLight(0x475569, 0.85);
+            this.scene.add(ambientLight);
+
+            const hemiLight = new THREE.HemisphereLight(0x38bdf8, 0x0f172a, 0.55);
+            this.scene.add(hemiLight);
+
+            const dirLight = new THREE.DirectionalLight(0x93c5fd, 0.75);
+            dirLight.position.set(12, 24, 15);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 1024;
+            dirLight.shadow.mapSize.height = 1024;
+            dirLight.shadow.camera.near = 1;
+            dirLight.shadow.camera.far = 60;
+            const d = 18;
+            dirLight.shadow.camera.left = -d;
+            dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d;
+            dirLight.shadow.camera.bottom = -d;
+            this.scene.add(dirLight);
+        }
+
+        // 创建反光柏油街道、两侧人行道、小镇建筑与起点医院
+        createEnvironment() {
+            // 1. 湿润反光柏油路面
+            this.roadTexture = createAsphaltTexture();
+            const roadGeo = new THREE.PlaneGeometry(this.LANE_WIDTH * 3.3, 220);
+            const roadMat = new THREE.MeshStandardMaterial({
+                map: this.roadTexture,
+                roughness: 0.22, // 低粗糙度模拟雨水湿滑反光
+                metalness: 0.35
+            });
+            this.roadMesh = new THREE.Mesh(roadGeo, roadMat);
+            this.roadMesh.rotation.x = -Math.PI / 2;
+            this.roadMesh.position.z = -85;
+            this.roadMesh.receiveShadow = true;
+            this.scene.add(this.roadMesh);
+
+            // 2. 两侧人行道
+            const sidewalkGeo = new THREE.BoxGeometry(14, 0.25, 220);
+            const sidewalkMat = new THREE.MeshStandardMaterial({
+                color: 0x1e293b,
+                roughness: 0.5
+            });
+            const leftWalk = new THREE.Mesh(sidewalkGeo, sidewalkMat);
+            leftWalk.position.set(-this.LANE_WIDTH * 1.65 - 7, 0.1, -85);
+            leftWalk.receiveShadow = true;
+            this.scene.add(leftWalk);
+
+            const rightWalk = new THREE.Mesh(sidewalkGeo, sidewalkMat);
+            rightWalk.position.set(this.LANE_WIDTH * 1.65 + 7, 0.1, -85);
+            rightWalk.receiveShadow = true;
+            this.scene.add(rightWalk);
+
+            // 3. 预设循环小镇建筑与暖黄色路灯
+            this.populateScenery();
+
+            // 4. 起点背后的“小镇医院”拱门/建筑地标
+            this.createHospitalLandmark();
+        }
+
+        createHospitalLandmark() {
+            this.hospitalGroup = new THREE.Group();
+            const buildingGeo = new THREE.BoxGeometry(14, 9, 6);
+            const buildingMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.6 });
+            const building = new THREE.Mesh(buildingGeo, buildingMat);
+            building.position.set(0, 4.5, 11);
+            this.hospitalGroup.add(building);
+
+            // 医院红十字发光标志
+            const crossMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+            const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.6, 2.0, 0.2), crossMat);
+            vBar.position.set(0, 6.8, 7.9);
+            const hBar = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.6, 0.2), crossMat);
+            hBar.position.set(0, 6.8, 7.9);
+            this.hospitalGroup.add(vBar, hBar);
+
+            const signTex = createSignTexture('🏥 小镇仁爱医院', '#0f172a', '#38bdf8', '#38bdf8');
+            const signMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(5.5, 1.6),
+                new THREE.MeshBasicMaterial({ map: signTex })
+            );
+            signMesh.position.set(0, 4.8, 7.9);
+            this.hospitalGroup.add(signMesh);
+
+            this.scene.add(this.hospitalGroup);
+        }
+
+        populateScenery() {
+            // 清理旧布景
+            this.sceneryItems.forEach(item => this.scene.remove(item));
+            this.sceneryItems = [];
+
+            const houseColors = [0x1e293b, 0x273549, 0x334155, 0x1f2937];
+            const roofColors = [0x0f172a, 0x312e81, 0x3f2e3e];
+
+            for (let z = 10; z > -170; z -= 14) {
+                [-1, 1].forEach(side => {
+                    const group = new THREE.Group();
+                    const xBase = side * (this.LANE_WIDTH * 1.65 + 4.2);
+
+                    // 小镇房屋主体
+                    const h = 5 + Math.random() * 5;
+                    const w = 5.5 + Math.random() * 2;
+                    const d = 8 + Math.random() * 3;
+                    const houseGeo = new THREE.BoxGeometry(w, h, d);
+                    const houseMat = new THREE.MeshStandardMaterial({
+                        color: houseColors[Math.floor(Math.random() * houseColors.length)],
+                        roughness: 0.7
+                    });
+                    const house = new THREE.Mesh(houseGeo, houseMat);
+                    house.position.set(xBase + side * 1.5, h / 2, 0);
+                    group.add(house);
+
+                    // 屋顶
+                    const roofGeo = new THREE.ConeGeometry(w * 0.78, 2.4, 4);
+                    const roofMat = new THREE.MeshStandardMaterial({
+                        color: roofColors[Math.floor(Math.random() * roofColors.length)],
+                        roughness: 0.8
+                    });
+                    const roof = new THREE.Mesh(roofGeo, roofMat);
+                    roof.position.set(xBase + side * 1.5, h + 1.2, 0);
+                    roof.rotation.y = Math.PI / 4;
+                    group.add(roof);
+
+                    // 温暖的窗户灯光 (部分亮灯，增添雨夜温馨感)
+                    const winGeo = new THREE.PlaneGeometry(1.1, 1.3);
+                    const isLit = Math.random() > 0.28;
+                    const winMat = new THREE.MeshBasicMaterial({
+                        color: isLit ? 0xfde047 : 0x0f172a
+                    });
+                    const win1 = new THREE.Mesh(winGeo, winMat);
+                    win1.position.set(xBase + side * 1.5 - side * (w / 2 + 0.02), 2.8, -1.5);
+                    win1.rotation.y = side === -1 ? Math.PI / 2 : -Math.PI / 2;
+                    group.add(win1);
+
+                    const win2 = new THREE.Mesh(winGeo, winMat);
+                    win2.position.set(xBase + side * 1.5 - side * (w / 2 + 0.02), 2.8, 1.5);
+                    win2.rotation.y = side === -1 ? Math.PI / 2 : -Math.PI / 2;
+                    group.add(win2);
+
+                    // 路灯 (每隔一段放置一盏暖黄路灯)
+                    if (Math.abs(z) % 28 === 0 || Math.abs(z) % 28 === 14) {
+                        const poleX = side * (this.LANE_WIDTH * 1.65 + 0.6);
+                        const pole = new THREE.Mesh(
+                            new THREE.CylinderGeometry(0.08, 0.11, 5.2, 8),
+                            new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.6 })
+                        );
+                        pole.position.set(poleX, 2.6, 4);
+                        group.add(pole);
+
+                        const arm = new THREE.Mesh(
+                            new THREE.BoxGeometry(1.2, 0.08, 0.08),
+                            new THREE.MeshStandardMaterial({ color: 0x0f172a })
+                        );
+                        arm.position.set(poleX - side * 0.5, 5.1, 4);
+                        group.add(arm);
+
+                        // 发光灯罩
+                        const bulb = new THREE.Mesh(
+                            new THREE.SphereGeometry(0.24, 12, 12),
+                            new THREE.MeshBasicMaterial({ color: 0xfef08a })
+                        );
+                        bulb.position.set(poleX - side * 1.0, 5.0, 4);
+                        group.add(bulb);
+
+                        // 路面暖色光晕投影
+                        const glowPool = new THREE.Mesh(
+                            new THREE.CircleGeometry(2.6, 20),
+                            new THREE.MeshBasicMaterial({
+                                color: 0xfacc15,
+                                transparent: true,
+                                opacity: 0.14
+                            })
+                        );
+                        glowPool.rotation.x = -Math.PI / 2;
+                        glowPool.position.set(poleX - side * 1.4, 0.03, 4);
+                        group.add(glowPool);
+                    }
+
+                    group.position.z = z;
+                    this.scene.add(group);
+                    this.sceneryItems.push(group);
+                });
+            }
+        }
+
+        // 创建主角“小吉” (身穿亮黄色可爱雨衣、兜帽、蓝色雨靴)
+        createPlayer() {
+            this.playerGroup = new THREE.Group();
+
+            // 雨衣材质 (亮黄色防雨反光)
+            const raincoatMat = new THREE.MeshStandardMaterial({
+                color: 0xfacc15,
+                roughness: 0.25,
+                metalness: 0.1
+            });
+            const skinMat = new THREE.MeshStandardMaterial({ color: 0xffedd5, roughness: 0.6 });
+            const bootMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3 });
+            const bagMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.5 });
+
+            // 身体模型容器 (用于跳跃拉伸与滑行压扁动画)
+            this.playerBody = new THREE.Group();
+            this.playerGroup.add(this.playerBody);
+
+            // 躯干 (梯形雨衣下摆)
+            const torsoGeo = new THREE.CylinderGeometry(0.32, 0.52, 1.05, 16);
+            const torso = new THREE.Mesh(torsoGeo, raincoatMat);
+            torso.position.y = 0.95;
+            torso.castShadow = true;
+            this.playerBody.add(torso);
+
+            // 红色小背包
+            const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.52, 0.26), bagMat);
+            backpack.position.set(0, 1.02, 0.34);
+            backpack.castShadow = true;
+            this.playerBody.add(backpack);
+
+            // 头部与黄色雨衣兜帽
+            const headGroup = new THREE.Group();
+            headGroup.position.set(0, 1.72, 0);
+
+            const hood = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 18), raincoatMat);
+            hood.castShadow = true;
+            headGroup.add(hood);
+
+            // 兜帽帽檐
+            const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.46, 0.12, 18), raincoatMat);
+            brim.position.set(0, 0.12, -0.08);
+            brim.rotation.x = 0.25;
+            headGroup.add(brim);
+
+            // 脸部 (朝向前方 -Z)
+            const face = new THREE.Mesh(new THREE.SphereGeometry(0.31, 16, 16), skinMat);
+            face.position.set(0, -0.02, -0.16);
+            headGroup.add(face);
+
+            this.playerBody.add(headGroup);
+
+            // 左右手臂
+            this.leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.62, 10), raincoatMat);
+            this.leftArm.position.set(-0.46, 1.08, 0);
+            this.leftArm.rotation.z = 0.22;
+            this.playerBody.add(this.leftArm);
+
+            this.rightArm = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.62, 10), raincoatMat);
+            this.rightArm.position.set(0.46, 1.08, 0);
+            this.rightArm.rotation.z = -0.22;
+            this.playerBody.add(this.rightArm);
+
+            // 左右腿与蓝色小雨靴
+            this.leftLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.13, 0.55, 10), bootMat);
+            this.leftLeg.position.set(-0.2, 0.3, 0);
+            this.leftLeg.castShadow = true;
+            this.playerBody.add(this.leftLeg);
+
+            this.rightLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.13, 0.55, 10), bootMat);
+            this.rightLeg.position.set(0.2, 0.3, 0);
+            this.rightLeg.castShadow = true;
+            this.playerBody.add(this.rightLeg);
+
+            // 脚下柔和投影圈
+            const shadowDisc = new THREE.Mesh(
+                new THREE.CircleGeometry(0.55, 20),
+                new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.45 })
+            );
+            shadowDisc.rotation.x = -Math.PI / 2;
+            shadowDisc.position.y = 0.02;
+            this.playerGroup.add(shadowDisc);
+            this.playerShadow = shadowDisc;
+
+            // 小吉身上的暖光点光源 (照亮雨衣和周围水花)
+            const playerLight = new THREE.PointLight(0xfef08a, 0.75, 6);
+            playerLight.position.set(0, 1.6, 0.5);
+            this.playerGroup.add(playerLight);
+
+            this.scene.add(this.playerGroup);
+        }
+
+        // 创建全屏密集下落雨丝粒子系统
+        createRainSystem() {
+            const rainCount = 1600;
+            const geometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(rainCount * 3);
+
+            for (let i = 0; i < rainCount; i++) {
+                positions[i * 3] = (Math.random() - 0.5) * 36;
+                positions[i * 3 + 1] = Math.random() * 24;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 90 - 25;
+            }
+
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const material = new THREE.PointsMaterial({
+                color: 0xbae6fd,
+                size: 0.16,
+                transparent: true,
+                opacity: 0.65
+            });
+
+            this.rainParticles = new THREE.Points(geometry, material);
+            this.scene.add(this.rainParticles);
+        }
+
+        // 生成水花飞溅粒子 (踩中水坑或落地时触发)
+        spawnWaterSplash(x, y, z, count = 18, color = 0x7dd3fc) {
+            const geo = new THREE.SphereGeometry(0.08, 6, 6);
+            const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9 });
+
+            for (let i = 0; i < count; i++) {
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.set(x, y + 0.1, z);
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 1.8 + Math.random() * 3.5;
+                this.scene.add(mesh);
+                this.splashParticles.push({
+                    mesh,
+                    vx: Math.cos(angle) * speed,
+                    vy: 2.8 + Math.random() * 3.8,
+                    vz: Math.sin(angle) * speed,
+                    life: 0.55
+                });
+            }
+        }
+
+        // ------------------------------------------------------------------------
+        // 4. 障碍物与收集物生成工厂
+        // ------------------------------------------------------------------------
+        spawnWave() {
+            // 如果已经接近终点 (940米后)，不再生成障碍物，留出空间迎接哥哥的家
+            if (!this.isEndless && this.distance > this.TARGET_DISTANCE - 65) {
+                return;
+            }
+
+            // 随机选择 1~2 条跑道放置障碍物，保证至少留出 1 条安全通行路线
+            const availableLanes = [0, 1, 2];
+            // 打乱顺序
+            for (let i = availableLanes.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [availableLanes[i], availableLanes[j]] = [availableLanes[j], availableLanes[i]];
+            }
+
+            const obstacleCount = Math.random() < 0.42 && this.distance > 120 ? 2 : 1;
+            const spawnZ = -95;
+
+            for (let i = 0; i < obstacleCount; i++) {
+                const lane = availableLanes[i];
+                const rand = Math.random();
+                let type = 'BARRIER';
+
+                if (rand < 0.24) {
+                    type = 'PUDDLE';     // 水坑：需跳跃，踩中会显著减速
+                } else if (rand < 0.46) {
+                    type = 'BARRIER';    // 红白施工路障：变道或跳跃
+                } else if (rand < 0.68) {
+                    type = 'BRANCH';     // 倒下的悬空树枝：下蹲滑行穿过或变道
+                } else if (rand < 0.86) {
+                    type = 'PEDESTRIAN'; // 撑伞行人：需左右变道
+                } else {
+                    type = 'CAR';        // 小镇汽车：长体积，提前变道
+                }
+
+                this.createObstacle(type, lane, spawnZ);
+            }
+
+            // 在剩余安全跑道上有概率生成“暖心热饮/雨滴星星”收集物
+            const safeLane = availableLanes[obstacleCount];
+            if (Math.random() < 0.65) {
+                this.createCollectible(safeLane, spawnZ - 4);
+            }
+        }
+
+        createObstacle(type, lane, z) {
+            const group = new THREE.Group();
+            const x = this.LANES[lane];
+            let obstacleData = {
+                mesh: group,
+                type,
+                lane,
+                z,
+                halfDepth: 0.6,
+                minY: 0,
+                maxY: 1.5,
+                triggered: false,
+                moveDir: Math.random() > 0.5 ? 1 : -1
+            };
+
+            if (type === 'PUDDLE') {
+                // 反光水坑：贴地椭圆水洼 + 波纹环
+                const puddleGeo = new THREE.CircleGeometry(1.05, 24);
+                const puddleMat = new THREE.MeshStandardMaterial({
+                    color: 0x38bdf8,
+                    emissive: 0x0284c7,
+                    emissiveIntensity: 0.35,
+                    roughness: 0.08,
+                    metalness: 0.85,
+                    transparent: true,
+                    opacity: 0.82
+                });
+                const puddle = new THREE.Mesh(puddleGeo, puddleMat);
+                puddle.rotation.x = -Math.PI / 2;
+                puddle.scale.set(1.0, 1.35, 1.0);
+                puddle.position.y = 0.03;
+                group.add(puddle);
+
+                const ring = new THREE.Mesh(
+                    new THREE.RingGeometry(0.7, 0.82, 24),
+                    new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
+                );
+                ring.rotation.x = -Math.PI / 2;
+                ring.position.y = 0.04;
+                group.add(ring);
+
+                obstacleData.halfDepth = 1.1;
+                obstacleData.minY = 0;
+                obstacleData.maxY = 0.25; // 只要跳起即可跨过水坑
+            }
+            else if (type === 'BARRIER') {
+                // 红白施工路障 + 顶部警示黄灯
+                const barrierTex = createBarrierTexture();
+                const board = new THREE.Mesh(
+                    new THREE.BoxGeometry(2.0, 0.65, 0.25),
+                    new THREE.MeshStandardMaterial({ map: barrierTex, roughness: 0.4 })
+                );
+                board.position.y = 0.78;
+                board.castShadow = true;
+                group.add(board);
+
+                const legMat = new THREE.MeshStandardMaterial({ color: 0x334155 });
+                const legL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.9, 0.4), legMat);
+                legL.position.set(-0.8, 0.45, 0);
+                const legR = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.9, 0.4), legMat);
+                legR.position.set(0.8, 0.45, 0);
+                group.add(legL, legR);
+
+                const beacon = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.14, 10, 10),
+                    new THREE.MeshBasicMaterial({ color: 0xf59e0b })
+                );
+                beacon.position.set(0, 1.22, 0);
+                group.add(beacon);
+
+                obstacleData.halfDepth = 0.35;
+                obstacleData.minY = 0;
+                obstacleData.maxY = 1.15; // 跳跃可越过
+            }
+            else if (type === 'BRANCH') {
+                // 倒下的高处树枝 (横跨在半空，下方留出滑行通道)
+                const woodMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 });
+                const leafMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.8 });
+
+                // 主树干横梁 (高度在 1.25 ~ 2.1 米之间，下蹲后小吉身高仅 0.85 米可顺利穿过)
+                const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.32, 2.5, 10), woodMat);
+                trunk.rotation.z = Math.PI / 2;
+                trunk.position.set(0, 1.55, 0);
+                trunk.castShadow = true;
+                group.add(trunk);
+
+                // 侧边支撑木桩
+                const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 1.7, 8), woodMat);
+                postL.position.set(-1.12, 0.85, 0);
+                const postR = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 1.7, 8), woodMat);
+                postR.position.set(1.12, 0.85, 0);
+                group.add(postL, postR);
+
+                // 树叶丛点缀
+                for (let k = -0.7; k <= 0.7; k += 0.7) {
+                    const foliage = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45), leafMat);
+                    foliage.position.set(k, 1.85, 0.1);
+                    group.add(foliage);
+                }
+
+                obstacleData.halfDepth = 0.45;
+                obstacleData.minY = 1.15; // 底部悬空 1.15m，下蹲滑行即可穿过！
+                obstacleData.maxY = 2.4;
+            }
+            else if (type === 'PEDESTRIAN') {
+                // 撑着雨伞的路人
+                const coatColors = [0x6366f1, 0xec4899, 0x14b8a6, 0x8b5cf6];
+                const coatMat = new THREE.MeshStandardMaterial({
+                    color: coatColors[Math.floor(Math.random() * coatColors.length)],
+                    roughness: 0.5
+                });
+                const body = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.42, 1.35, 12), coatMat);
+                body.position.y = 0.7;
+                body.castShadow = true;
+                group.add(body);
+
+                const head = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.24, 12, 12),
+                    new THREE.MeshStandardMaterial({ color: 0xfde68a })
+                );
+                head.position.y = 1.52;
+                group.add(head);
+
+                // 雨伞伞柄与伞面
+                const handle = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.03, 0.03, 1.1, 6),
+                    new THREE.MeshBasicMaterial({ color: 0xcbd5e1 })
+                );
+                handle.position.set(0.22, 1.65, 0);
+                group.add(handle);
+
+                const umbrella = new THREE.Mesh(
+                    new THREE.ConeGeometry(0.88, 0.38, 16),
+                    new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.3 })
+                );
+                umbrella.position.set(0.1, 2.15, 0);
+                umbrella.castShadow = true;
+                group.add(umbrella);
+
+                obstacleData.halfDepth = 0.45;
+                obstacleData.minY = 0;
+                obstacleData.maxY = 2.2;
+            }
+            else if (type === 'CAR') {
+                // 小镇夜间行驶/停靠汽车 (带前照灯或尾灯)
+                const carColors = [0x3b82f6, 0xe2e8f0, 0x64748b, 0xd97706];
+                const carMat = new THREE.MeshStandardMaterial({
+                    color: carColors[Math.floor(Math.random() * carColors.length)],
+                    roughness: 0.25,
+                    metalness: 0.6
+                });
+
+                const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.78, 3.8), carMat);
+                chassis.position.y = 0.62;
+                chassis.castShadow = true;
+                group.add(chassis);
+
+                const cabin = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.55, 0.65, 2.1),
+                    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1, metalness: 0.8 })
+                );
+                cabin.position.set(0, 1.28, -0.1);
+                group.add(cabin);
+
+                // 车灯 (朝向玩家前方展示醒目车灯提示)
+                const lightMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+                const hl1 = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), lightMat);
+                hl1.position.set(-0.62, 0.65, 1.92);
+                const hl2 = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), lightMat);
+                hl2.position.set(0.62, 0.65, 1.92);
+                group.add(hl1, hl2);
+
+                obstacleData.halfDepth = 1.9;
+                obstacleData.minY = 0;
+                obstacleData.maxY = 1.75;
+            }
+
+            group.position.set(x, 0, z);
+            this.scene.add(group);
+            this.obstacles.push(obstacleData);
+        }
+
+        // 创建暖心热饮/能量星收集物
+        createCollectible(lane, z) {
+            const group = new THREE.Group();
+            const cupMat = new THREE.MeshStandardMaterial({
+                color: 0xf59e0b,
+                emissive: 0xd97706,
+                emissiveIntensity: 0.5,
+                roughness: 0.2
+            });
+            const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.2, 0.52, 14), cupMat);
+            group.add(cup);
+
+            const lid = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.28, 0.28, 0.08, 14),
+                new THREE.MeshBasicMaterial({ color: 0xffffff })
+            );
+            lid.position.y = 0.28;
+            group.add(lid);
+
+            // 发光光环
+            const halo = new THREE.Mesh(
+                new THREE.TorusGeometry(0.45, 0.03, 8, 24),
+                new THREE.MeshBasicMaterial({ color: 0xfde047 })
+            );
+            group.add(halo);
+
+            group.position.set(this.LANES[lane], 0.95, z);
+            this.scene.add(group);
+            this.collectibles.push({
+                mesh: group,
+                lane,
+                z,
+                collected: false
+            });
+        }
+
+        // 创建终点“哥哥温馨的家”地标建筑
+        spawnBrothersHome() {
+            if (this.homeSpawned) return;
+            this.homeSpawned = true;
+
+            this.homeGroup = new THREE.Group();
+
+            // 横跨街道前方的温馨小屋与暖光庭院拱门
+            const cottageMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.5 });
+            const cottage = new THREE.Mesh(new THREE.BoxGeometry(10, 6.5, 6), cottageMat);
+            cottage.position.set(0, 3.25, -4);
+            this.homeGroup.add(cottage);
+
+            const roof = new THREE.Mesh(
+                new THREE.ConeGeometry(7.8, 3.2, 4),
+                new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.7 })
+            );
+            roof.position.set(0, 8.1, -4);
+            roof.rotation.y = Math.PI / 4;
+            this.homeGroup.add(roof);
+
+            // 敞开的温暖大门
+            const doorGlow = new THREE.Mesh(
+                new THREE.PlaneGeometry(2.4, 3.4),
+                new THREE.MeshBasicMaterial({ color: 0xfef08a })
+            );
+            doorGlow.position.set(0, 1.7, -0.95);
+            this.homeGroup.add(doorGlow);
+
+            // 门口迎接小吉的哥哥剪影/角色模型
+            const broCoat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.5 });
+            const broBody = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 1.45, 12), broCoat);
+            broBody.position.set(1.5, 0.75, -0.4);
+            const broHead = new THREE.Mesh(
+                new THREE.SphereGeometry(0.28, 12, 12),
+                new THREE.MeshStandardMaterial({ color: 0xffedd5 })
+            );
+            broHead.position.set(1.5, 1.68, -0.4);
+            this.homeGroup.add(broBody, broHead);
+
+            // “哥哥的家”暖光招牌
+            const signTex = createSignTexture('🏠 哥哥的家 · 欢迎回来', '#451a03', '#fde047', '#f59e0b');
+            const sign = new THREE.Mesh(
+                new THREE.PlaneGeometry(6.2, 1.8),
+                new THREE.MeshBasicMaterial({ map: signTex })
+            );
+            sign.position.set(0, 4.8, -0.9);
+            this.homeGroup.add(sign);
+
+            // 强烈的暖色点光源照亮整个终点街道
+            const homeLight = new THREE.PointLight(0xfbbf24, 3.5, 35);
+            homeLight.position.set(0, 4, 2);
+            this.homeGroup.add(homeLight);
+
+            this.homeGroup.position.set(0, 0, -68);
+            this.scene.add(this.homeGroup);
+        }
+
+        // ------------------------------------------------------------------------
+        // 5. 游戏流程控制 (开始、重置、无尽模式、状态提示)
+        // ------------------------------------------------------------------------
+        startGame(endless = false) {
+            this.sound.init();
+            this.sound.resume();
+
+            this.isEndless = endless;
+            this.state = 'PLAYING';
+
+            if (!endless) {
+                this.distance = 0;
+                this.score = 0;
+            }
+
+            this.baseSpeed = 22;
+            this.currentSpeed = 22;
+            this.slowTimer = 0;
+            this.boostTimer = 0;
+
+            this.currentLane = 1;
+            this.targetX = this.LANES[1];
+            this.playerGroup.position.set(0, 0, 0);
+            this.playerY = 0;
+            this.velocityY = 0;
+            this.isJumping = false;
+            this.isSliding = false;
+            this.slideTimer = 0;
+
+            // 清理现有障碍物与收集物
+            this.obstacles.forEach(o => this.scene.remove(o.mesh));
+            this.obstacles = [];
+            this.collectibles.forEach(c => this.scene.remove(c.mesh));
+            this.collectibles = [];
+
+            if (this.homeGroup) {
+                this.scene.remove(this.homeGroup);
+                this.homeGroup = null;
+            }
+            this.homeSpawned = false;
+
+            if (!endless && this.hospitalGroup) {
+                this.hospitalGroup.position.z = 0;
+                this.hospitalGroup.visible = true;
+            }
+
+            this.populateScenery();
+            this.updateStatusEffectsUI();
+
+            // 切换 UI 面板
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('gameover-screen').classList.add('hidden');
+            document.getElementById('victory-screen').classList.add('hidden');
+            document.getElementById('hud').classList.remove('hidden');
+            document.getElementById('mobile-controls').classList.remove('hidden');
+        }
+
+        triggerGameOver(reasonText) {
+            this.state = 'GAMEOVER';
+            this.sound.playCrash();
+            this.spawnWaterSplash(this.playerGroup.position.x, 0.5, 0, 24, 0xfef08a);
+
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('mobile-controls').classList.add('hidden');
+            document.getElementById('slow-vignette').classList.remove('active');
+            document.getElementById('boost-vignette').classList.remove('active');
+
+            document.getElementById('gameover-reason').textContent = reasonText;
+            document.getElementById('go-distance').textContent = `${Math.floor(this.distance)} m`;
+            document.getElementById('go-score').textContent = Math.floor(this.score);
+            document.getElementById('gameover-screen').classList.remove('hidden');
+        }
+
+        triggerVictory() {
+            this.state = 'VICTORY';
+            this.sound.playVictory();
+            this.score += 500; // 通关额外奖励
+
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('mobile-controls').classList.add('hidden');
+            document.getElementById('slow-vignette').classList.remove('active');
+            document.getElementById('boost-vignette').classList.remove('active');
+
+            document.getElementById('vic-score').textContent = Math.floor(this.score);
+            document.getElementById('victory-screen').classList.remove('hidden');
+        }
+
+        // ------------------------------------------------------------------------
+        // 6. 玩家输入动作 (左/右变道、跳跃、下蹲滑行)
+        // ------------------------------------------------------------------------
+        moveLeft() {
+            if (this.state !== 'PLAYING') return;
+            if (this.currentLane > 0) {
+                this.currentLane--;
+                this.targetX = this.LANES[this.currentLane];
+                this.sound.playLaneSwitch();
+            }
+        }
+
+        moveRight() {
+            if (this.state !== 'PLAYING') return;
+            if (this.currentLane < 2) {
+                this.currentLane++;
+                this.targetX = this.LANES[this.currentLane];
+                this.sound.playLaneSwitch();
+            }
+        }
+
+        jump() {
+            if (this.state !== 'PLAYING') return;
+            if (!this.isJumping) {
+                this.isJumping = true;
+                this.isSliding = false;
+                this.slideTimer = 0;
+                this.velocityY = 13.8;
+                this.sound.playJump();
+            }
+        }
+
+        slide() {
+            if (this.state !== 'PLAYING') return;
+            if (this.isJumping) {
+                // 空中快速下坠砸地
+                this.velocityY = -22;
+            }
+            this.isSliding = true;
+            this.slideTimer = 0.68; // 滑行持续时间
+            this.sound.playSlide();
+        }
+
+        // ------------------------------------------------------------------------
+        // 7. 核心逻辑与物理帧更新
+        // ------------------------------------------------------------------------
+        update(dt) {
+            // 雨丝始终飘落营造氛围
+            this.updateRain(dt);
+            this.updateSplashes(dt);
+
+            if (this.state !== 'PLAYING') {
+                // 待机时让小吉微微呼吸晃动
+                this.runCycle += dt * 3;
+                this.playerBody.position.y = Math.sin(this.runCycle) * 0.04;
+                return;
+            }
+
+            // 1. 速度与水坑减速 / 热饮加速状态计算
+            this.baseSpeed = Math.min(34, 22 + this.distance * 0.008);
+
+            if (this.slowTimer > 0) {
+                this.slowTimer -= dt;
+                this.currentSpeed = this.baseSpeed * 0.46; // 水坑显著减速至 46%
+            } else if (this.boostTimer > 0) {
+                this.boostTimer -= dt;
+                this.currentSpeed = this.baseSpeed * 1.22;
+            } else {
+                this.currentSpeed += (this.baseSpeed - this.currentSpeed) * Math.min(1, dt * 5);
+            }
+            this.updateStatusEffectsUI();
+
+            // 2. 推进距离与积分
+            const moveDelta = this.currentSpeed * dt;
+            this.distance += moveDelta * 0.55; // 换算为游戏内米数
+            this.score += moveDelta * (this.boostTimer > 0 ? 2.5 : 1.2);
+
+            // 检查是否接近或抵达 1000 米“哥哥的家”
+            if (!this.isEndless) {
+                if (this.distance >= this.TARGET_DISTANCE - 40 && !this.homeSpawned) {
+                    this.spawnBrothersHome();
+                }
+                if (this.distance >= this.TARGET_DISTANCE) {
+                    this.distance = this.TARGET_DISTANCE;
+                    this.updateHUD();
+                    this.triggerVictory();
+                    return;
+                }
+            }
+
+            // 3. 路面纹理滚动与街道建筑循环移动
+            this.roadTexture.offset.y -= moveDelta * 0.11;
+
+            if (this.hospitalGroup && this.hospitalGroup.visible) {
+                this.hospitalGroup.position.z += moveDelta;
+                if (this.hospitalGroup.position.z > 25) {
+                    this.hospitalGroup.visible = false;
+                }
+            }
+
+            this.sceneryItems.forEach(item => {
+                item.position.z += moveDelta;
+                if (item.position.z > 20) {
+                    item.position.z -= 182;
+                }
+            });
+
+            if (this.homeGroup) {
+                this.homeGroup.position.z += moveDelta;
+            }
+
+            // 4. 玩家横向平滑变道、跳跃重力与下蹲滑行姿态
+            const dx = this.targetX - this.playerGroup.position.x;
+            this.playerGroup.position.x += dx * Math.min(1, dt * 14);
+            // 变道时身体轻微侧倾
+            this.playerBody.rotation.z = -dx * 0.18;
+
+            if (this.isJumping) {
+                this.playerY += this.velocityY * dt;
+                this.velocityY -= 36 * dt; // 重力加速度
+                if (this.playerY <= 0) {
+                    this.playerY = 0;
+                    this.velocityY = 0;
+                    this.isJumping = false;
+                    this.spawnWaterSplash(this.playerGroup.position.x, 0, 0, 8);
+                }
+            }
+            this.playerGroup.position.y = this.playerY;
+
+            // 脚下影子随跳跃高度缩放
+            const shadowScale = Math.max(0.4, 1 - this.playerY * 0.22);
+            this.playerShadow.scale.set(shadowScale, shadowScale, 1);
+            this.playerShadow.position.y = -this.playerY + 0.02;
+
+            // 滑行状态缩放与奔跑摆臂摆腿动画
+            if (this.isSliding) {
+                this.slideTimer -= dt;
+                this.playerBody.scale.set(1.18, 0.48, 1.18);
+                this.playerBody.rotation.x = 0.45;
+                if (this.slideTimer <= 0) {
+                    this.isSliding = false;
+                }
+            } else {
+                this.playerBody.scale.lerp(new THREE.Vector3(1, 1, 1), Math.min(1, dt * 15));
+                this.playerBody.rotation.x *= 0.8;
+
+                if (!this.isJumping) {
+                    this.runCycle += dt * (this.currentSpeed * 0.65);
+                    this.leftLeg.rotation.x = Math.sin(this.runCycle) * 0.75;
+                    this.rightLeg.rotation.x = -Math.sin(this.runCycle) * 0.75;
+                    this.leftArm.rotation.x = -Math.sin(this.runCycle) * 0.65;
+                    this.rightArm.rotation.x = Math.sin(this.runCycle) * 0.65;
+                    this.playerBody.position.y = Math.abs(Math.cos(this.runCycle)) * 0.12;
+                } else {
+                    this.leftLeg.rotation.x = 0.45;
+                    this.rightLeg.rotation.x = -0.35;
+                }
+            }
+
+            // 5. 动态波次生成与障碍物碰撞检测
+            this.spawnTimer -= moveDelta;
+            if (this.spawnTimer <= 0) {
+                this.spawnWave();
+                // 随着距离增加，波次间距适度紧凑
+                this.spawnTimer = Math.max(15, 24 - this.distance * 0.005);
+            }
+
+            this.updateObstaclesAndCollisions(dt, moveDelta);
+            this.updateHUD();
+        }
+
+        updateObstaclesAndCollisions(dt, moveDelta) {
+            const playerX = this.playerGroup.position.x;
+            const playerBottom = this.playerY;
+            const playerTop = this.playerY + (this.isSliding ? 0.85 : 1.9);
+
+            for (let i = this.obstacles.length - 1; i >= 0; i--) {
+                const obs = this.obstacles[i];
+                obs.z += moveDelta;
+
+                // 行人在跑道内微微左右踱步撑伞
+                if (obs.type === 'PEDESTRIAN') {
+                    obs.mesh.position.x = this.LANES[obs.lane] + Math.sin(obs.z * 0.15) * 0.35 * obs.moveDir;
+                }
+                obs.mesh.position.z = obs.z;
+
+                // AABB 3D 精确碰撞判定 (玩家位于 z = 0 附近)
+                const zOverlap = Math.abs(obs.z) < (obs.halfDepth + 0.32);
+                const xOverlap = Math.abs(playerX - obs.mesh.position.x) < 0.72;
+
+                if (zOverlap && xOverlap) {
+                    const yOverlap = (playerBottom < obs.maxY) && (playerTop > obs.minY);
+                    if (yOverlap) {
+                        if (obs.type === 'PUDDLE') {
+                            // 踩中水坑：不会失败，但显著减速并溅起大片水花！
+                            if (!obs.triggered) {
+                                obs.triggered = true;
+                                this.slowTimer = 2.2;
+                                this.boostTimer = 0;
+                                this.sound.playSplash();
+                                this.spawnWaterSplash(playerX, 0.1, 0, 26, 0x38bdf8);
+                            }
+                        } else {
+                            // 撞上实体障碍物：游戏结束
+                            const reasonMap = {
+                                'BARRIER': '小吉不小心撞到了雨夜施工路障！下次记得及时变道或起跳哦。',
+                                'BRANCH': '低垂的树枝挡住了去路！遇到高处树枝时记得按向下键滑行穿过。',
+                                'PEDESTRIAN': '小吉差点撞上撑伞赶路的行人，赶紧停下来道歉了。',
+                                'CAR': '雨夜视线朦胧，小吉撞上了停在路边的汽车！'
+                            };
+                            this.triggerGameOver(reasonMap[obs.type] || '小吉撞到了障碍物！');
+                            return;
+                        }
+                    }
+                }
+
+                // 移除离开视野的障碍物
+                if (obs.z > 14) {
+                    this.scene.remove(obs.mesh);
+                    this.obstacles.splice(i, 1);
+                }
+            }
+
+            // 更新收集物 (暖心热饮)
+            for (let i = this.collectibles.length - 1; i >= 0; i--) {
+                const item = this.collectibles[i];
+                item.z += moveDelta;
+                item.mesh.position.z = item.z;
+                item.mesh.rotation.y += dt * 3.2;
+                item.mesh.position.y = 0.95 + Math.sin(item.z * 0.25) * 0.12;
+
+                if (!item.collected && Math.abs(item.z) < 0.95 && Math.abs(playerX - item.mesh.position.x) < 0.85) {
+                    item.collected = true;
+                    this.score += 100;
+                    this.slowTimer = 0; // 喝下热饮立刻驱散水坑寒冷减速！
+                    this.boostTimer = 1.6;
+                    this.sound.playCollect();
+                    this.spawnWaterSplash(item.mesh.position.x, 1.0, 0, 14, 0xfde047);
+                    this.scene.remove(item.mesh);
+                    this.collectibles.splice(i, 1);
+                    continue;
+                }
+
+                if (item.z > 12) {
+                    this.scene.remove(item.mesh);
+                    this.collectibles.splice(i, 1);
+                }
+            }
+        }
+
+        updateRain(dt) {
+            if (!this.rainParticles) return;
+            const positions = this.rainParticles.geometry.attributes.position.array;
+            const fallSpeed = 28;
+            for (let i = 0; i < positions.length; i += 3) {
+                positions[i + 1] -= fallSpeed * dt;
+                positions[i] -= 1.8 * dt; // 微微斜风细雨
+                if (positions[i + 1] < 0) {
+                    positions[i + 1] = 22;
+                    positions[i] = (Math.random() - 0.5) * 36;
+                }
+            }
+            this.rainParticles.geometry.attributes.position.needsUpdate = true;
+        }
+
+        updateSplashes(dt) {
+            for (let i = this.splashParticles.length - 1; i >= 0; i--) {
+                const p = this.splashParticles[i];
+                p.life -= dt;
+                p.mesh.position.x += p.vx * dt;
+                p.mesh.position.y += p.vy * dt;
+                p.mesh.position.z += p.vz * dt;
+                p.vy -= 14 * dt;
+                p.mesh.scale.setScalar(Math.max(0.01, p.life * 1.6));
+
+                if (p.life <= 0) {
+                    this.scene.remove(p.mesh);
+                    this.splashParticles.splice(i, 1);
+                }
+            }
+        }
+
+        // 更新顶部 HUD 进度条与分数
+        updateHUD() {
+            const distText = document.getElementById('hud-distance-text');
+            const progressBar = document.getElementById('hud-progress-bar');
+            const scoreText = document.getElementById('hud-score');
+
+            if (this.isEndless) {
+                distText.textContent = `无尽漫步: ${Math.floor(this.distance)}m`;
+                progressBar.style.width = '100%';
+            } else {
+                const remaining = Math.max(0, Math.ceil(this.TARGET_DISTANCE - this.distance));
+                distText.textContent = `距离哥哥家: ${remaining}m`;
+                const pct = Math.min(100, (this.distance / this.TARGET_DISTANCE) * 100);
+                progressBar.style.width = `${pct}%`;
+            }
+
+            scoreText.textContent = Math.floor(this.score);
+        }
+
+        // 更新水坑减速 / 暖心加速视觉提示
+        updateStatusEffectsUI() {
+            const slowVig = document.getElementById('slow-vignette');
+            const boostVig = document.getElementById('boost-vignette');
+            const banner = document.getElementById('status-banner');
+
+            if (this.slowTimer > 0) {
+                slowVig.classList.add('active');
+                boostVig.classList.remove('active');
+                banner.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-lg backdrop-blur-md bg-sky-500/85 text-white border border-sky-300';
+                banner.textContent = '💧 踩中水坑！速度大幅减慢，快跳起来！';
+                banner.classList.remove('hidden');
+            } else if (this.boostTimer > 0) {
+                boostVig.classList.add('active');
+                slowVig.classList.remove('active');
+                banner.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-lg backdrop-blur-md bg-amber-500/90 text-slate-950 border border-amber-200';
+                banner.textContent = '☕ 暖心热饮！寒意驱散，脚步轻快！';
+                banner.classList.remove('hidden');
+            } else {
+                slowVig.classList.remove('active');
+                boostVig.classList.remove('active');
+                banner.classList.add('hidden');
+            }
+        }
+
+        // 主渲染循环
+        animate(now) {
+            requestAnimationFrame(this.animate);
+            const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+            this.lastTime = now;
+
+            this.update(dt);
+            this.renderer.render(this.scene, this.camera);
+        }
+
+        // ------------------------------------------------------------------------
+        // 8. 键盘、触屏滑动与按钮事件绑定
+        // ------------------------------------------------------------------------
+        bindEvents() {
+            // 窗口自适应
+            window.addEventListener('resize', () => {
+                const w = this.container.clientWidth || window.innerWidth;
+                const h = this.container.clientHeight || window.innerHeight;
+                this.camera.aspect = w / h;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(w, h);
+            });
+
+            // 键盘控制 (方向键 / WASD / 空格)
+            window.addEventListener('keydown', (e) => {
+                if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+                    e.preventDefault();
+                }
+                if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.moveLeft();
+                if (e.code === 'ArrowRight' || e.code === 'KeyD') this.moveRight();
+                if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') this.jump();
+                if (e.code === 'ArrowDown' || e.code === 'KeyS') this.slide();
+            });
+
+            // 全屏触屏滑动手势识别
+            let touchStartX = 0;
+            let touchStartY = 0;
+            window.addEventListener('touchstart', (e) => {
+                if (e.touches.length > 0) {
+                    touchStartX = e.touches[0].clientX;
+                    touchStartY = e.touches[0].clientY;
+                }
+            }, { passive: true });
+
+            window.addEventListener('touchend', (e) => {
+                if (this.state !== 'PLAYING' || e.changedTouches.length === 0) return;
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                const dy = e.changedTouches[0].clientY - touchStartY;
+                const threshold = 28;
+
+                if (Math.abs(dx) > Math.abs(dy)) {
+                    if (Math.abs(dx) > threshold) {
+                        dx > 0 ? this.moveRight() : this.moveLeft();
+                    }
+                } else {
+                    if (Math.abs(dy) > threshold) {
+                        dy < 0 ? this.jump() : this.slide();
+                    }
+                }
+            }, { passive: true });
+
+            // 移动端虚拟按钮点击
+            document.getElementById('touch-left').addEventListener('click', () => this.moveLeft());
+            document.getElementById('touch-right').addEventListener('click', () => this.moveRight());
+            document.getElementById('touch-up').addEventListener('click', () => this.jump());
+            document.getElementById('touch-down').addEventListener('click', () => this.slide());
+
+            // 菜单与结算按钮绑定
+            document.getElementById('btn-start').addEventListener('click', () => this.startGame(false));
+            document.getElementById('btn-restart').addEventListener('click', () => this.startGame(this.isEndless));
+            document.getElementById('btn-replay').addEventListener('click', () => this.startGame(false));
+            document.getElementById('btn-endless').addEventListener('click', () => this.startGame(true));
+
+            // 音效静音切换
+            document.getElementById('btn-mute').addEventListener('click', () => {
+                this.sound.init();
+                const muted = this.sound.toggleMute();
+                document.getElementById('icon-sound-on').classList.toggle('hidden', muted);
+                document.getElementById('icon-sound-off').classList.toggle('hidden', !muted);
+            });
+        }
+    }
+
+    // 页面加载完成后启动游戏实例
+    window.onload = function () {
+        window.game = new RainyRunnerGame();
+    };
+    </script>
+</body>
+</html>

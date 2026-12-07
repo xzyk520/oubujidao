@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Night Market Food Run</title>
+<style>
+:root{--bg:#f4efe6;--card:#fffaf0;--ink:#2a2118;--mute:#7a6a58;--line:#e2d6c3;--acc:#d9482b;--ok:#2e9e5b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15101d;--card:#211a2e;--ink:#f3ead9;--mute:#a899b8;--line:#3a2f4d;--acc:#ff7a4d;--ok:#5fd68f}}
+:root[data-theme="dark"]{--bg:#15101d;--card:#211a2e;--ink:#f3ead9;--mute:#a899b8;--line:#3a2f4d;--acc:#ff7a4d;--ok:#5fd68f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;overflow-y:auto;background:#0b0810;color:var(--ink);font:15px/1.5 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+#app{max-width:100%;margin:0 auto;padding:10px 12px}
+.hud{display:flex;gap:10px;justify-content:space-between;margin-bottom:8px;font-weight:600}
+.hud span{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 12px}
+#stage{position:relative}
+canvas{width:100%;height:auto;max-height:44vh;display:block;border-radius:14px;touch-action:none;background:#1b1530;object-fit:contain;margin:0 auto}
+#panel{position:absolute;top:10px;right:10px;width:min(300px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.card h3{margin:0 0 6px;font-size:15px}
+.line.done{text-decoration:line-through;color:var(--mute)}
+.bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin:4px 0}
+.bar i{display:block;height:100%}
+#msg{min-height:24px;color:var(--mute);margin-top:8px}
+#ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,6,20,.82);border-radius:14px;text-align:center;padding:20px;color:#f3ead9}
+#ov div{max-width:470px}
+#ov p{margin:8px 0;text-align:left}
+<style>
+/* —— 游戏内布局重排：左边场景，右边订单/背包，可滚动 —— */
+body{overflow:hidden}
+#app{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 330px;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  gap:8px 12px;
+  height:100vh;
+  max-width:none;
+  padding:10px 14px;
+  box-sizing:border-box;
+}
+.hud{grid-column:1/-1;grid-row:1;margin:0}
+#stage{grid-column:1;grid-row:2;min-height:0;display:flex;align-items:center;justify-content:center}
+canvas{max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain}
+#msg{grid-column:1;grid-row:3;margin:0;font-size:13px;min-height:18px}
+.grid{
+  grid-column:2;
+  grid-row:2/4;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin:0;
+  min-height:0;
+}
+.card{
+  flex:1 1 0;
+  min-height:0;
+  overflow-y:auto;
+  scrollbar-width:thin;
+}
+.card h3{position:sticky;top:0;background:var(--card);padding-bottom:4px;margin:0 0 4px}
+#panel{max-height:calc(100% - 16px)}
+</style></style>
+<style>
+/* —— 游戏内布局重排：左边场景，右边订单/背包，可滚动 —— */
+body{overflow:hidden}
+#app{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 330px;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  gap:8px 12px;
+  height:100vh;
+  max-width:none;
+  padding:10px 14px;
+  box-sizing:border-box;
+}
+.hud{grid-column:1/-1;grid-row:1;margin:0}
+#stage{grid-column:1;grid-row:2;min-height:0;display:flex;align-items:center;justify-content:center}
+canvas{max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain}
+#msg{grid-column:1;grid-row:3;margin:0;font-size:13px;min-height:18px}
+.grid{
+  grid-column:2;
+  grid-row:2/4;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin:0;
+  min-height:0;
+}
+.card{
+  flex:1 1 0;
+  min-height:0;
+  overflow-y:auto;
+  scrollbar-width:thin;
+}
+.card h3{position:sticky;top:0;background:var(--card);padding-bottom:4px;margin:0 0 4px}
+#panel{max-height:calc(100% - 16px)}
+</style></head>
+<body>
+<div id="app">
+<div class="hud"><span>⏱ <b id="t">3:00</b></span><span>送达 <b id="pg">0/0</b></span><span>得分 <b id="sc">0</b></span></div>
+<div id="stage"><canvas id="cv" width="900" height="520"></canvas><div id="panel"></div><div id="ov"></div></div>
+<div id="msg"></div>
+<div class="grid"><div class="card"><h3>📱 手机订单</h3><div id="ph"></div></div><div class="card"><h3>🛍️ 背包（点一下丢掉）</h3><div class="row" id="bag"></div></div></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),g=cv.getContext('2d'),W=900,H=520,LIMIT=180;
+const SUG=['全糖','半糖','无糖'],ICE=['正常冰','少冰','去冰'];
+const ST=[
+{id:'grill',name:'烤串摊',e:'🍢',x:130,y:120,c:'#e0612f',it:[['烤鸡翅','🍗',9,30],['烤玉米','🌽',7,36],['烤鱿鱼','🦑',11,26],['羊肉串','🍢',7,28,'q']]},
+{id:'fry',name:'炸物摊',e:'🍟',x:400,y:110,c:'#c99410',it:[['炸鸡块','🍗',8,24,'q'],['薯条','🍟',6,22],['炸鸡排','🥩',10,26]]},
+{id:'drink',name:'饮料摊',e:'🧋',x:670,y:120,c:'#2f8fa5',it:[['奶茶','🧋',5,0,'d'],['柠檬茶','🍋',4,0,'d'],['果汁','🧃',4,0,'d']]},
+{id:'sweet',name:'甜品摊',e:'🍦',x:775,y:400,c:'#c9508a',it:[['冰淇淋','🍦',3,18],['糖葫芦','🍡',4,0,'q'],['鸡蛋仔','🧇',8,28]]}
+];
+const ALL=[];ST.forEach(s=>s.it.forEach(a=>ALL.push({n:a[0],e:a[1],cook:a[2],cool:a[3],f:a[4]||''})));
+const info=n=>ALL.find(a=>a.n===n),stOf=id=>ST.find(s=>s.id===id);
+const R=(a,b)=>a+Math.random()*(b-a),pk=a=>a[Math.floor(Math.random()*a.length)];
+const key=o=>[o.n,o.qty,o.s,o.i].join('|');
+const desc=o=>{const a=info(o.n);return a.e+' '+o.n+(o.qty>1?' ×'+o.qty:'')+(a.f==='d'?'（'+o.s+'·'+o.i+'）':'')};
+const tmp=t=>t.cool?Math.max(0,Math.min(1,1-(S.el-t.ready)/t.cool)):1;
+const near=s=>Math.hypot(S.px-s.x,S.py-s.y)<125;
+const nearRest=()=>Math.hypot(S.px-110,S.py-420)<125;
+let S;
+function say(m){S.msg=m}
+function newGame(){
+const names=['阿杰','小林','莉莉','老王'],cnt=[2,2,2,1].sort(()=>Math.random()-.5),orders=[];
+names.forEach((w,k)=>{const used=[];for(let j=0;j<cnt[k];j++){let a;do a=pk(ALL);while(used.includes(a.n));used.push(a.n);
+orders.push({w,n:a.n,qty:a.f==='q'?pk([1,2,2,3,4]):1,s:a.f==='d'?pk(SUG):'',i:a.f==='d'?pk(ICE):'',done:false})}});
+S={el:0,run:true,orders,bag:[],tk:{},qe:{},score:0,bad:0,px:450,py:400,tg:null,pend:null,open:null,sel:null,k:{},uid:1,nq:14,msg:'先看看手机上的订单，再决定去哪个摊位。'};
+ST.forEach(s=>{S.tk[s.id]=[];S.qe[s.id]=R(0,8)});
+$('#ov').style.display='none';$('#panel').style.display='none';ui()}
+function ov(t,h,b){const o=$('#ov');o.style.display='flex';o.innerHTML='<div><h2>'+t+'</h2>'+h+'<button class="on" data-a="start">'+b+'</button></div>'}
+function end(win){ try{parent.postMessage({type:'nm-done',win:!!win},'*')}catch(e){}
+S.run=false;const left=Math.max(0,Math.floor(LIMIT-S.el)),bonus=win?left*2:0;S.score+=bonus;
+const stars=win?1+(S.bad<=1?1:0)+(left>=40?1:0):0,done=S.orders.filter(l=>l.done).length;
+$('#panel').style.display='none';S.open=null;
+ov(win?'全部送到了':'时间到了','<p style="text-align:center;font-size:26px">'+('⭐'.repeat(stars)||'—')+'</p><p>送达 '+done+'/'+S.orders.length+'，点错 '+S.bad+' 次，剩余 '+left+' 秒</p><p>得分 '+S.score+(win?'（含时间奖励 '+bonus+'）':'')+'</p>','再来一局');ui()}
+function buy(){
+const sl=S.sel,st=stOf(S.open);if(!sl)return;
+const a=info(sl.n),o={n:sl.n,qty:a.f==='q'?sl.qty:1,s:a.f==='d'?sl.s:'',i:a.f==='d'?sl.i:''};
+const need=S.orders.filter(l=>!l.done).map(key);
+[...S.bag,...ST.flatMap(s=>S.tk[s.id])].map(key).forEach(k=>{const j=need.indexOf(k);if(j>-1)need.splice(j,1)});
+if(need.includes(key(o)))say('已下单：'+desc(o));else{S.bad++;say('订单里没有这一份，点错了。')}
+const ready=Math.max(S.el,S.qe[st.id])+a.cook+(o.qty-1)*1.5;S.qe[st.id]=ready;
+S.tk[st.id].push({...o,id:S.uid++,ready,cool:a.cool})}
+function take(id){
+const arr=S.tk[S.open],j=arr.findIndex(t=>t.id===id);if(j<0)return;const t=arr[j];
+if(t.ready>S.el)return;if(S.bag.length>=5){say('背包满了，先回休息区交货。');return}
+arr.splice(j,1);S.bag.push(t);say('取到了 '+desc(t))}
+function deliver(){
+S.orders.forEach(l=>{if(l.done)return;let b=-1,bt=-1;
+S.bag.forEach((t,j)=>{if(key(t)===key(l)&&tmp(t)>bt){b=j;bt=tmp(t)}});
+if(b<0)return;S.bag.splice(b,1);l.done=true;
+const p=Math.round(100*(bt>=.6?1:bt>=.3?.7:.4));S.score+=p;
+say(l.w+' 收到了 '+desc(l)+(bt<.3?'，已经凉了……':'')+'  +'+p)});
+if(S.orders.every(l=>l.done))end(true)}
+function hit(x,y){return ST.some(s=>Math.abs(x-s.x)<70&&Math.abs(y-s.y)<52)}
+function move(dx,dy){
+const nx=Math.min(880,Math.max(20,S.px+dx));if(!hit(nx,S.py))S.px=nx;
+const ny=Math.min(500,Math.max(170,S.py+dy));if(!hit(S.px,ny))S.py=ny}
+function update(dt){
+if(!S.run)return;
+S.el+=dt;
+if(S.el>=S.nq){S.nq+=14;const s=pk(ST);S.qe[s.id]=Math.max(S.qe[s.id],S.el)+R(3,7)}
+let vx=0,vy=0;const k=S.k;
+if(k.ArrowLeft||k.a)vx--;if(k.ArrowRight||k.d)vx++;if(k.ArrowUp||k.w)vy--;if(k.ArrowDown||k.s)vy++;
+if(vx||vy){S.tg=null;S.pend=null;const l=Math.hypot(vx,vy);vx/=l;vy/=l}
+else if(S.tg){const dx=S.tg.x-S.px,dy=S.tg.y-S.py,d=Math.hypot(dx,dy);
+if(d<10){S.tg=null;if(S.pend){openSt(S.pend);S.pend=null}}else{vx=dx/d;vy=dy/d}}
+move(vx*230*dt,vy*230*dt);
+if(S.open&&!near(stOf(S.open)))A.close();
+if(S.bag.length&&nearRest())deliver();
+if(S.run&&S.el>=LIMIT)end(false)}
+function openSt(id){S.open=id;S.sel=null;panelHTML()}
+function panelHTML(){
+const st=stOf(S.open),sl=S.sel,a=sl&&info(sl.n);
+const opts=(k,arr)=>'<div class="row">'+arr.map(v=>'<button class="'+(sl[k]==v?'on':'')+'" data-a="opt" data-k="'+k+'" data-v="'+v+'">'+v+(k==='qty'?' 份':'')+'</button>').join('')+'</div>';
+const p=$('#panel');p.style.display='block';
+p.innerHTML='<div class="row" style="justify-content:space-between;align-items:center"><b>'+st.e+' '+st.name+'</b><button data-a="close">关闭</button></div><div id="wait" style="color:var(--mute)"></div><div class="row">'
++st.it.map(x=>'<button class="'+(sl&&sl.n===x[0]?'on':'')+'" data-a="sel" data-n="'+x[0]+'">'+x[1]+' '+x[0]+'</button>').join('')+'</div>'
++(a?(a.f==='d'?opts('s',SUG)+opts('i',ICE):a.f==='q'?opts('qty',[1,2,3,4]):'')+'<button class="on" data-a="buy">下单，约 '+Math.round(a.cook+(a.f==='q'?(sl.qty-1)*1.5:0))+' 秒</button>':'')
++'<h4 style="margin:12px 0 0">取餐口</h4><div id="tk"></div>';
+tk()}
+function tk(){
+if(!S.open)return;
+const st=stOf(S.open),w=Math.max(0,Math.ceil(S.qe[st.id]-S.el)),arr=S.tk[st.id];
+$('#wait').textContent=w?'前面在排队，大约还要 '+w+' 秒':'现在不用排队';
+$('#tk').innerHTML=arr.length?arr.map(t=>t.ready>S.el
+?'<div class="card" style="margin-top:6px">'+desc(t)+'<br><small>制作中，还要 '+Math.ceil(t.ready-S.el)+' 秒</small></div>'
+:'<div class="card" style="margin-top:6px">'+desc(t)+(t.cool?'<div class="bar"><i style="width:'+tmp(t)*100+'%;background:'+(tmp(t)>.6?'var(--ok)':tmp(t)>.3?'#e0a21b':'#d44')+'"></i></div>':'<br>')+'<button class="on" data-a="take" data-id="'+t.id+'">取餐</button></div>').join(''):'<small>还没有点单</small>'}
+function ui(){
+const left=Math.max(0,Math.ceil(LIMIT-S.el));
+$('#t').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');$('#t').style.color=left<=30?'#e0452b':'';
+$('#pg').textContent=S.orders.filter(l=>l.done).length+'/'+S.orders.length;$('#sc').textContent=S.score;
+const by={};S.orders.forEach(l=>(by[l.w]=by[l.w]||[]).push(l));
+$('#ph').innerHTML=Object.keys(by).map(w=>'<div style="margin-bottom:6px"><b>'+w+'</b>'+by[w].map(l=>'<div class="line'+(l.done?' done':'')+'">'+(l.done?'✓ ':'· ')+desc(l)+'</div>').join('')+'</div>').join('');
+$('#bag').innerHTML=S.bag.length?S.bag.map(t=>'<button data-a="drop" data-id="'+t.id+'" style="text-align:left;min-width:120px"><div>'+desc(t)+'</div>'+(t.cool?'<div class="bar"><i style="width:'+tmp(t)*100+'%;background:'+(tmp(t)>.6?'var(--ok)':tmp(t)>.3?'#e0a21b':'#d44')+'"></i></div>':'')+'</button>').join(''):'<small style="color:var(--mute)">空的</small>';
+$('#msg').textContent=S.msg;tk()}
+const A={
+start:()=>newGame(),
+close:()=>{S.open=null;$('#panel').style.display='none'},
+sel:d=>{S.sel={n:d.n,qty:1,s:'半糖',i:'正常冰'};panelHTML()},
+opt:d=>{S.sel[d.k]=d.k==='qty'?+d.v:d.v;panelHTML()},
+buy:()=>{buy();panelHTML();ui()},
+take:d=>{take(+d.id);ui()},
+drop:d=>{const j=S.bag.findIndex(t=>t.id==d.id);if(j>-1){S.bag.splice(j,1);say('丢掉了一份。');ui()}}
+};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset)});
+cv.addEventListener('pointerdown',e=>{
+if(!S.run)return;
+const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+const s=ST.find(s=>Math.abs(x-s.x)<56&&Math.abs(y-s.y)<38);
+if(s){if(near(s))openSt(s.id);else{S.tg={x:s.x,y:s.y+80};S.pend=s.id}}
+else{S.tg={x:Math.min(880,Math.max(20,x)),y:Math.min(500,Math.max(170,y))};S.pend=null}});
+const kn=e=>e.key.length===1?e.key.toLowerCase():e.key;
+addEventListener('keydown',e=>{
+if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+const k=kn(e);
+if(k==='e'||k===' '){const s=ST.find(near);if(s&&S.run)openSt(s.id)}
+else if(k==='Escape')A.close();else S.k[k]=true});
+addEventListener('keyup',e=>{delete S.k[kn(e)]});
+function draw(){
+const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#17112b');gr.addColorStop(1,'#2e2145');
+g.fillStyle=gr;g.fillRect(0,0,W,H);g.fillStyle='#34264b';g.fillRect(0,160,W,H-160);
+g.strokeStyle='#5a4a78';g.beginPath();
+for(let x=0;x<=W;x+=10){const y=20+9*Math.sin(x/70);x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+for(let x=10;x<W;x+=44){g.fillStyle=['#ff9d4d','#ffd166','#ff6b81','#7be0c3'][(x/44|0)%4];g.beginPath();g.arc(x,20+9*Math.sin(x/70)+6,5,0,7);g.fill()}
+g.textAlign='center';
+ST.forEach(s=>{
+g.fillStyle='#3f3059';g.fillRect(s.x-56,s.y-38,112,76);g.fillStyle=s.c;g.fillRect(s.x-56,s.y-38,112,24);
+g.fillStyle='#fff';g.font='bold 14px sans-serif';g.fillText(s.name,s.x,s.y-21);
+g.font='34px serif';g.fillText(s.e,s.x,s.y+24);
+const ts=S.tk[s.id],rd=ts.filter(t=>t.ready<=S.el).length;
+if(ts.length){g.fillStyle=rd?'#2fbf71':'#e0a21b';g.beginPath();g.arc(s.x+56,s.y-38,12,0,7);g.fill();g.fillStyle='#fff';g.font='bold 13px sans-serif';g.fillText(ts.length,s.x+56,s.y-33)}
+const q=Math.min(6,Math.ceil(Math.max(0,S.qe[s.id]-S.el)/3));
+for(let j=0;j<q;j++){g.fillStyle='#9a8ac0';g.beginPath();g.arc(s.x-45+j*18,s.y+50,6,0,7);g.fill()}});
+g.setLineDash([6,5]);g.strokeStyle='#ffd166';g.strokeRect(35,375,150,90);g.setLineDash([]);
+g.fillStyle='#ffd166';g.font='bold 14px sans-serif';g.fillText('休息区',110,398);g.font='30px serif';g.fillText('🪑🍽️',110,444);
+g.fillStyle='#ffd166';g.beginPath();g.arc(S.px,S.py,15,0,7);g.fill();
+g.fillStyle='#2a2118';g.beginPath();g.arc(S.px-5,S.py-3,2,0,7);g.arc(S.px+5,S.py-3,2,0,7);g.fill();
+g.fillStyle='#fff';g.font='bold 12px sans-serif';g.fillText('小吉',S.px,S.py-22);
+if(S.bag.length){g.font='15px serif';g.fillText('🛍️'+S.bag.length,S.px,S.py+34)}
+const ns=ST.find(near);
+if(S.run&&ns&&!S.open){g.fillStyle='#ffd166';g.font='bold 13px sans-serif';g.fillText('点摊位或按 E 点单',S.px,S.py-40)}
+const v=g.createRadialGradient(S.px,S.py,140,S.px,S.py,460);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.5)');
+g.fillStyle=v;g.fillRect(0,0,W,H)}
+newGame();S.run=false;
+ov('Night Market Food Run','<p>同事们在休息区等着。看手机上的订单，去对应的摊位点单，等师傅做好，趁热取餐，再带回休息区。</p><p>点地面或摊位走过去，也可以用 WASD 或方向键，靠近摊位后按 E。饮料要对糖度和冰量，食物要对数量。</p><p>同一个摊位的出餐要排队，可以先去别的摊位。热的东西会慢慢变凉，冰淇淋会化，凉了得分会少。背包最多放 5 份。</p><p>180 秒内把所有订单送齐。</p>','开始');
+let last=performance.now();
+(function f(t){const dt=Math.min(.05,(t-last)/1000);last=t;update(dt);draw();requestAnimationFrame(f)})(last);
+setInterval(()=>{if(S.run)ui()},250);
+</script>
+</body>
+</html>

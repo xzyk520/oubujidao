@@ -1,0 +1,31 @@
+# 依赖与构建产物
+node_modules/
+dist/
+release/
+.browser-profile/
+
+# 打包/测试时的临时目录
+shots/
+scripts/_voice_raw_backup/
+scripts/_video_backup/
+scripts/_asset_backup/
+scripts/_asr/
+scripts/_new_asr/
+scripts/_unused_asr/
+scripts/_clip_asr/
+
+# 原始素材（体积大，走网盘/群共享；游戏实际用的是 public/）
+游戏&展览素材/
+
+# 系统与编辑器
+*.local
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 临时文件
+*.log
+*.tmp
+*.bak
+*.trim.mp4

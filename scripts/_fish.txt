@@ -1,0 +1,3128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d151b">
+<title>暮色垂钓 · 小吉的记忆</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23121c22'/%3E%3Cpath d='M12 37c7-9 15-10 23-3 5 4 10 4 17 0-2 12-9 18-20 18S15 47 12 37Z' fill='%23ffbf76'/%3E%3Ccircle cx='24' cy='38' r='2.4' fill='%23231a10'/%3E%3C/svg%3E">
+<style>
+:root{
+  --cream:#f6ead8;
+  --cream-soft:rgba(246,234,216,.72);
+  --cream-faint:rgba(246,234,216,.46);
+  --ink:#0a1116;
+  --panel:rgba(14,22,28,.82);
+  --panel-deep:rgba(9,15,20,.93);
+  --line:rgba(246,234,216,.15);
+  --line-soft:rgba(246,234,216,.08);
+  --amber:#ffc077;
+  --amber-hot:#ffe1ad;
+  --amber-deep:#c9813f;
+  --mint:#84dfb8;
+  --blue:#8ec9dd;
+  --danger:#ff806b;
+  --safe:#83dcb4;
+  --shadow:0 28px 80px rgba(0,0,0,.48);
+  --sans:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC","Hiragino Sans GB",system-ui,sans-serif;
+  --serif:"Songti SC","STSong","Noto Serif SC","SimSun",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#060a0d}
+body{
+  color:var(--cream);
+  font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:manipulation;
+}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+svg{display:block}
+.hidden{display:none !important}
+kbd{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:42px;height:22px;padding:0 7px;border-radius:6px;
+  font-family:var(--sans);font-size:9px;font-weight:800;letter-spacing:.08em;
+  color:rgba(255,247,231,.72);background:rgba(255,255,255,.075);
+  border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+#app{
+  position:fixed;inset:0;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 42%,#111c23 0%,#080d11 52%,#040708 100%);
+}
+#stage{
+  position:absolute;left:50%;top:50%;
+  width:1600px;height:900px;
+  transform:translate(-50%,-50%) scale(1);
+  transform-origin:center center;
+  overflow:hidden;background:#0b1116;
+  box-shadow:0 0 100px rgba(0,0,0,.7);
+}
+#scene{position:absolute;inset:0;overflow:hidden;background:#10171c}
+#bg{
+  position:absolute;inset:-1.8%;
+  background:url("data:IMG") center center/cover no-repeat;
+  filter:saturate(.96) brightness(.83) contrast(1.03);
+  transform:scale(1.032);
+  animation:lakeBreath 28s ease-in-out infinite alternate;
+}
+@keyframes lakeBreath{
+  from{transform:scale(1.032) translate3d(-.12%,0,0)}
+  to{transform:scale(1.052) translate3d(.16%,-.16%,0)}
+}
+#grade{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 44% 44% at 22% 35%,rgba(255,181,137,.12),transparent 72%),
+    radial-gradient(ellipse 50% 44% at 72% 28%,rgba(122,153,194,.11),transparent 74%),
+    linear-gradient(90deg,rgba(4,9,14,.50) 0%,rgba(5,11,16,.17) 36%,transparent 60%),
+    linear-gradient(180deg,rgba(4,8,12,.46) 0%,rgba(4,8,12,.06) 24%,transparent 58%,rgba(4,8,12,.26) 100%);
+}
+#vignette{
+  position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:
+    radial-gradient(ellipse at 50% 45%,transparent 42%,rgba(3,7,10,.18) 73%,rgba(3,7,10,.63) 100%),
+    linear-gradient(180deg,rgba(3,7,10,.22),transparent 18%,transparent 72%,rgba(3,7,10,.42));
+  mix-blend-mode:multiply;
+}
+#grain{
+  position:absolute;inset:0;pointer-events:none;z-index:4;opacity:.065;
+  mix-blend-mode:soft-light;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.72'/%3E%3C/svg%3E");
+}
+#fx{position:absolute;inset:0;width:1600px;height:900px;z-index:2;pointer-events:none}
+.mist{
+  position:absolute;pointer-events:none;z-index:1;border-radius:50%;
+  filter:blur(26px);opacity:.2;mix-blend-mode:screen;
+}
+.mist-a{
+  width:760px;height:180px;left:130px;top:380px;
+  background:radial-gradient(ellipse at center,rgba(218,225,230,.42),transparent 70%);
+  animation:mistDrift 36s ease-in-out infinite alternate;
+}
+.mist-b{
+  width:980px;height:220px;left:560px;top:400px;opacity:.13;
+  background:radial-gradient(ellipse at center,rgba(227,211,215,.38),transparent 70%);
+  animation:mistDrift 44s ease-in-out -16s infinite alternate-reverse;
+}
+@keyframes mistDrift{
+  from{transform:translate3d(-26px,4px,0) scale(.98)}
+  to{transform:translate3d(38px,-8px,0) scale(1.05)}
+}
+
+/* ---------- HUD ---------- */
+#hud{position:absolute;inset:0;z-index:20;pointer-events:none;opacity:0;transition:opacity .6s ease}
+body.playing #hud{opacity:1}
+#hud > *{pointer-events:none}
+#hud .ui-block,#hud button{pointer-events:auto}
+.topbar{
+  position:absolute;top:28px;left:38px;right:38px;
+  display:flex;align-items:center;justify-content:space-between;
+  z-index:24;
+}
+.brand-mini{
+  display:flex;align-items:center;gap:11px;height:48px;padding:5px 16px 5px 6px;
+  border:1px solid var(--line-soft);border-radius:14px;
+  background:linear-gradient(135deg,rgba(13,21,27,.58),rgba(11,17,22,.26));
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.brand-stamp{
+  width:36px;height:36px;display:grid;place-items:center;border-radius:10px;
+  color:#281b0e;background:linear-gradient(145deg,#ffe0a9,#e9a75e 66%,#c87a3c);
+  font-family:var(--serif);font-size:19px;font-weight:800;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px rgba(223,151,81,.18);
+}
+.brand-words{display:flex;flex-direction:column;gap:2px;line-height:1}
+.brand-words b{font-size:13px;font-weight:800;letter-spacing:.08em}
+.brand-words i{font-style:normal;font-size:8px;letter-spacing:.22em;color:var(--cream-faint);font-weight:700}
+.top-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{
+  width:44px;height:44px;display:grid;place-items:center;border-radius:13px;
+  color:rgba(246,234,216,.7);border:1px solid var(--line-soft);
+  background:rgba(12,19,24,.52);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  transition:.25s ease;
+}
+.icon-btn:hover{color:var(--amber-hot);border-color:rgba(255,192,119,.3);background:rgba(28,35,36,.6)}
+.icon-btn svg{width:20px;height:20px}
+.icon-btn .ico-off{display:none}
+body.muted .icon-btn .ico-off{display:block}
+body.muted .icon-btn .ico-on{display:none}
+.album-btn{
+  height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:13px;
+  border:1px solid var(--line-soft);background:rgba(12,19,24,.52);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  transition:.25s ease;
+}
+.album-btn:hover{border-color:rgba(255,192,119,.32);background:rgba(28,35,36,.6)}
+.album-btn svg{width:20px;height:20px;color:var(--amber)}
+.album-btn span{font-size:11px;letter-spacing:.1em;font-weight:700;color:var(--cream-soft)}
+.album-btn b{font-size:11px;letter-spacing:.04em;color:var(--amber-hot);font-variant-numeric:tabular-nums}
+.phase-pill{
+  position:absolute;top:40px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:9px;z-index:23;
+  padding:8px 16px;border-radius:99px;
+  color:rgba(246,234,216,.62);background:rgba(9,15,20,.32);
+  border:1px solid rgba(246,234,216,.08);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+  font-size:10px;letter-spacing:.2em;font-weight:700;white-space:nowrap;
+  transition:opacity .3s ease;
+}
+.phase-dot{
+  width:5px;height:5px;border-radius:50%;background:var(--mint);
+  box-shadow:0 0 9px rgba(132,223,184,.8);animation:phasePulse 2.4s ease-in-out infinite;
+}
+@keyframes phasePulse{50%{opacity:.35;box-shadow:0 0 3px rgba(132,223,184,.3)}}
+
+/* ---------- Dock ---------- */
+.dock{
+  position:absolute;left:46px;bottom:28px;z-index:30;
+  width:1040px;padding:16px 18px;
+  display:flex;align-items:stretch;gap:17px;
+  border:1px solid var(--line);border-radius:22px;
+  background:
+    linear-gradient(135deg,rgba(19,28,34,.91),rgba(10,17,23,.82));
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.035);
+  backdrop-filter:blur(22px) saturate(115%);-webkit-backdrop-filter:blur(22px) saturate(115%);
+  animation:dockIn .58s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes dockIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.dock::before{
+  content:"";position:absolute;left:18%;right:18%;top:-1px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,210,153,.42),transparent);
+}
+.dock-intro{
+  width:168px;flex:none;display:flex;flex-direction:column;justify-content:center;
+  padding:2px 4px 2px 7px;
+}
+.eyebrow{
+  display:block;font-size:8px;font-weight:800;letter-spacing:.26em;
+  color:rgba(246,234,216,.4);line-height:1.4;
+}
+.dock-intro b{font-family:var(--serif);font-size:24px;font-weight:600;letter-spacing:.05em;margin-top:5px}
+.dock-intro p{margin:7px 0 0;font-size:10px;line-height:1.6;color:var(--cream-faint)}
+.baits{display:flex;gap:9px;flex:1 1 auto;min-width:0}
+.bait-card{
+  position:relative;flex:1 1 0;min-width:0;height:103px;
+  display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:1fr auto;
+  gap:2px 10px;align-items:center;padding:13px 12px;
+  border-radius:15px;text-align:left;
+  border:1px solid rgba(246,234,216,.09);
+  background:rgba(255,255,255,.025);
+  transition:border-color .25s ease,background .25s ease,transform .25s ease,box-shadow .25s ease;
+}
+.bait-card:hover{border-color:rgba(255,200,139,.24);background:rgba(255,255,255,.045);transform:translateY(-1px)}
+.bait-card.active{
+  border-color:rgba(255,196,125,.54);
+  background:linear-gradient(150deg,rgba(255,192,119,.115),rgba(255,255,255,.032));
+  box-shadow:inset 0 0 0 1px rgba(255,214,160,.08),0 9px 24px rgba(0,0,0,.18);
+}
+.bait-card.active::after{
+  content:"";position:absolute;right:11px;top:11px;width:6px;height:6px;border-radius:50%;
+  background:var(--amber);box-shadow:0 0 10px rgba(255,192,119,.6);
+}
+.bait-ico{
+  width:42px;height:42px;display:grid;place-items:center;border-radius:12px;
+  border:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.16);
+}
+.bait-ico svg{width:31px;height:31px}
+.bait-worm{color:#ee9077;background:rgba(195,92,68,.10)}
+.bait-corn{color:#ebc474;background:rgba(211,168,74,.09)}
+.bait-lure{color:#7fd9cd;background:rgba(74,188,177,.09)}
+.bait-copy{display:flex;flex-direction:column;gap:5px;min-width:0;align-self:center}
+.bait-copy b{font-size:13px;letter-spacing:.04em;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bait-copy i{font-style:normal;font-size:8px;letter-spacing:.04em;color:var(--cream-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bait-diff{grid-column:2;display:flex;gap:3px;align-items:center}
+.bait-diff i{width:11px;height:2px;border-radius:2px;background:rgba(255,192,119,.8)}
+.bait-diff i.dim{background:rgba(246,234,216,.14)}
+.cast-wrap{width:184px;flex:none;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:7px}
+.cast-btn{
+  position:relative;height:77px;border-radius:16px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  color:#25180b;
+  background:linear-gradient(135deg,#ffe4b0 0%,#ffbf76 54%,#ed9d51 100%);
+  box-shadow:0 11px 28px rgba(210,139,73,.2),inset 0 1px 0 rgba(255,255,255,.6);
+  transition:transform .22s ease,box-shadow .22s ease,filter .22s ease;
+}
+.cast-btn::before{
+  content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 28%,rgba(255,255,255,.34) 46%,transparent 60%);
+  transform:translateX(-120%);transition:transform .7s ease;
+}
+.cast-btn:hover{transform:translateY(-2px);filter:brightness(1.04);box-shadow:0 16px 38px rgba(210,139,73,.26),inset 0 1px 0 rgba(255,255,255,.64)}
+.cast-btn:hover::before{transform:translateX(120%)}
+.cast-btn:active{transform:translateY(0) scale(.99)}
+.cast-btn > span:last-child{display:flex;flex-direction:column;align-items:flex-start;gap:4px;line-height:1}
+.cast-btn b{font-family:var(--serif);font-size:23px;letter-spacing:.12em;font-weight:700}
+.cast-btn i{font-style:normal;font-size:7px;letter-spacing:.22em;font-weight:800;color:rgba(37,24,11,.54)}
+.cast-arc{width:29px;height:29px;color:rgba(37,24,11,.68)}
+.cast-arc svg{width:100%;height:100%}
+.cast-note{text-align:center;font-size:8px;letter-spacing:.08em;color:rgba(246,234,216,.32)}
+
+/* ---------- Wait / instruction ---------- */
+.wait-hud{
+  position:absolute;left:47px;bottom:32px;z-index:26;
+  width:640px;height:88px;display:flex;align-items:center;gap:19px;
+  padding:12px 18px 12px 13px;border-radius:19px;
+  border:1px solid var(--line-soft);
+  background:linear-gradient(130deg,rgba(14,22,28,.86),rgba(9,15,20,.68));
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 20px 54px rgba(0,0,0,.32);
+  animation:waitIn .5s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes waitIn{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+.wait-bait{display:flex;align-items:center;gap:10px;flex:none;padding-right:17px;border-right:1px solid var(--line-soft)}
+.wait-bait .bait-glyph{
+  width:41px;height:41px;border-radius:12px;display:grid;place-items:center;
+  color:#ee9077;background:rgba(201,102,76,.12);border:1px solid rgba(246,234,216,.09);
+}
+.wait-bait .bait-glyph svg{width:29px;height:29px}
+.wait-bait > span:last-child{display:flex;flex-direction:column;gap:4px}
+.wait-bait i{font-style:normal;font-size:8px;letter-spacing:.12em;color:var(--cream-faint)}
+.wait-bait b{font-size:12px;letter-spacing:.06em;font-weight:800}
+.wait-copy{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.wait-copy b{font-family:var(--serif);font-size:20px;font-weight:600;letter-spacing:.04em}
+.wait-copy span{font-size:9px;letter-spacing:.06em;color:var(--cream-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wait-read{display:flex;align-items:center;gap:6px;font-size:8px;letter-spacing:.1em;color:rgba(246,234,216,.36);flex:none}
+.read-dot{width:5px;height:5px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px rgba(132,223,184,.7);animation:phasePulse 1.7s ease-in-out infinite}
+.instruction{
+  position:absolute;left:50%;bottom:38px;transform:translateX(-50%);z-index:25;
+  display:flex;align-items:center;gap:9px;padding:10px 18px;border-radius:99px;
+  border:1px solid rgba(246,234,216,.1);background:rgba(8,14,19,.52);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  font-size:10px;letter-spacing:.14em;color:rgba(246,234,216,.68);
+  white-space:nowrap;opacity:0;transition:opacity .35s ease;
+}
+.instruction.show{opacity:1}
+.instruction-dot{width:5px;height:5px;border-radius:50%;background:var(--amber);box-shadow:0 0 9px rgba(255,192,119,.65);animation:phasePulse 1.9s ease-in-out infinite}
+.float-hint{
+  position:absolute;z-index:27;display:flex;align-items:center;gap:7px;
+  padding:7px 12px;border-radius:99px;transform:translate(-50%,-100%);
+  border:1px solid rgba(246,234,216,.12);background:rgba(9,16,21,.65);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  font-size:9px;letter-spacing:.12em;color:rgba(246,234,216,.7);
+  pointer-events:none;opacity:0;transition:opacity .2s ease,top .16s ease;
+}
+.float-hint.show{opacity:1}
+.float-hint i{width:4px;height:4px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px rgba(255,192,119,.7)}
+.float-hint.bite{border-color:rgba(255,176,110,.36);background:rgba(56,32,20,.72);color:#ffe0b0}
+.float-hint.bite i{background:#ff9f63;animation:phasePulse .5s ease-in-out infinite}
+.bite-alert{
+  position:absolute;left:50%;top:31%;transform:translate(-50%,-50%);z-index:29;
+  display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;
+  animation:bitePop .38s cubic-bezier(.17,.9,.25,1.25) both;
+}
+.bite-alert::before{
+  content:"";position:absolute;left:50%;top:50%;width:430px;height:230px;
+  transform:translate(-50%,-50%);border-radius:50%;z-index:-1;
+  background:radial-gradient(ellipse,rgba(255,160,91,.22),rgba(255,160,91,.04) 48%,transparent 72%);
+  animation:biteHalo .8s ease-out infinite alternate;
+}
+@keyframes biteHalo{from{opacity:.45;transform:translate(-50%,-50%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
+@keyframes bitePop{from{opacity:0;transform:translate(-50%,-50%) scale(.85)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.bite-alert strong{
+  font-family:var(--serif);font-size:72px;font-weight:700;letter-spacing:.16em;
+  color:#ffe2b2;text-shadow:0 5px 42px rgba(255,157,89,.65),0 0 24px rgba(255,157,89,.3);
+  line-height:1.15;
+}
+.bite-alert > span:last-child{font-size:11px;letter-spacing:.28em;color:rgba(255,231,199,.82)}
+.bite-line{width:22px;height:1px;background:rgba(255,211,163,.6)}
+.bite-alert.hidden{display:none}
+.hook-feedback{
+  position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);z-index:36;
+  display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none;
+  animation:hookFade 1.65s ease both;
+}
+.hook-feedback b{
+  font-family:var(--serif);font-size:48px;letter-spacing:.1em;font-weight:600;
+  color:#ffe4bb;text-shadow:0 8px 30px rgba(0,0,0,.55);
+}
+.hook-feedback span{font-size:10px;letter-spacing:.16em;color:rgba(246,234,216,.58)}
+@keyframes hookFade{
+  0%{opacity:0;transform:translate(-50%,-44%) scale(.94)}
+  16%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  72%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-52%) scale(.98)}
+}
+.toast{
+  position:absolute;left:50%;top:103px;transform:translate(-50%,-8px);z-index:45;
+  padding:10px 17px;border-radius:99px;
+  border:1px solid rgba(246,234,216,.12);background:rgba(8,14,19,.82);
+  backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);
+  font-size:10px;letter-spacing:.08em;color:rgba(246,234,216,.82);
+  box-shadow:0 16px 38px rgba(0,0,0,.28);
+  opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;
+  white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Reel ---------- */
+.reel-panel{
+  position:absolute;left:46px;bottom:28px;z-index:31;
+  width:1010px;padding:16px 20px 14px;border-radius:22px;
+  border:1px solid rgba(246,234,216,.15);
+  background:
+    radial-gradient(ellipse at 16% 0%,rgba(255,179,107,.08),transparent 48%),
+    linear-gradient(138deg,rgba(18,28,33,.95),rgba(9,16,21,.9));
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.04);
+  backdrop-filter:blur(22px) saturate(115%);-webkit-backdrop-filter:blur(22px) saturate(115%);
+  animation:reelIn .5s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes reelIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.reel-panel::before{
+  content:"";position:absolute;left:24%;right:24%;top:-1px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,190,118,.48),transparent);
+}
+.reel-head{display:flex;align-items:flex-end;gap:18px;margin-bottom:12px}
+.reel-tag{
+  display:flex;align-items:center;gap:7px;height:25px;padding:0 10px;border-radius:7px;
+  border:1px solid rgba(255,186,118,.26);background:rgba(255,175,107,.08);
+  color:#ffd7a2;font-size:9px;letter-spacing:.13em;font-weight:800;
+}
+.reel-tag i{width:5px;height:5px;border-radius:50%;background:#ffb573;box-shadow:0 0 8px rgba(255,181,115,.6);animation:phasePulse .8s ease-in-out infinite}
+.reel-fish{display:flex;align-items:baseline;gap:9px;flex:1}
+.reel-fish b{font-family:var(--serif);font-size:27px;letter-spacing:.06em;font-weight:600;color:var(--cream)}
+.reel-fish span{font-size:8px;letter-spacing:.12em;color:var(--cream-faint)}
+.reel-clock{display:flex;align-items:baseline;gap:3px;font-variant-numeric:tabular-nums}
+.reel-clock span{font-size:8px;letter-spacing:.12em;color:var(--cream-faint);margin-right:5px}
+.reel-clock b{font-size:22px;font-weight:800;letter-spacing:-.02em;color:var(--cream);line-height:1}
+.reel-clock i{font-style:normal;font-size:9px;color:var(--cream-faint)}
+.meter-title{display:flex;align-items:center;gap:12px;margin-bottom:6px;font-size:9px;letter-spacing:.08em;color:var(--cream-faint)}
+.meter-title > span{font-weight:800;color:rgba(246,234,216,.7);letter-spacing:.14em;flex:none}
+.meter-legend{display:flex;align-items:center;gap:4px;flex:1;font-size:8px;color:rgba(246,234,216,.38)}
+.meter-legend i{width:5px;height:5px;border-radius:50%;display:inline-block;margin-left:4px}
+.meter-legend i:first-child{margin-left:0}
+.leg-lo{background:rgba(174,203,213,.55)}
+.leg-safe{background:var(--safe);box-shadow:0 0 6px rgba(131,220,180,.45)}
+.leg-hi{background:rgba(255,128,107,.8)}
+#tensionState{font-size:9px;letter-spacing:.08em;font-weight:800;color:var(--safe);flex:none;transition:color .2s ease}
+.tension-track{
+  position:relative;height:17px;border-radius:99px;overflow:hidden;
+  background:linear-gradient(90deg,#25353d 0%,#31544f 24%,#477b6b 48%,#7b6848 72%,#5e3331 91%,#3a2425 100%);
+  border:1px solid rgba(255,255,255,.07);
+  box-shadow:inset 0 2px 7px rgba(0,0,0,.28);
+}
+.tension-wash{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.12),transparent 50%,rgba(0,0,0,.16))}
+.safe-zone{
+  position:absolute;top:0;bottom:0;left:var(--safe-left,32%);width:var(--safe-width,44%);
+  border-left:1px solid rgba(196,255,226,.72);border-right:1px solid rgba(196,255,226,.72);
+  background:linear-gradient(180deg,rgba(150,242,202,.23),rgba(94,198,155,.09));
+  box-shadow:inset 0 0 13px rgba(150,242,202,.12);
+}
+.safe-zone::before,.safe-zone::after{
+  content:"";position:absolute;top:50%;width:5px;height:5px;border:1px solid rgba(201,255,228,.8);
+  transform:translateY(-50%) rotate(45deg);background:rgba(12,37,31,.5);
+}
+.safe-zone::before{left:-4px}
+.safe-zone::after{right:-4px}
+.tension-fill{
+  position:absolute;left:0;top:0;bottom:0;width:0%;
+  background:linear-gradient(90deg,rgba(122,216,188,.48),rgba(255,206,139,.4) 68%,rgba(255,128,107,.46));
+  mix-blend-mode:screen;transition:width .05s linear;
+}
+.tension-needle{
+  position:absolute;top:-3px;bottom:-3px;left:0%;width:2px;transform:translateX(-50%);
+  background:#fff5e2;box-shadow:0 0 12px rgba(255,240,213,.7),0 0 24px rgba(255,192,119,.28);
+  transition:left .055s linear;
+}
+.tension-needle i{
+  position:absolute;top:-4px;left:50%;transform:translateX(-50%);
+  width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid #fff5e2;
+}
+.tick{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.1)}
+.tick.t1{left:25%}.tick.t2{left:50%}.tick.t3{left:75%}.tick.t4{left:96%}
+.reel-foot{display:flex;align-items:flex-end;gap:20px;margin-top:11px}
+.progress-wrap{flex:1;min-width:0}
+.progress-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;font-size:8px;letter-spacing:.12em;color:var(--cream-faint)}
+.progress-label b{font-size:9px;color:rgba(255,225,184,.78);font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.progress-track{height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.progress-fill{
+  height:100%;width:0%;border-radius:99px;
+  background:linear-gradient(90deg,#8cddbd,#f7d18d 75%,#ffe3b0);
+  box-shadow:0 0 12px rgba(245,209,141,.35);transition:width .08s linear;
+}
+.reel-controls{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.control-tip{font-size:10px;letter-spacing:.05em;color:rgba(246,234,216,.55);white-space:nowrap}
+.control-tip kbd{height:20px;min-width:40px;font-size:8px;margin:0 2px;color:rgba(255,230,193,.72);border-color:rgba(255,192,119,.2)}
+.control-tip em{font-style:normal;padding:0 4px;color:rgba(246,234,216,.2)}
+.pull-warning{
+  font-size:10px;letter-spacing:.1em;font-weight:800;color:var(--danger);
+  opacity:0;transform:translateY(3px);transition:.2s ease;white-space:nowrap;
+  text-shadow:0 0 16px rgba(255,104,80,.3);
+}
+.reel-panel.pulling .pull-warning{opacity:1;transform:none;animation:pullBlink .6s ease-in-out infinite alternate}
+@keyframes pullBlink{from{opacity:.48}to{opacity:1}}
+.reel-panel.danger #tensionState{color:var(--danger)}
+.reel-panel.danger .tension-track{border-color:rgba(255,128,107,.36);box-shadow:inset 0 2px 7px rgba(0,0,0,.28),0 0 15px rgba(255,104,80,.1)}
+.reel-panel.danger .tension-needle{background:#ffb09c;box-shadow:0 0 14px rgba(255,128,107,.8)}
+.reel-panel.danger{animation:panelDanger .24s ease-in-out infinite alternate}
+@keyframes panelDanger{from{box-shadow:var(--shadow)}to{box-shadow:var(--shadow),0 0 30px rgba(255,91,66,.08)}}
+body.screen-shake #stage{animation:stageShake .22s linear}
+@keyframes stageShake{0%,100%{transform:translate(-50%,-50%) scale(var(--stage-scale,1))}25%{transform:translate(calc(-50% - 4px),calc(-50% + 3px)) scale(var(--stage-scale,1))}50%{transform:translate(calc(-50% + 3px),calc(-50% - 2px)) scale(var(--stage-scale,1))}75%{transform:translate(calc(-50% - 2px),calc(-50% + 1px)) scale(var(--stage-scale,1))}}
+
+/* ---------- Title ---------- */
+.title-screen{
+  position:absolute;inset:0;z-index:50;overflow:hidden;
+  background:
+    linear-gradient(90deg,rgba(4,9,14,.82) 0%,rgba(4,9,14,.55) 32%,rgba(4,9,14,.08) 64%,transparent 80%),
+    linear-gradient(180deg,rgba(4,9,14,.36) 0%,transparent 26%,transparent 67%,rgba(4,9,14,.64) 100%);
+  transition:opacity .7s ease;
+}
+.title-screen::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 31% 50%,rgba(255,174,111,.055),transparent 50%);
+}
+.title-screen.is-leaving{opacity:0;pointer-events:none}
+.title-top{
+  position:absolute;left:44px;right:44px;top:34px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.title-brand{display:flex;align-items:center;gap:11px}
+.title-brand span{
+  width:33px;height:33px;border-radius:9px;display:grid;place-items:center;
+  font-family:var(--serif);font-size:17px;font-weight:800;color:#25190c;
+  background:linear-gradient(145deg,#ffe1a8,#e9a45b 70%,#c88143);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 5px 16px rgba(0,0,0,.22);
+}
+.title-brand b{font-size:12px;letter-spacing:.14em;color:rgba(246,234,216,.82);font-weight:700}
+.title-brand i{font-family:var(--serif);font-style:normal;font-size:11px;letter-spacing:.1em;color:rgba(246,234,216,.36)}
+.title-chapter{font-size:8px;font-weight:800;letter-spacing:.27em;color:rgba(246,234,216,.4)}
+.title-chapter b{color:rgba(255,192,119,.75);margin:0 5px}
+.title-content{
+  position:absolute;left:91px;bottom:128px;width:690px;
+}
+.title-kicker{
+  display:flex;align-items:center;gap:12px;
+  font-family:var(--serif);font-size:11px;letter-spacing:.2em;color:rgba(246,234,216,.48);
+  margin-bottom:20px;
+}
+.title-kicker span{width:36px;height:1px;background:linear-gradient(90deg,rgba(255,205,147,.8),transparent)}
+.title-content h1{
+  margin:0;font-family:var(--serif);font-weight:500;
+  font-size:109px;line-height:.88;letter-spacing:.11em;
+  color:#f8ecda;text-shadow:0 16px 60px rgba(0,0,0,.45);
+}
+.title-content h1 span{color:#ffd8a4;text-shadow:0 16px 60px rgba(0,0,0,.45),0 0 60px rgba(255,179,105,.12)}
+.title-en{
+  display:flex;align-items:center;gap:16px;margin-top:18px;
+  font-family:var(--sans);font-size:9px;font-weight:800;letter-spacing:.48em;color:rgba(255,210,158,.52);
+}
+.title-en i{height:1px;width:165px;background:linear-gradient(90deg,rgba(255,210,158,.3),transparent)}
+.title-copy{
+  margin:25px 0 0;font-size:14px;line-height:2;letter-spacing:.07em;color:rgba(246,234,216,.58);
+}
+.title-actions{display:flex;align-items:center;gap:22px;margin-top:35px}
+.start-btn{
+  height:61px;min-width:258px;padding:0 22px 0 25px;
+  display:flex;align-items:center;justify-content:space-between;gap:26px;
+  border-radius:14px;color:#251a0e;
+  background:linear-gradient(135deg,#ffebc8 0%,#ffcb8d 58%,#f0ac67 100%);
+  box-shadow:0 16px 44px rgba(201,130,65,.18),inset 0 1px 0 rgba(255,255,255,.68);
+  transition:transform .22s ease,box-shadow .22s ease,filter .22s ease;
+}
+.start-btn span{font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:.1em;white-space:nowrap}
+.start-btn kbd{color:rgba(37,26,14,.46);background:rgba(37,26,14,.08);border-color:rgba(37,26,14,.13);box-shadow:none;min-width:48px}
+.start-btn:hover{transform:translateY(-2px);filter:brightness(1.035);box-shadow:0 22px 50px rgba(201,130,65,.25),inset 0 1px 0 rgba(255,255,255,.7)}
+.start-btn:active{transform:translateY(0) scale(.995)}
+.title-meta{font-size:9px;letter-spacing:.12em;color:rgba(246,234,216,.33)}
+.title-progress{
+  margin:18px 0 0;font-size:9px;letter-spacing:.12em;color:rgba(246,234,216,.34);
+}
+.title-progress b{color:rgba(255,210,158,.8);font-weight:700}
+.title-foot{
+  position:absolute;left:91px;right:77px;bottom:36px;
+  display:flex;align-items:center;gap:17px;
+  font-size:8px;letter-spacing:.2em;color:rgba(246,234,216,.27);font-weight:700;
+}
+.title-foot-line{height:1px;flex:1;background:linear-gradient(90deg,rgba(246,234,216,.13),transparent)}
+.title-foot > span:last-child{font-family:var(--serif);letter-spacing:.12em;color:rgba(246,234,216,.34)}
+
+/* ---------- Album ---------- */
+.album-shade{
+  position:absolute;inset:0;z-index:60;background:rgba(2,6,9,.5);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  opacity:0;transition:opacity .35s ease;
+}
+.album-shade.open{opacity:1}
+.album-panel{
+  position:absolute;right:0;top:0;bottom:0;width:520px;z-index:61;
+  display:flex;flex-direction:column;
+  padding:38px 34px 24px;
+  border-left:1px solid var(--line);
+  background:linear-gradient(160deg,rgba(17,26,32,.97),rgba(8,14,19,.97));
+  box-shadow:-28px 0 90px rgba(0,0,0,.45);
+  transform:translateX(38px);opacity:0;transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .3s ease;
+}
+.album-panel.open{transform:none;opacity:1}
+.album-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.album-head h2{margin:7px 0 0;font-family:var(--serif);font-size:32px;font-weight:600;letter-spacing:.06em}
+.panel-close{
+  width:38px;height:38px;display:grid;place-items:center;border-radius:11px;
+  border:1px solid var(--line-soft);color:rgba(246,234,216,.56);
+  transition:.22s ease;
+}
+.panel-close:hover{color:var(--cream);border-color:rgba(246,234,216,.25);background:rgba(255,255,255,.04)}
+.panel-close svg{width:19px;height:19px}
+.album-sub{margin:13px 0 22px;font-size:10px;letter-spacing:.05em;line-height:1.7;color:var(--cream-faint)}
+.album-sub b{color:var(--amber-hot);font-weight:800}
+.album-list{flex:1;display:flex;flex-direction:column;gap:8px;overflow:auto;padding-right:3px}
+.album-list::-webkit-scrollbar{width:4px}
+.album-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:9px}
+.album-row{
+  display:grid;grid-template-columns:33px 94px minmax(0,1fr);align-items:center;gap:12px;
+  min-height:91px;padding:9px 10px;border-radius:13px;
+  border:1px solid rgba(246,234,216,.07);background:rgba(255,255,255,.024);
+}
+.album-row.locked{opacity:.62}
+.album-index{
+  font-size:8px;letter-spacing:.08em;color:rgba(246,234,216,.26);
+  writing-mode:vertical-rl;text-orientation:mixed;align-self:center;
+}
+.album-thumb{
+  height:66px;display:flex;align-items:center;justify-content:center;
+  border-radius:10px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 55%,rgba(255,255,255,.075),rgba(255,255,255,.018));
+}
+.album-thumb svg{width:96px;height:60px}
+.album-row.locked .album-thumb svg{opacity:.2;filter:grayscale(1) brightness(.5)}
+.album-info{display:flex;flex-direction:column;gap:5px;min-width:0}
+.album-info b{font-family:var(--serif);font-size:18px;font-weight:600;letter-spacing:.05em}
+.album-row.locked .album-info b{color:rgba(246,234,216,.4);letter-spacing:.14em}
+.album-info .rarity-line{display:flex;align-items:center;gap:7px;font-size:8px;color:var(--cream-faint);letter-spacing:.08em}
+.rarity-dot{width:4px;height:4px;border-radius:50%;background:var(--rarity-color,#aad8d2);box-shadow:0 0 7px var(--rarity-color,#aad8d2)}
+.album-info small{font-size:8px;line-height:1.5;color:rgba(246,234,216,.32)}
+.album-info small b{font-family:var(--sans);font-size:8px;color:rgba(255,212,157,.7);letter-spacing:0}
+.album-foot{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:16px;padding-top:15px;border-top:1px solid var(--line-soft);
+  font-size:8px;letter-spacing:.12em;color:rgba(246,234,216,.28);
+}
+.album-foot b{font-size:10px;letter-spacing:.05em;color:var(--amber-hot)}
+
+/* ---------- Result ---------- */
+.result-screen{
+  position:absolute;inset:0;z-index:80;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(3,8,12,.58);
+  backdrop-filter:blur(7px) saturate(.9);-webkit-backdrop-filter:blur(7px) saturate(.9);
+  animation:overlayIn .3s ease both;
+}
+@keyframes overlayIn{from{opacity:0}to{opacity:1}}
+.result-card{
+  position:relative;width:1000px;min-height:530px;
+  display:grid;grid-template-columns:44% 56%;
+  overflow:hidden;border-radius:26px;
+  border:1px solid rgba(246,234,216,.17);
+  background:linear-gradient(140deg,rgba(21,31,37,.98),rgba(9,15,20,.99));
+  box-shadow:0 38px 110px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.06);
+  animation:cardIn .5s cubic-bezier(.18,.82,.25,1) both;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
+.result-card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E");
+  opacity:.045;mix-blend-mode:soft-light;
+}
+.result-art{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  min-height:530px;overflow:hidden;
+  background:
+    radial-gradient(ellipse 62% 48% at 50% 54%,var(--art-glow,rgba(157,216,213,.25)),transparent 72%),
+    linear-gradient(155deg,rgba(255,255,255,.035),rgba(255,255,255,.005));
+  border-right:1px solid rgba(246,234,216,.08);
+}
+.result-art::before{
+  content:"";position:absolute;width:390px;height:390px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.06);
+  box-shadow:0 0 0 52px rgba(255,255,255,.018),0 0 0 108px rgba(255,255,255,.012);
+}
+.result-art::after{
+  content:"";position:absolute;left:12%;right:12%;bottom:86px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.13),transparent);
+}
+.result-art svg.fish-art-svg{
+  position:relative;z-index:2;width:365px;height:230px;overflow:visible;
+  filter:drop-shadow(0 28px 28px rgba(0,0,0,.38));
+  animation:fishFloat 5s ease-in-out infinite;
+}
+@keyframes fishFloat{50%{transform:translateY(-9px) rotate(-1deg)}}
+.result-art .art-caption{
+  position:absolute;z-index:3;left:31px;bottom:29px;
+  font-size:8px;letter-spacing:.3em;color:rgba(246,234,216,.3);font-weight:800;
+}
+.result-art .art-ring{
+  position:absolute;left:50%;bottom:83px;width:250px;height:54px;
+  transform:translateX(-50%);border-radius:50%;
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 0 0 22px rgba(255,255,255,.025),0 0 0 50px rgba(255,255,255,.014);
+}
+.result-body{position:relative;z-index:2;padding:37px 44px 33px;display:flex;flex-direction:column}
+.result-topline{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.result-number{font-size:9px;letter-spacing:.16em;color:rgba(246,234,216,.28);font-weight:800}
+.result-body h2{
+  margin:14px 0 0;font-family:var(--serif);font-size:52px;font-weight:600;line-height:1.1;
+  letter-spacing:.08em;color:#f9eedd;
+}
+.result-sub{display:flex;align-items:center;gap:8px;margin-top:10px;min-height:23px}
+.rarity-chip{
+  display:inline-flex;align-items:center;gap:6px;height:23px;padding:0 10px;border-radius:99px;
+  font-size:8px;font-weight:800;letter-spacing:.13em;
+  color:var(--rarity-color,#aad8d2);
+  border:1px solid color-mix(in srgb,var(--rarity-color,#aad8d2) 35%,transparent);
+  background:color-mix(in srgb,var(--rarity-color,#aad8d2) 9%,transparent);
+}
+.rarity-chip::before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.new-record,.first-catch{
+  display:inline-flex;align-items:center;height:23px;padding:0 9px;border-radius:99px;
+  font-size:8px;letter-spacing:.1em;font-weight:800;
+}
+.new-record{color:#ffdd9f;border:1px solid rgba(255,203,121,.28);background:rgba(255,185,100,.08)}
+.first-catch{color:rgba(246,234,216,.5);border:1px solid rgba(246,234,216,.12)}
+.result-stats{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;
+  margin-top:24px;padding:17px 0;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);
+}
+.result-stats > div{display:flex;flex-direction:column;gap:7px}
+.result-stats span{font-size:8px;letter-spacing:.14em;color:rgba(246,234,216,.33)}
+.result-stats b{font-size:20px;font-weight:700;letter-spacing:.02em;color:rgba(255,245,229,.9);font-variant-numeric:tabular-nums}
+.result-stats b i{font-style:normal;font-family:var(--sans);font-size:9px;font-weight:600;color:rgba(246,234,216,.4);letter-spacing:.05em}
+.result-note{
+  margin:18px 0 0;font-family:var(--serif);font-size:14px;line-height:1.8;letter-spacing:.04em;
+  color:rgba(246,234,216,.57);min-height:50px;
+}
+.result-tip{
+  margin-top:15px;padding:10px 13px;border-radius:9px;
+  border-left:2px solid rgba(255,192,119,.5);background:rgba(255,192,119,.05);
+  font-size:10px;line-height:1.65;letter-spacing:.03em;color:rgba(246,234,216,.58);
+}
+.result-actions{display:flex;align-items:center;gap:11px;margin-top:auto;padding-top:24px}
+.btn{
+  height:51px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:18px;
+  padding:0 22px;font-size:12px;font-weight:800;letter-spacing:.08em;transition:.22s ease;
+}
+.btn-primary{
+  min-width:188px;color:#26190c;
+  background:linear-gradient(135deg,#ffe8c1,#ffc47e 70%,#eda45f);
+  box-shadow:0 12px 30px rgba(203,138,77,.16),inset 0 1px 0 rgba(255,255,255,.65);
+}
+.btn-primary:hover{transform:translateY(-1px);filter:brightness(1.04);box-shadow:0 17px 35px rgba(203,138,77,.24)}
+.btn-primary kbd{color:rgba(38,25,12,.42);background:rgba(38,25,12,.07);border-color:rgba(38,25,12,.1);box-shadow:none}
+.btn-ghost{color:rgba(246,234,216,.56);border:1px solid rgba(246,234,216,.13);background:rgba(255,255,255,.025)}
+.btn-ghost:hover{color:var(--cream);border-color:rgba(246,234,216,.26);background:rgba(255,255,255,.05)}
+.result-stamp{
+  position:absolute;right:34px;bottom:28px;z-index:2;
+  padding:6px 8px;border:1px solid rgba(255,193,122,.2);border-radius:5px;
+  font-family:var(--serif);font-size:10px;letter-spacing:.24em;color:rgba(255,206,146,.4);
+  transform:rotate(-3deg);
+}
+.result-card.failed .result-art{
+  background:
+    radial-gradient(ellipse 60% 48% at 50% 54%,rgba(116,153,171,.16),transparent 72%),
+    linear-gradient(155deg,rgba(255,255,255,.03),rgba(255,255,255,.005));
+}
+.result-card.failed .result-stamp{color:rgba(246,234,216,.3);border-color:rgba(246,234,216,.1)}
+.result-card.failed .result-body h2{color:rgba(246,234,216,.75)}
+.result-card.failed .result-note{color:rgba(246,234,216,.45)}
+.fail-art{position:relative;z-index:2;width:330px;height:270px;overflow:visible;opacity:.86}
+.fail-art svg{width:100%;height:100%;overflow:visible}
+.fail-caption{
+  position:absolute;left:50%;bottom:32px;transform:translateX(-50%);
+  font-size:8px;letter-spacing:.22em;color:rgba(246,234,216,.34);white-space:nowrap;
+}
+
+/* Fish illustration helpers */
+.fish-art-svg .fish-body{transform-origin:50% 50%}
+.album-thumb svg{overflow:visible}
+
+/* ---------- Rotate notice ---------- */
+.rotate-notice{
+  position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;
+  background:rgba(4,9,12,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.rotate-notice.show{display:flex}
+.rotate-card{
+  width:min(82vw,340px);padding:29px 24px 24px;border-radius:19px;text-align:center;
+  border:1px solid var(--line);background:linear-gradient(150deg,rgba(20,30,36,.96),rgba(9,15,20,.98));
+}
+.rotate-phone{
+  width:53px;height:84px;margin:0 auto 20px;border:1.5px solid rgba(246,234,216,.5);border-radius:10px;
+  position:relative;transform:rotate(-90deg);animation:rotateHint 2.6s ease-in-out infinite;
+}
+.rotate-phone i{position:absolute;left:50%;bottom:6px;width:13px;height:2px;border-radius:2px;background:rgba(246,234,216,.4);transform:translateX(-50%)}
+@keyframes rotateHint{0%,25%{transform:rotate(-90deg)}65%,100%{transform:rotate(0)}}
+.rotate-card b{font-family:var(--serif);font-size:23px;letter-spacing:.08em;font-weight:600}
+.rotate-card p{margin:9px 0 19px;font-size:10px;line-height:1.7;color:var(--cream-faint)}
+.rotate-card button{
+  height:38px;padding:0 20px;border-radius:9px;border:1px solid var(--line);
+  color:rgba(246,234,216,.66);font-size:10px;letter-spacing:.1em;
+}
+.rotate-card button:hover{color:var(--cream);border-color:rgba(246,234,216,.28)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;scroll-behavior:auto !important}
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage" aria-label="暮色垂钓小游戏">
+    <div id="scene">
+      <div id="bg"></div>
+      <div class="mist mist-a"></div>
+      <div class="mist mist-b"></div>
+      <div id="grade"></div>
+      <canvas id="fx"></canvas>
+      <div id="grain"></div>
+      <div id="vignette"></div>
+    </div>
+
+    <div id="hud">
+      <header class="topbar ui-block">
+        <div class="brand-mini">
+          <span class="brand-stamp">吉</span>
+          <span class="brand-words"><b>小吉的记忆</b><i>湖边 · 暮色</i></span>
+        </div>
+        <div class="top-actions">
+          <button id="audioBtn" class="icon-btn" type="button" aria-label="关闭声音" title="声音">
+            <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.2h3.4L12.6 5v14l-4.7-4.2H4.5z" fill="currentColor"/><path d="M16 8.2c1.6 1.8 1.6 5.8 0 7.6M18.9 5.5c3 3.2 3 9.8 0 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.2h3.4L12.6 5v14l-4.7-4.2H4.5z" fill="currentColor"/><path d="m16.2 9.5 4.4 5M20.6 9.5l-4.4 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+          <button id="albumBtn" class="album-btn" type="button" aria-label="打开鱼篓">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 8.5c2.1-1.3 4.2-1.3 6.2 0 1.9 1.2 3.5 1.2 5.4 0 2-1.3 4.1-1.3 6.2 0-.7 4.7-3.9 7.7-8.4 7.7S4.1 13.2 3.4 8.5Z" fill="none" stroke="currentColor" stroke-width="1.45"/><path d="M9 11.6c1.6.9 3.2.9 4.8 0" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".65"/><path d="M7.1 5.4c.7-.7 1.3-1.6 1.6-2.5M12 4.7c0-.9.2-1.8.6-2.6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".65"/></svg>
+            <span>鱼篓</span>
+            <b id="albumCount">0/5</b>
+          </button>
+        </div>
+      </header>
+
+      <div id="phasePill" class="phase-pill"><span class="phase-dot"></span><span id="phaseText">湖边</span></div>
+
+      <div id="waitHud" class="wait-hud hidden">
+        <div class="wait-bait">
+          <span id="waitBaitIcon" class="bait-glyph"></span>
+          <span><i>当前鱼饵</i><b id="waitBaitName">红虫</b></span>
+        </div>
+        <div class="wait-copy">
+          <b id="waitTitle">水面很安静</b>
+          <span id="waitSub">盯住浮漂 · 沉下去就点击提竿</span>
+        </div>
+        <div class="wait-read">
+          <i class="read-dot"></i>
+          <span>观察中</span>
+        </div>
+      </div>
+
+      <div id="reelPanel" class="reel-panel hidden" aria-live="polite">
+        <div class="reel-head">
+          <div class="reel-tag"><i></i><span id="reelKicker">中鱼了</span></div>
+          <div class="reel-fish"><b>？？？</b><span>还在水下</span></div>
+          <div class="reel-clock"><span>剩余</span><b id="reelTimer">20.0</b><i>s</i></div>
+        </div>
+        <div class="tension-block">
+          <div class="meter-title">
+            <span>线张力</span>
+            <div class="meter-legend"><i class="leg-lo"></i>松线 <i class="leg-safe"></i>稳住 <i class="leg-hi"></i>过猛</div>
+            <b id="tensionState">稳住</b>
+          </div>
+          <div id="tensionTrack" class="tension-track">
+            <div class="tension-wash"></div>
+            <div id="safeZone" class="safe-zone"></div>
+            <div id="tensionFill" class="tension-fill"></div>
+            <div id="tensionNeedle" class="tension-needle"><i></i></div>
+            <div class="tick t1"></div><div class="tick t2"></div><div class="tick t3"></div><div class="tick t4"></div>
+          </div>
+        </div>
+        <div class="reel-foot">
+          <div class="progress-wrap">
+            <div class="progress-label"><span>收线进度</span><b id="progressText">0%</b></div>
+            <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+          </div>
+          <div class="reel-controls">
+            <span class="pull-warning" id="pullWarning">鱼在发力！松一松线</span>
+            <span class="control-tip"><kbd>按住</kbd> 收线 <em>·</em> <kbd>松开</kbd> 卸力</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="dock" class="dock ui-block hidden">
+        <div class="dock-intro">
+          <span class="eyebrow">CHOOSE YOUR BAIT</span>
+          <b>选一种鱼饵</b>
+          <p>不同的饵，会招来不同的鱼。</p>
+        </div>
+        <div id="baitList" class="baits">
+          <button class="bait-card active" type="button" data-bait="worm" aria-pressed="true">
+            <span class="bait-ico bait-worm">
+              <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 29c-5-4-3-11 3-11 5 0 6-7 11-6 4 1 5 5 2 7-3 2-7 1-9 4-2 3 1 6 4 5 3-1 5-4 4-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="26" cy="13" r="1.3" fill="currentColor" opacity=".55"/></svg>
+            </span>
+            <span class="bait-copy"><b>红虫</b><i>万能 · 偶尔惊喜</i></span>
+            <span class="bait-diff" title="难度"><i></i><i></i><i class="dim"></i></span>
+          </button>
+          <button class="bait-card" type="button" data-bait="corn" aria-pressed="false">
+            <span class="bait-ico bait-corn">
+              <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 7c6 2 9 9 7 16-1 5-4 9-7 10-3-1-6-5-7-10-2-7 1-14 7-16Z" fill="currentColor"/><path d="M20 9v20M16 12c-1 5-1 11 1 16M24 12c1 5 1 11-1 16" fill="none" stroke="#fff8e7" stroke-width="1" opacity=".35"/><path d="M14 9c-3-2-5-5-6-8M26 9c3-2 5-5 6-8" fill="none" stroke="#7fae7a" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </span>
+            <span class="bait-copy"><b>玉米</b><i>清淡 · 小鱼偏爱</i></span>
+            <span class="bait-diff" title="难度"><i></i><i class="dim"></i><i class="dim"></i></span>
+          </button>
+          <button class="bait-card" type="button" data-bait="lure" aria-pressed="false">
+            <span class="bait-ico bait-lure">
+              <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M17 12c0-3 2-5 5-5s5 2 5 5c0 2-1 3-3 4l1 11c0 4-3 7-7 7s-7-3-7-7l3-3 1-8c-2-1-3-2-3-4 0-2 1-3 3-3" fill="currentColor" opacity=".92"/><circle cx="29" cy="23" r="2.2" fill="#ffeaa9"/><path d="M8 33c6 4 18 4 24 0" fill="none" stroke="#97d8df" stroke-width="1.3" opacity=".6"/></svg>
+            </span>
+            <span class="bait-copy"><b>夜光饵</b><i>冒险 · 大鱼注意</i></span>
+            <span class="bait-diff" title="难度"><i></i><i></i><i></i></span>
+          </button>
+        </div>
+        <div class="cast-wrap">
+          <button id="castBtn" class="cast-btn" type="button">
+            <span class="cast-arc" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18C8 5 18 4 21 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="21" cy="9" r="1.8" fill="currentColor"/><path d="M3 18h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+            <span><b>抛竿</b><i>SPACE</i></span>
+          </button>
+          <span class="cast-note">点击水面也可以</span>
+        </div>
+      </div>
+
+      <div id="instruction" class="instruction hidden">
+        <span class="instruction-dot"></span>
+        <span id="instructionText">盯住浮漂</span>
+      </div>
+
+      <div id="floatHint" class="float-hint hidden"><i></i><span id="floatHintText">点了一下</span></div>
+
+      <div id="biteAlert" class="bite-alert hidden" aria-live="assertive">
+        <span class="bite-line"></span>
+        <strong>提竿！</strong>
+        <span>点击水面 / 空格 · 把线拉起来</span>
+        <span class="bite-line"></span>
+      </div>
+
+      <div id="hookFeedback" class="hook-feedback hidden">
+        <b id="hookFeedbackTitle">惊鱼了</b>
+        <span id="hookFeedbackSub">这次太早了</span>
+      </div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <section id="titleScreen" class="title-screen">
+      <div class="title-top">
+        <div class="title-brand"><span>吉</span><b>小吉的记忆</b><i>／ 湖边番外</i></div>
+        <div class="title-chapter">CHAPTER 5.2 <b>·</b> DUSK</div>
+      </div>
+      <div class="title-content">
+        <div class="title-kicker"><span></span>黄昏把湖面折成很多层</div>
+        <h1>暮色<br><span>垂钓</span></h1>
+        <div class="title-en">DUSK FISHING<i></i></div>
+        <p class="title-copy">风停在水面上，浮漂轻轻晃了一下。<br>小吉说，钓鱼最难的不是等，是忍住不提前拉竿。</p>
+        <div class="title-actions">
+          <button id="startBtn" class="start-btn" type="button"><span>坐下 · 抛一竿</span><kbd>SPACE</kbd></button>
+          <span class="title-meta">鼠标 / 触屏 / 空格</span>
+        </div>
+        <p id="titleProgress" class="title-progress">鱼篓还是空的 · 0 / 5</p>
+      </div>
+      <div class="title-foot">
+        <span>一段关于等待的小游戏</span>
+        <span class="title-foot-line"></span>
+        <span>建议开启声音</span>
+      </div>
+    </section>
+
+    <div id="albumShade" class="album-shade hidden"></div>
+    <aside id="albumPanel" class="album-panel hidden" aria-label="鱼篓图鉴">
+      <div class="album-head">
+        <div>
+          <span class="eyebrow">THE CREEL</span>
+          <h2>湖边的鱼篓</h2>
+        </div>
+        <button id="albumClose" class="panel-close" type="button" aria-label="关闭鱼篓">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p class="album-sub">钓上来的鱼会留在这里。共 <b id="albumTotal">5</b> 种。</p>
+      <div id="albumList" class="album-list"></div>
+      <div class="album-foot">
+        <span>记录会在本地保存</span>
+        <b id="albumProgressText">0 / 5</b>
+      </div>
+    </aside>
+
+    <section id="resultScreen" class="result-screen hidden" aria-live="polite">
+      <div id="resultCard" class="result-card">
+        <div id="resultArt" class="result-art"></div>
+        <div class="result-body">
+          <div class="result-topline">
+            <span id="resultKicker" class="eyebrow">CAUGHT IN THE DUSK</span>
+            <span id="resultNumber" class="result-number">NO. 01</span>
+          </div>
+          <h2 id="resultName">银鳞鲫</h2>
+          <div class="result-sub">
+            <span id="resultRarity" class="rarity-chip">常见</span>
+            <span id="newRecord" class="new-record hidden">新纪录</span>
+            <span id="resultFirst" class="first-catch hidden">初次记录</span>
+          </div>
+          <div class="result-stats">
+            <div><span>体长</span><b id="resultLength">18.4 <i>cm</i></b></div>
+            <div><span>重量</span><b id="resultWeight">0.32 <i>kg</i></b></div>
+            <div><span>鱼饵</span><b id="resultBait">红虫</b></div>
+          </div>
+          <p id="resultNote" class="result-note">“把月光别在鳞片上。”</p>
+          <div id="resultTip" class="result-tip hidden"></div>
+          <div class="result-actions">
+            <button id="retryBtn" class="btn btn-primary" type="button"><span>再钓一竿</span><kbd>SPACE</kbd></button>
+            <button id="finishBtn" class="btn btn-ghost" type="button">收竿</button>
+          </div>
+        </div>
+        <div class="result-stamp" id="resultStamp">已入篓</div>
+      </div>
+    </section>
+
+  </div>
+  <div id="rotateNotice" class="rotate-notice">
+    <div class="rotate-card">
+      <div class="rotate-phone"><i></i></div>
+      <b>把屏幕横过来</b>
+      <p>湖面很宽，横屏会更好看一点。</p>
+      <button id="rotateContinue" type="button">仍然继续</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------ *
+   *  暮色垂钓 — 小吉的记忆
+   *  单文件小游戏 · 原生 Canvas + DOM + WebAudio
+   * ------------------------------------------------------------------ */
+
+  const W = 1600;
+  const H = 900;
+  const STAGE_SCALE_FALLBACK = 1;
+  const COLLECTION_KEY = 'xiaoji.fishing.collection.v1';
+  const MUTE_KEY = 'xiaoji.fishing.muted.v1';
+  const TOTAL_SPECIES = 5;
+  const SESSION_GOAL = 3;
+
+  const ROD_TIP = { x: 497, y: 435 };
+  const FLOAT_HOME = { x: 300, y: 545 };
+
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeInOut = t => (t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const rand = (min, max) => min + Math.random() * (max - min);
+
+  const FISH_ORDER = ['silver', 'bitterling', 'moss', 'mist', 'moon'];
+
+  const FISH = {
+    silver: {
+      id: 'silver',
+      name: '银鳞鲫',
+      en: 'SILVER CRUCIAN',
+      shortEn: 'SILVER CRUCIAN',
+      rarity: 'common',
+      fight: .8,
+      length: [13, 27],
+      weight: [.16, .72],
+      glow: 'rgba(140,204,204,.27)',
+      note: '鳞片很薄，映着最后一点天光。小吉把它放回水里时，它甩了一下尾巴。'
+    },
+    bitterling: {
+      id: 'bitterling',
+      name: '橘尾鳑鲏',
+      en: 'TANGERINE BITTERLING',
+      shortEn: 'TANGERINE BITTERLING',
+      rarity: 'common',
+      fight: .95,
+      length: [6, 13],
+      weight: [.03, .12],
+      glow: 'rgba(234,157,112,.25)',
+      note: '小小一条，尾巴像被晚霞染过。它挣扎得很认真，最后还是乖乖躺进了掌心。'
+    },
+    moss: {
+      id: 'moss',
+      name: '青苔鲤',
+      en: 'MOSS CARP',
+      shortEn: 'MOSS CARP',
+      rarity: 'uncommon',
+      fight: 1.7,
+      length: [28, 54],
+      weight: [.75, 2.7],
+      glow: 'rgba(153,188,128,.24)',
+      note: '背脊是湖底青苔的颜色。小吉说，这种鱼在下过雨的傍晚会浮上来换气。'
+    },
+    mist: {
+      id: 'mist',
+      name: '雾鳍鳟',
+      en: 'MISTFIN TROUT',
+      shortEn: 'MISTFIN TROUT',
+      rarity: 'rare',
+      fight: 2.35,
+      length: [32, 61],
+      weight: [.7, 2.2],
+      glow: 'rgba(118,188,198,.3)',
+      note: '鳍像一层没有散开的雾。它出水的时候，湖面安静了半秒，连风都忘了吹。'
+    },
+    moon: {
+      id: 'moon',
+      name: '月影鲤',
+      en: 'MOONSHADOW KOI',
+      shortEn: 'MOONSHADOW KOI',
+      rarity: 'legend',
+      fight: 3.15,
+      length: [54, 88],
+      weight: [2.6, 6.6],
+      glow: 'rgba(255,214,151,.33)',
+      note: '鳞片白得近乎透明，像被水泡软的月亮。小吉看了它很久，最后轻轻松了手。'
+    }
+  };
+
+  const RARITY = {
+    common: { label: '常见', color: '#afd8d1', mark: 'COMMON' },
+    uncommon: { label: '少见', color: '#95dfb9', mark: 'UNCOMMON' },
+    rare: { label: '稀有', color: '#91cfe8', mark: 'RARE' },
+    legend: { label: '传说', color: '#ffd18a', mark: 'LEGEND' }
+  };
+
+  const BAITS = {
+    worm: {
+      key: 'worm',
+      name: '红虫',
+      caption: '万能 · 偶尔惊喜',
+      iconClass: 'bait-worm',
+      biteDelay: [2800, 5000],
+      biteWindow: 1.15,
+      odds: { silver: 33, bitterling: 30, moss: 21, mist: 13, moon: 3 }
+    },
+    corn: {
+      key: 'corn',
+      name: '玉米',
+      caption: '清淡 · 小鱼偏爱',
+      iconClass: 'bait-corn',
+      biteDelay: [2600, 4700],
+      biteWindow: 1.28,
+      odds: { silver: 48, bitterling: 37, moss: 11.5, mist: 3, moon: .5 }
+    },
+    lure: {
+      key: 'lure',
+      name: '夜光饵',
+      caption: '冒险 · 大鱼注意',
+      iconClass: 'bait-lure',
+      biteDelay: [3100, 5500],
+      biteWindow: .96,
+      odds: { silver: 13, bitterling: 19, moss: 29, mist: 28, moon: 11 }
+    }
+  };
+
+  const FAIL_TIPS = {
+    snap: '张力在红区停留太久，鱼线断了。鱼发力时记得松开，让它先跑一会儿。',
+    slack: '线松得太久，鱼把钩吐掉了。收线时让张力留在绿色区间，别完全松手。',
+    timeout: '时间到了，鱼还在水里。按住收线，别让它把时间拖完。',
+    early: '这次太早了。轻点、轻点的晃动只是试探，等浮漂整个沉下去再提竿。',
+    late: '慢了半拍。看到浮漂沉下去就立刻提竿，不要等它完全没入水面。'
+  };
+
+  const FAIL_NOTES = {
+    snap: '鱼线绷到极限，轻轻一响就断了。湖面晃了一下，又安静下来。',
+    slack: '钩子空了。它大概在水下笑了一声，然后摆摆尾巴走了。',
+    timeout: '天光又暗了一层，鱼还在远处。你决定先收回线，等下一次。',
+    early: '你提起竿，水面只荡开一圈涟漪。鱼还没咬钩呢。',
+    late: '水面合拢，浮漂重新浮了上来。那一口，已经过去了。'
+  };
+
+  /* ------------------------------------------------------------------ *
+   *  Data / persistence
+   * ------------------------------------------------------------------ */
+  let svgSeq = 0;
+
+  function loadCollection() {
+    try {
+      const raw = localStorage.getItem(COLLECTION_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return {};
+      const clean = {};
+      FISH_ORDER.forEach(id => {
+        const item = parsed[id];
+        if (item && Number(item.count) > 0) {
+          clean[id] = {
+            count: Math.max(1, Math.floor(Number(item.count) || 1)),
+            best: Math.max(0, Number(item.best) || 0)
+          };
+        }
+      });
+      return clean;
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveCollection() {
+    try {
+      localStorage.setItem(COLLECTION_KEY, JSON.stringify(collection));
+    } catch (e) { /* private mode / file URLs */ }
+  }
+
+  function loadMuted() {
+    try { return localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function saveMuted() {
+    try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (e) {}
+  }
+
+  let collection = loadCollection();
+  let muted = loadMuted();
+
+  /* ------------------------------------------------------------------ *
+   *  DOM
+   * ------------------------------------------------------------------ */
+  const el = {
+    stage: $('#stage'),
+    scene: $('#scene'),
+    canvas: $('#fx'),
+    bg: $('#bg'),
+    titleScreen: $('#titleScreen'),
+    startBtn: $('#startBtn'),
+    titleProgress: $('#titleProgress'),
+    dock: $('#dock'),
+    baitList: $('#baitList'),
+    baitCards: $$('.bait-card'),
+    castBtn: $('#castBtn'),
+    waitHud: $('#waitHud'),
+    waitBaitIcon: $('#waitBaitIcon'),
+    waitBaitName: $('#waitBaitName'),
+    waitTitle: $('#waitTitle'),
+    waitSub: $('#waitSub'),
+    instruction: $('#instruction'),
+    instructionText: $('#instructionText'),
+    floatHint: $('#floatHint'),
+    floatHintText: $('#floatHintText'),
+    biteAlert: $('#biteAlert'),
+    hookFeedback: $('#hookFeedback'),
+    hookFeedbackTitle: $('#hookFeedbackTitle'),
+    hookFeedbackSub: $('#hookFeedbackSub'),
+    phaseText: $('#phaseText'),
+    phasePill: $('#phasePill'),
+    reelPanel: $('#reelPanel'),
+    reelKicker: $('#reelKicker'),
+    reelTimer: $('#reelTimer'),
+    tensionState: $('#tensionState'),
+    tensionTrack: $('#tensionTrack'),
+    safeZone: $('#safeZone'),
+    tensionFill: $('#tensionFill'),
+    tensionNeedle: $('#tensionNeedle'),
+    progressFill: $('#progressFill'),
+    progressText: $('#progressText'),
+    pullWarning: $('#pullWarning'),
+    toast: $('#toast'),
+    albumBtn: $('#albumBtn'),
+    albumCount: $('#albumCount'),
+    albumShade: $('#albumShade'),
+    albumPanel: $('#albumPanel'),
+    albumClose: $('#albumClose'),
+    albumList: $('#albumList'),
+    albumTotal: $('#albumTotal'),
+    albumProgressText: $('#albumProgressText'),
+    audioBtn: $('#audioBtn'),
+    resultScreen: $('#resultScreen'),
+    resultCard: $('#resultCard'),
+    resultArt: $('#resultArt'),
+    resultKicker: $('#resultKicker'),
+    resultNumber: $('#resultNumber'),
+    resultName: $('#resultName'),
+    resultRarity: $('#resultRarity'),
+    resultLength: $('#resultLength'),
+    resultWeight: $('#resultWeight'),
+    resultBait: $('#resultBait'),
+    resultNote: $('#resultNote'),
+    resultTip: $('#resultTip'),
+    resultStats: $('.result-stats'),
+    resultStamp: $('#resultStamp'),
+    newRecord: $('#newRecord'),
+    resultFirst: $('#resultFirst'),
+    retryBtn: $('#retryBtn'),
+    finishBtn: $('#finishBtn'),
+    rotateNotice: $('#rotateNotice'),
+    rotateContinue: $('#rotateContinue')
+  };
+
+  const ctx = el.canvas.getContext('2d');
+  let lastFrame = performance.now();
+  let toastTimer = 0;
+  let floatHintTimer = 0;
+  let waitTextTimer = 0;
+  let resultTimer = 0;
+  let rotatingDismissed = false;
+
+  const state = {
+    phase: 'title',
+    bait: 'worm',
+    fish: null,
+    castAt: 0,
+    castMs: 1000,
+    castCount: 0,
+    waitStart: 0,
+    biteAt: 0,
+    biteStart: 0,
+    biteWindow: 1.1,
+    nibbleTimes: [],
+    nibbleIndex: 0,
+    lastNibbleAt: 0,
+    missAt: 0,
+    missReason: '',
+    reelStart: 0,
+    reelIntroEnd: 0,
+    timeLeft: 20,
+    tension: 44,
+    progress: 0,
+    safeLow: 24,
+    safeHigh: 76,
+    holding: false,
+    pulling: false,
+    pullEndAt: 0,
+    nextPullAt: 0,
+    lastPullSplashAt: 0,
+    overTime: 0,
+    slackTime: 0,
+    lastWarnAt: 0,
+    nextAmbientRipple: 0,
+    sessionCaught: [],
+    currentCatch: null,
+    albumOpen: false
+  };
+
+  /* ------------------------------------------------------------------ *
+   *  Audio — all synthesized, no external assets
+   * ------------------------------------------------------------------ */
+  class LakeAudio {
+    constructor() {
+      this.ctx = null;
+      this.master = null;
+      this.noiseBuf = null;
+      this.reelTimer = null;
+      this.reelOn = false;
+      this.lapTimer = null;
+      this._muted = false;
+    }
+
+    init() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      try {
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = this._muted ? 0 : .48;
+        this.master.connect(this.ctx.destination);
+        this.noiseBuf = this.makeNoise(2.2);
+        this.startAmbient();
+        this.scheduleLap();
+      } catch (e) {
+        this.ctx = null;
+      }
+    }
+
+    makeNoise(seconds) {
+      const len = Math.floor(this.ctx.sampleRate * seconds);
+      const buffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        last = (last + .02 * white) / 1.02;
+        data[i] = last * 3.2 + white * .16;
+      }
+      return buffer;
+    }
+
+    ready() {
+      return !!(this.ctx && !this._muted && this.master);
+    }
+
+    startAmbient() {
+      if (!this.ctx) return;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      src.loop = true;
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 390;
+      lp.Q.value = .35;
+      const gain = this.ctx.createGain();
+      gain.gain.value = .018;
+      src.connect(lp);
+      lp.connect(gain);
+      gain.connect(this.master);
+      src.start(0);
+
+      const airSource = this.ctx.createBufferSource();
+      airSource.buffer = this.noiseBuf;
+      airSource.loop = true;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1500;
+      bp.Q.value = .45;
+      const airGain = this.ctx.createGain();
+      airGain.gain.value = .0032;
+      airSource.connect(bp);
+      bp.connect(airGain);
+      airGain.connect(this.master);
+      airSource.start(0);
+    }
+
+    scheduleLap() {
+      if (this.lapTimer) clearTimeout(this.lapTimer);
+      this.lapTimer = setTimeout(() => {
+        if (this.ready()) this.lap();
+        this.scheduleLap();
+      }, 4300 + Math.random() * 4800);
+    }
+
+    lap() {
+      if (!this.ready()) return;
+      this.noiseBurst(.9, 'lowpass', 850, 250, .011, 0, 3.5);
+      this.noiseBurst(.55, 'bandpass', 340, 620, .007, .25, 2.2);
+    }
+
+    setMuted(value) {
+      this._muted = !!value;
+      if (this.master && this.ctx) {
+        const t = this.ctx.currentTime;
+        this.master.gain.cancelScheduledValues(t);
+        this.master.gain.setTargetAtTime(this._muted ? 0 : .48, t, .03);
+      }
+      if (this._muted) this.setReel(false);
+    }
+
+    tone(freq, dur, opts) {
+      if (!this.ready()) return;
+      opts = opts || {};
+      const t0 = this.ctx.currentTime + (opts.delay || 0);
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = opts.type || 'sine';
+      osc.frequency.setValueAtTime(Math.max(20, freq), t0);
+      if (opts.slide) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, opts.slide), t0 + dur);
+      }
+      const peak = Math.max(.0002, opts.gain == null ? .03 : opts.gain);
+      gain.gain.setValueAtTime(.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(peak, t0 + Math.min(.016, dur * .2));
+      gain.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+      osc.connect(gain);
+      gain.connect(this.master);
+      osc.start(t0);
+      osc.stop(t0 + dur + .03);
+    }
+
+    noiseBurst(dur, type, from, to, gainAmt, delay, q) {
+      if (!this.ready()) return;
+      const t0 = this.ctx.currentTime + (delay || 0);
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = type || 'lowpass';
+      filter.Q.value = q == null ? .8 : q;
+      filter.frequency.setValueAtTime(Math.max(30, from), t0);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(30, to), t0 + dur);
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(Math.max(.0002, gainAmt), t0 + .025);
+      gain.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.master);
+      src.start(t0, Math.random() * .8);
+      src.stop(t0 + dur + .05);
+    }
+
+    ui() { this.tone(660, .045, { gain: .018, type: 'sine' }); }
+    select() { this.tone(520, .06, { gain: .018, type: 'triangle', slide: 700 }); }
+
+    cast() {
+      this.noiseBurst(.34, 'bandpass', 480, 2400, .034, 0, 1.2);
+      this.tone(190, .22, { gain: .014, type: 'sine', slide: 420 });
+    }
+
+    splash(big) {
+      const g = big ? .055 : .025;
+      this.noiseBurst(big ? .42 : .25, 'lowpass', 1350, 230, g, 0, .7);
+      this.tone(big ? 150 : 210, big ? .34 : .2, { gain: .024, type: 'sine', slide: big ? 64 : 120 });
+    }
+
+    nibble() {
+      this.tone(570, .07, { gain: .022, type: 'sine', slide: 310 });
+      this.noiseBurst(.07, 'lowpass', 900, 340, .009, 0, 1);
+    }
+
+    bite() {
+      this.noiseBurst(.45, 'lowpass', 1650, 200, .06, 0, .8);
+      this.tone(120, .32, { gain: .038, type: 'sine', slide: 54 });
+      this.tone(660, .08, { gain: .012, type: 'triangle', slide: 890, delay: .02 });
+    }
+
+    hook() {
+      this.noiseBurst(.16, 'highpass', 900, 3200, .034, 0, .9);
+      this.tone(240, .22, { gain: .028, type: 'triangle', slide: 760 });
+    }
+
+    pull() {
+      this.tone(86, .52, { gain: .028, type: 'sine', slide: 58 });
+      this.noiseBurst(.38, 'lowpass', 550, 180, .018, 0, .7);
+    }
+
+    warning() {
+      this.tone(860, .075, { gain: .018, type: 'triangle' });
+    }
+
+    tick() {
+      if (!this.reelOn) return;
+      this.tone(980 + Math.random() * 280, .018, { gain: .0055, type: 'square' });
+    }
+
+    setReel(on) {
+      on = !!on;
+      if (on === this.reelOn) return;
+      this.reelOn = on;
+      if (this.reelTimer) {
+        clearInterval(this.reelTimer);
+        this.reelTimer = null;
+      }
+      if (on) {
+        this.reelTimer = setInterval(() => this.tick(), 105);
+      }
+    }
+
+    snap() {
+      this.noiseBurst(.18, 'highpass', 1700, 4200, .05, 0, .7);
+      this.tone(230, .14, { gain: .034, type: 'sawtooth', slide: 68 });
+      this.noiseBurst(.5, 'lowpass', 620, 160, .022, .04, .7);
+    }
+
+    fail() {
+      [330, 262, 196].forEach((f, i) => {
+        this.tone(f, .38, { gain: .022, type: 'triangle', slide: f * .86, delay: i * .13 });
+      });
+    }
+
+    success() {
+      this.splash(true);
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        this.tone(f, .55, { gain: .025, type: 'triangle', delay: .12 + i * .11 });
+      });
+      this.tone(130.81, .7, { gain: .015, type: 'sine', delay: .08 });
+    }
+  }
+
+  const audio = new LakeAudio();
+  audio._muted = muted;
+
+  /* ------------------------------------------------------------------ *
+   *  Fish artwork
+   * ------------------------------------------------------------------ */
+  function fishSvg(key) {
+    const u = 'f' + (++svgSeq);
+    if (key === 'silver') {
+      return `<svg class="fish-art-svg" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="body-${u}" x1="0" y1="0" x2=".12" y2="1">
+            <stop offset="0" stop-color="#f3f8f4"/><stop offset=".42" stop-color="#cbdddd"/><stop offset="1" stop-color="#789ba3"/>
+          </linearGradient>
+          <linearGradient id="fin-${u}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#cfe3e2"/><stop offset="1" stop-color="#7c9ea6"/>
+          </linearGradient>
+          <pattern id="scale-${u}" width="17" height="12" patternUnits="userSpaceOnUse">
+            <path d="M0 12 Q8.5 0 17 12" fill="none" stroke="#f5fffc" stroke-width=".9" opacity=".65"/>
+          </pattern>
+          <radialGradient id="shine-${u}" cx=".36" cy=".3" r=".6">
+            <stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="166" cy="177" rx="116" ry="13" fill="#071017" opacity=".3"/>
+        <g>
+          <path d="M232 111C251 89 278 74 301 73C290 93 290 114 303 135C278 137 252 126 234 117Z" fill="url(#fin-${u})"/>
+          <path d="M124 69C138 43 170 38 191 52C171 58 154 67 145 81Z" fill="url(#fin-${u})"/>
+          <path d="M162 157C170 176 189 179 202 167C186 165 174 160 168 153Z" fill="url(#fin-${u})"/>
+          <path d="M112 127C101 144 108 159 129 158C117 147 113 138 116 127Z" fill="url(#fin-${u})"/>
+          <path d="M61 114C65 82 109 60 165 62C208 64 237 80 244 104C251 129 219 152 168 158C116 163 71 147 62 128C59 122 59 118 61 114Z" fill="url(#body-${u})"/>
+          <path d="M61 114C65 82 109 60 165 62C208 64 237 80 244 104C251 129 219 152 168 158C116 163 71 147 62 128C59 122 59 118 61 114Z" fill="url(#scale-${u})" opacity=".44"/>
+          <path d="M61 114C65 82 109 60 165 62C208 64 237 80 244 104C251 129 219 152 168 158C116 163 71 147 62 128C59 122 59 118 61 114Z" fill="url(#shine-${u})" opacity=".32"/>
+          <path d="M107 84C98 102 99 121 110 137" fill="none" stroke="#55757e" stroke-width="1.5" opacity=".5"/>
+          <path d="M76 128C106 149 173 158 223 136" fill="none" stroke="#f2fffb" stroke-width="1.2" opacity=".36"/>
+          <path d="M69 111C94 96 125 88 159 88" fill="none" stroke="#ffffff" stroke-width="1.3" opacity=".36"/>
+          <circle cx="88" cy="97" r="6.3" fill="#1b2d33"/>
+          <circle cx="86.2" cy="94.9" r="1.8" fill="#f7fffa" opacity=".7"/>
+          <path d="M58 121C66 124 73 125 80 124" fill="none" stroke="#668992" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>
+          <ellipse cx="151" cy="139" rx="37" ry="8" fill="#f9fffa" opacity=".11"/>
+        </g>
+      </svg>`;
+    }
+    if (key === 'bitterling') {
+      return `<svg class="fish-art-svg" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="body-${u}" x1=".2" y1="0" x2=".8" y2="1">
+            <stop offset="0" stop-color="#f0d9a6"/><stop offset=".5" stop-color="#d8ae74"/><stop offset="1" stop-color="#9b7451"/>
+          </linearGradient>
+          <linearGradient id="tail-${u}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffc088"/><stop offset=".55" stop-color="#ee8b5f"/><stop offset="1" stop-color="#b85547"/>
+          </linearGradient>
+          <pattern id="scale-${u}" width="15" height="11" patternUnits="userSpaceOnUse">
+            <path d="M0 11 Q7.5 0 15 11" fill="none" stroke="#fff3d2" stroke-width=".9" opacity=".5"/>
+          </pattern>
+          <radialGradient id="shine-${u}" cx=".38" cy=".26" r=".55">
+            <stop offset="0" stop-color="#fff4d9" stop-opacity=".75"/><stop offset="1" stop-color="#fff4d9" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="164" cy="174" rx="101" ry="12" fill="#071017" opacity=".28"/>
+        <g>
+          <path d="M218 110C238 86 265 72 291 73C280 94 281 118 293 141C266 143 238 129 221 118Z" fill="url(#tail-${u})"/>
+          <path d="M118 71C130 47 158 44 176 57C158 63 143 73 136 85Z" fill="#df9d6f"/>
+          <path d="M158 154C166 176 189 181 202 168C184 165 172 159 166 150Z" fill="#e09b6e"/>
+          <path d="M108 128C97 146 106 162 128 160C115 149 111 139 114 127Z" fill="#d99067"/>
+          <path d="M65 116C69 88 104 70 152 71C197 72 225 88 232 111C239 136 203 155 152 156C104 156 68 143 64 126C62 121 63 118 65 116Z" fill="url(#body-${u})"/>
+          <path d="M110 80C117 101 118 126 112 146M137 76C143 98 144 125 139 150M164 76C169 98 170 124 166 149M190 80C194 100 195 122 192 143" fill="none" stroke="#76563b" stroke-width="5.4" stroke-linecap="round" opacity=".15"/>
+          <path d="M65 116C69 88 104 70 152 71C197 72 225 88 232 111C239 136 203 155 152 156C104 156 68 143 64 126C62 121 63 118 65 116Z" fill="url(#scale-${u})" opacity=".5"/>
+          <path d="M65 116C69 88 104 70 152 71C197 72 225 88 232 111C239 136 203 155 152 156C104 156 68 143 64 126C62 121 63 118 65 116Z" fill="url(#shine-${u})" opacity=".45"/>
+          <path d="M102 83C94 101 95 120 106 137" fill="none" stroke="#855d3e" stroke-width="1.3" opacity=".55"/>
+          <path d="M77 127C105 147 170 154 215 132" fill="none" stroke="#fff4d5" stroke-width="1.2" opacity=".42"/>
+          <circle cx="92" cy="99" r="8" fill="#25343a"/>
+          <circle cx="89.6" cy="96.2" r="2.6" fill="#fff8e7" opacity=".78"/>
+          <circle cx="99" cy="116" r="2.1" fill="#e8a66d" opacity=".4"/>
+          <path d="M60 122C68 125 76 126 83 125" fill="none" stroke="#7e5e43" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+          <ellipse cx="148" cy="137" rx="38" ry="8" fill="#fff1c8" opacity=".13"/>
+        </g>
+      </svg>`;
+    }
+    if (key === 'moss') {
+      return `<svg class="fish-art-svg" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="body-${u}" x1=".2" y1="0" x2=".7" y2="1">
+            <stop offset="0" stop-color="#bac59c"/><stop offset=".42" stop-color="#879a6f"/><stop offset="1" stop-color="#4f6551"/>
+          </linearGradient>
+          <linearGradient id="fin-${u}" x1="0" y1="0" x2="1" y2=".8">
+            <stop offset="0" stop-color="#a2b487"/><stop offset="1" stop-color="#4d634d"/>
+          </linearGradient>
+          <pattern id="scale-${u}" width="20" height="14" patternUnits="userSpaceOnUse">
+            <path d="M0 14 Q10 0 20 14" fill="none" stroke="#d8dfb8" stroke-width="1" opacity=".55"/>
+          </pattern>
+          <radialGradient id="shine-${u}" cx=".36" cy=".28" r=".58">
+            <stop offset="0" stop-color="#f1f1c9" stop-opacity=".48"/><stop offset="1" stop-color="#f1f1c9" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="169" cy="177" rx="128" ry="14" fill="#071017" opacity=".32"/>
+        <g>
+          <path d="M239 106C258 83 284 70 307 72C294 92 295 117 310 139C285 142 258 128 241 119Z" fill="url(#fin-${u})"/>
+          <path d="M118 70C139 49 183 49 207 63C183 68 160 77 148 88Z" fill="url(#fin-${u})"/>
+          <path d="M164 155C172 177 194 181 208 167C189 165 177 159 171 150Z" fill="#617453"/>
+          <path d="M108 129C96 149 107 165 131 163C116 151 111 140 114 127Z" fill="#718267"/>
+          <path d="M52 116C60 88 101 70 164 69C211 69 244 85 256 106C269 129 234 148 173 154C110 160 62 145 52 127C49 122 49 119 52 116Z" fill="url(#body-${u})"/>
+          <path d="M52 116C60 88 101 70 164 69C211 69 244 85 256 106C269 129 234 148 173 154C110 160 62 145 52 127C49 122 49 119 52 116Z" fill="url(#scale-${u})" opacity=".55"/>
+          <path d="M52 116C60 88 101 70 164 69C211 69 244 85 256 106C269 129 234 148 173 154C110 160 62 145 52 127C49 122 49 119 52 116Z" fill="url(#shine-${u})"/>
+          <path d="M103 82C95 102 96 123 107 140" fill="none" stroke="#3f5443" stroke-width="1.4" opacity=".58"/>
+          <path d="M70 128C102 149 176 158 229 135" fill="none" stroke="#e9eac5" stroke-width="1.2" opacity=".28"/>
+          <path d="M56 128C44 137 37 148 38 159M58 132C49 143 47 153 49 161" fill="none" stroke="#c7cca5" stroke-width="1.15" stroke-linecap="round" opacity=".76"/>
+          <circle cx="85" cy="98" r="5.7" fill="#222c23"/>
+          <circle cx="83.3" cy="95.8" r="1.7" fill="#f6f1cf" opacity=".72"/>
+          <path d="M55 121C64 124 72 125 80 123" fill="none" stroke="#425547" stroke-width="1.3" stroke-linecap="round" opacity=".75"/>
+          <ellipse cx="147" cy="136" rx="44" ry="8" fill="#eef0c6" opacity=".09"/>
+        </g>
+      </svg>`;
+    }
+    if (key === 'mist') {
+      return `<svg class="fish-art-svg" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="body-${u}" x1=".2" y1="0" x2=".7" y2="1">
+            <stop offset="0" stop-color="#d8ece7"/><stop offset=".38" stop-color="#93b9b7"/><stop offset="1" stop-color="#516f78"/>
+          </linearGradient>
+          <linearGradient id="fin-${u}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#d3efea" stop-opacity=".82"/><stop offset="1" stop-color="#75a7b5" stop-opacity=".42"/>
+          </linearGradient>
+          <linearGradient id="stripe-${u}" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#e9a791" stop-opacity=".12"/><stop offset=".4" stop-color="#f0b7a2" stop-opacity=".72"/><stop offset="1" stop-color="#d9877e" stop-opacity=".15"/>
+          </linearGradient>
+          <radialGradient id="shine-${u}" cx=".38" cy=".3" r=".6">
+            <stop offset="0" stop-color="#f3fffb" stop-opacity=".7"/><stop offset="1" stop-color="#f3fffb" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="165" cy="176" rx="121" ry="13" fill="#071017" opacity=".3"/>
+        <g>
+          <path d="M240 108C258 80 287 60 315 62C299 88 299 116 316 145C286 145 257 128 241 117Z" fill="url(#fin-${u})"/>
+          <path d="M119 69C137 40 176 37 198 54C178 58 159 67 148 83Z" fill="url(#fin-${u})"/>
+          <path d="M160 156C166 177 185 185 201 171C184 168 173 162 167 152Z" fill="url(#fin-${u})"/>
+          <path d="M111 128C98 149 107 166 131 163C117 152 112 140 115 127Z" fill="url(#fin-${u})"/>
+          <path d="M61 114C69 87 108 68 165 69C211 70 242 87 248 110C253 133 218 151 166 156C112 161 71 146 62 127C59 122 59 118 61 114Z" fill="url(#body-${u})"/>
+          <path d="M91 120C130 111 178 117 232 119" fill="none" stroke="url(#stripe-${u})" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+          <path d="M61 114C69 87 108 68 165 69C211 70 242 87 248 110C253 133 218 151 166 156C112 161 71 146 62 127C59 122 59 118 61 114Z" fill="url(#shine-${u})" opacity=".48"/>
+          <g fill="#3f5c62" opacity=".42">
+            <circle cx="113" cy="94" r="2.1"/><circle cx="137" cy="84" r="1.5"/><circle cx="157" cy="91" r="2.6"/><circle cx="177" cy="81" r="1.6"/><circle cx="194" cy="96" r="2.2"/><circle cx="214" cy="87" r="1.4"/><circle cx="129" cy="108" r="1.3"/><circle cx="183" cy="109" r="1.7"/><circle cx="205" cy="117" r="1.2"/>
+          </g>
+          <path d="M101 83C93 102 94 122 105 138" fill="none" stroke="#405e65" stroke-width="1.3" opacity=".55"/>
+          <path d="M73 128C108 148 177 156 224 133" fill="none" stroke="#edfffa" stroke-width="1.2" opacity=".33"/>
+          <path d="M118 70C139 50 166 45 194 55" fill="none" stroke="#e6f8f2" stroke-width="1" opacity=".36"/>
+          <circle cx="88" cy="97" r="6.6" fill="#1b3037"/>
+          <circle cx="85.9" cy="94.7" r="2" fill="#effffb" opacity=".8"/>
+          <path d="M58 120C66 123 74 124 81 123" fill="none" stroke="#54727a" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+        </g>
+      </svg>`;
+    }
+    return `<svg class="fish-art-svg" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="body-${u}" x1=".2" y1="0" x2=".7" y2="1">
+          <stop offset="0" stop-color="#fff9eb"/><stop offset=".38" stop-color="#e9dcc9"/><stop offset=".72" stop-color="#c2c9cf"/><stop offset="1" stop-color="#8d9cac"/>
+        </linearGradient>
+        <linearGradient id="tail-${u}" x1=".1" y1=".2" x2=".8" y2=".8">
+          <stop offset="0" stop-color="#fff6e1" stop-opacity=".9"/><stop offset=".48" stop-color="#e7cfae" stop-opacity=".58"/><stop offset="1" stop-color="#b7a9a1" stop-opacity=".15"/>
+        </linearGradient>
+        <radialGradient id="halo-${u}" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#ffeec8" stop-opacity=".5"/><stop offset=".55" stop-color="#f6d9a9" stop-opacity=".13"/><stop offset="1" stop-color="#f6d9a9" stop-opacity="0"/>
+        </radialGradient>
+        <pattern id="scale-${u}" width="18" height="13" patternUnits="userSpaceOnUse">
+          <path d="M0 13 Q9 0 18 13" fill="none" stroke="#fff8e9" stroke-width=".9" opacity=".62"/>
+        </pattern>
+      </defs>
+      <ellipse cx="170" cy="180" rx="133" ry="14" fill="#071017" opacity=".26"/>
+      <ellipse cx="161" cy="122" rx="114" ry="58" fill="url(#halo-${u})"/>
+      <g>
+        <path d="M244 106C267 78 298 58 329 56C307 84 300 109 313 126C324 136 326 146 314 150C291 155 261 135 245 119Z" fill="url(#tail-${u})"/>
+        <path d="M241 111C261 91 280 82 301 82" fill="none" stroke="#fff8e7" stroke-width=".8" opacity=".28"/>
+        <path d="M118 68C139 39 179 37 202 55C181 60 160 69 148 85Z" fill="url(#tail-${u})"/>
+        <path d="M157 154C166 177 187 184 203 170C185 166 173 160 166 150Z" fill="url(#tail-${u})"/>
+        <path d="M107 128C93 149 103 166 129 164C114 152 108 140 112 127Z" fill="url(#tail-${u})"/>
+        <path d="M52 114C62 80 108 58 171 61C218 63 252 82 260 107C268 135 229 155 168 159C109 163 61 145 52 126C49 121 49 117 52 114Z" fill="url(#body-${u})"/>
+        <path d="M52 114C62 80 108 58 171 61C218 63 252 82 260 107C268 135 229 155 168 159C109 163 61 145 52 126C49 121 49 117 52 114Z" fill="url(#scale-${u})" opacity=".55"/>
+        <path d="M150 96C135 104 126 122 134 137C114 131 104 108 116 90C128 72 152 68 168 79C158 82 150 88 150 96Z" fill="#fff7e4" opacity=".38"/>
+        <path d="M178 82C190 91 195 108 188 121" fill="none" stroke="#fff7e5" stroke-width="1.2" opacity=".3"/>
+        <path d="M67 111C97 96 130 90 166 92" fill="none" stroke="#fffdf5" stroke-width="1.3" opacity=".34"/>
+        <circle cx="89" cy="97" r="6.3" fill="#38414a"/>
+        <circle cx="87" cy="94.7" r="2" fill="#fffdf3" opacity=".74"/>
+        <path d="M58 120C66 124 74 125 82 124" fill="none" stroke="#a6adb1" stroke-width="1.2" stroke-linecap="round" opacity=".76"/>
+        <g fill="#fff4d9">
+          <circle cx="118" cy="89" r="1.6" opacity=".65"/><circle cx="203" cy="112" r="1.2" opacity=".5"/><circle cx="165" cy="119" r="1.4" opacity=".55"/><circle cx="140" cy="107" r=".9" opacity=".45"/>
+        </g>
+        <path d="M243 107C273 91 298 91 321 105" fill="none" stroke="#fff8e8" stroke-width=".8" opacity=".22"/>
+      </g>
+    </svg>`;
+  }
+
+  function failArt() {
+    const u = 'x' + (++svgSeq);
+    return `<svg class="fail-art" viewBox="0 0 320 250" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="line-${u}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#e7e4d5" stop-opacity=".05"/><stop offset=".45" stop-color="#e7e4d5" stop-opacity=".55"/><stop offset="1" stop-color="#e7e4d5" stop-opacity=".16"/>
+        </linearGradient>
+        <radialGradient id="glow-${u}" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#f7d9a3" stop-opacity=".13"/><stop offset="1" stop-color="#f7d9a3" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="176" cy="180" rx="105" ry="31" fill="url(#glow-${u})"/>
+      <path d="M56 8C116 38 167 85 181 139" fill="none" stroke="url(#line-${u})" stroke-width="1.2"/>
+      <path d="M181 139C188 154 181 168 168 166C158 164 155 153 163 148C169 144 176 150 173 157" fill="none" stroke="#d8d4c4" stroke-width="1.5" stroke-linecap="round" opacity=".6"/>
+      <g fill="none" stroke="#cfd4ce">
+        <ellipse cx="178" cy="181" rx="33" ry="7" opacity=".22"/>
+        <ellipse cx="178" cy="181" rx="66" ry="13" opacity=".12"/>
+        <ellipse cx="178" cy="181" rx="102" ry="20" opacity=".06"/>
+      </g>
+      <path d="M122 206C146 214 196 216 228 207" fill="none" stroke="#e8e2d1" stroke-width=".8" opacity=".12"/>
+      <path d="M94 182C102 186 115 188 125 186" fill="none" stroke="#e8e2d1" stroke-width=".8" opacity=".11"/>
+    </svg>`;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Canvas
+   * ------------------------------------------------------------------ */
+  let canvasDpr = 0;
+
+  function setupCanvas() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (dpr === canvasDpr) return;
+    canvasDpr = dpr;
+    el.canvas.width = Math.round(W * dpr);
+    el.canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  const motes = Array.from({ length: 26 }, () => ({
+    x: rand(80, 1500),
+    y: rand(150, 670),
+    r: rand(.55, 1.8),
+    amp: rand(6, 28),
+    drift: rand(.0002, .0007),
+    phase: rand(0, Math.PI * 2),
+    warm: Math.random() > .56
+  }));
+
+  const glints = Array.from({ length: 34 }, () => ({
+    x: rand(40, 1320),
+    y: rand(505, 860),
+    w: rand(4, 25),
+    alpha: rand(.025, .12),
+    speed: rand(.0005, .0016),
+    phase: rand(0, Math.PI * 2)
+  }));
+
+  let ripples = [];
+  let particles = [];
+
+  function spawnRipple(x, y, rx, ry, alpha, color) {
+    ripples.push({
+      x, y,
+      rx: rx || 15,
+      ry: ry || 4,
+      life: .001,
+      maxLife: rand(1.3, 2.1),
+      alpha: alpha == null ? .25 : alpha,
+      color: color || '223,235,229'
+    });
+    if (ripples.length > 38) ripples.shift();
+  }
+
+  function spawnSplash(x, y, count, power) {
+    for (let i = 0; i < count; i++) {
+      const a = rand(-Math.PI * .82, -Math.PI * .18);
+      const speed = rand(28, 90) * (power || 1);
+      particles.push({
+        x: x + rand(-7, 7),
+        y: y + rand(-2, 4),
+        vx: Math.cos(a) * speed,
+        vy: Math.sin(a) * speed,
+        life: rand(.35, .85),
+        maxLife: .8,
+        size: rand(.8, 2.4),
+        alpha: rand(.2, .65)
+      });
+    }
+    if (particles.length > 120) particles = particles.slice(-120);
+  }
+
+  function drawAmbient(now, dt) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+
+    glints.forEach(g => {
+      const pulse = (Math.sin(now * g.speed + g.phase) + 1) * .5;
+      ctx.globalAlpha = g.alpha * (.25 + pulse * .75);
+      ctx.fillStyle = 'rgb(247,222,191)';
+      ctx.fillRect(g.x, g.y, g.w * (.55 + pulse * .45), .7);
+    });
+
+    motes.forEach(m => {
+      const x = m.x + Math.sin(now * m.drift + m.phase) * m.amp;
+      const y = m.y + Math.cos(now * m.drift * 1.4 + m.phase) * 9;
+      const glow = (Math.sin(now * .001 + m.phase) + 1) * .5;
+      ctx.globalAlpha = .12 + glow * .24;
+      ctx.shadowBlur = m.r > 1.2 ? 9 : 4;
+      ctx.shadowColor = m.warm ? 'rgba(255,206,144,.7)' : 'rgba(190,225,220,.55)';
+      ctx.fillStyle = m.warm ? '#ffdfae' : '#cfebe4';
+      ctx.beginPath();
+      ctx.arc(x, y, m.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+
+    ctx.save();
+    ctx.shadowBlur = 0;
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const r = ripples[i];
+      r.life += Math.max(.001, dt || 1 / 60);
+      const t = r.life / r.maxLife;
+      if (t >= 1) {
+        ripples.splice(i, 1);
+        continue;
+      }
+      const ease = easeOut(Math.min(1, t));
+      const alpha = r.alpha * (1 - t) * (.35 + ease * .65);
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = `rgba(${r.color},.9)`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(r.x, r.y, r.rx * (.35 + ease * 1.25), r.ry * (.35 + ease * 1.25), 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function getFloatPos(now) {
+    let x = FLOAT_HOME.x;
+    let y = FLOAT_HOME.y;
+    let angle = Math.sin(now * .0018) * .04;
+
+    if (state.phase === 'casting') {
+      const t = clamp((now - state.castAt) / state.castMs, 0, 1);
+      const e = easeInOut(t);
+      x = lerp(ROD_TIP.x, FLOAT_HOME.x, e);
+      y = lerp(ROD_TIP.y, FLOAT_HOME.y, e) - Math.sin(Math.PI * e) * 142;
+      angle = -.25 + e * .28;
+      return { x, y, angle, airborne: t < .98 };
+    }
+
+    if (state.phase === 'bite') {
+      const t = clamp((now - state.biteStart) / 180, 0, 1);
+      const sink = easeOut(t) * 38;
+      x += Math.sin(now * .04) * 1.2;
+      y += sink + Math.sin(now * .055) * 1.5;
+      angle = -.08 + Math.sin(now * .04) * .08;
+      return { x, y, angle, airborne: false };
+    }
+
+    const bob = Math.sin(now * .00205 + .4) * 2.1 + Math.sin(now * .0046 + 1.3) * 1.1;
+    let nibble = 0;
+    if (state.lastNibbleAt) {
+      const nt = (now - state.lastNibbleAt) / 280;
+      if (nt >= 0 && nt <= 1) nibble = Math.sin(nt * Math.PI) * 7;
+    }
+    y += bob + nibble;
+    angle = Math.sin(now * .0027) * .055 + nibble * .008;
+    return { x, y, angle, airborne: false };
+  }
+
+  function drawFishingRig(now) {
+    const p = getFloatPos(now);
+    if (state.phase === 'casting') {
+      // A soft whoosh trail behind the float.
+      const tt = clamp((now - state.castAt) / state.castMs, 0, 1);
+      if (tt > .05 && tt < .92) {
+        ctx.save();
+        ctx.globalAlpha = .18 * (1 - tt);
+        ctx.strokeStyle = '#f7e7cc';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(p.x + 16, p.y - 8);
+        ctx.quadraticCurveTo(p.x + 60, p.y - 22, p.x + 90, p.y - 14);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    const sag = state.phase === 'bite' ? 2 : state.phase === 'casting' ? 18 : 27 + Math.sin(now * .0019) * 3;
+    const midX = (ROD_TIP.x + p.x) * .5 - 8;
+    const midY = (ROD_TIP.y + p.y) * .5 + sag;
+
+    ctx.save();
+    ctx.globalAlpha = .15;
+    ctx.strokeStyle = '#f7ebd4';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(ROD_TIP.x, ROD_TIP.y);
+    ctx.quadraticCurveTo(midX, midY, p.x, p.y - 10);
+    ctx.stroke();
+    ctx.globalAlpha = .7;
+    ctx.lineWidth = .85;
+    ctx.strokeStyle = 'rgba(246,238,219,.82)';
+    ctx.beginPath();
+    ctx.moveTo(ROD_TIP.x, ROD_TIP.y);
+    ctx.quadraticCurveTo(midX, midY, p.x, p.y - 10);
+    ctx.stroke();
+    ctx.restore();
+
+    if (!p.airborne) {
+      ctx.save();
+      ctx.globalAlpha = state.phase === 'bite' ? .38 : .2;
+      ctx.strokeStyle = 'rgba(222,231,222,.75)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(p.x, FLOAT_HOME.y + 13, 14 + Math.sin(now * .002) * 2, 3.4, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    drawBobber(p.x, p.y, p.angle);
+  }
+
+  function drawBobber(x, y, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    ctx.shadowColor = 'rgba(255,151,103,.55)';
+    ctx.shadowBlur = 13;
+    ctx.fillStyle = '#f5e8ce';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 5.1, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 5.1, 9, 0, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = '#ef8a60';
+    ctx.fillRect(-6, -10, 12, 9.4);
+    ctx.fillStyle = 'rgba(255,222,170,.8)';
+    ctx.fillRect(-6, -.4, 12, 1.5);
+    ctx.restore();
+
+    ctx.strokeStyle = 'rgba(27,35,35,.42)';
+    ctx.lineWidth = .8;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 5.1, 9, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(247,239,219,.8)';
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    ctx.moveTo(0, -9);
+    ctx.lineTo(0, -19);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(255,244,228,.95)';
+    ctx.beginPath();
+    ctx.arc(0, -19, 1.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawReelScene(now, dt) {
+    const progress = state.progress;
+    const active = now >= state.reelIntroEnd;
+    const wobble = state.pulling ? 2.2 : 1;
+    const fishX = 276 + progress * 92 + Math.sin(now * .0016) * 22 * wobble;
+    const fishY = 663 - progress * 82 + Math.cos(now * .0023) * 5;
+    const fishAngle = -.1 + Math.sin(now * .0021) * .09 * wobble;
+
+    // The line running into the water, tightening with tension.
+    const entryX = 357 + progress * 20 + Math.sin(now * .015) * (1 + (100 - state.tension) * .012);
+    const entryY = 573 - progress * 34;
+    const tight = state.tension / 100;
+    const sag = 48 - tight * 44;
+
+    ctx.save();
+    ctx.globalAlpha = .13 + tight * .14;
+    ctx.strokeStyle = tight > .88 ? 'rgba(255,152,122,.9)' : 'rgba(240,232,211,.9)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(ROD_TIP.x, ROD_TIP.y);
+    ctx.quadraticCurveTo((ROD_TIP.x + entryX) / 2 + 12, (ROD_TIP.y + entryY) / 2 + sag, entryX, entryY);
+    ctx.stroke();
+    ctx.globalAlpha = .62;
+    ctx.strokeStyle = tight > .88 ? 'rgba(255,192,165,.95)' : 'rgba(246,239,220,.9)';
+    ctx.lineWidth = .8;
+    ctx.stroke();
+    ctx.restore();
+
+    // Ripples where the line enters the water.
+    ctx.save();
+    ctx.globalAlpha = .22;
+    ctx.strokeStyle = 'rgba(219,237,229,.8)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(entryX, entryY + 14, 25 + Math.sin(now * .003) * 3, 5, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = .1;
+    ctx.beginPath();
+    ctx.ellipse(entryX, entryY + 14, 49, 9, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Dark fish shadow below the surface.
+    ctx.save();
+    ctx.translate(fishX, fishY);
+    ctx.rotate(fishAngle);
+    ctx.globalAlpha = .28;
+    ctx.shadowColor = 'rgba(2,9,13,.75)';
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = '#071219';
+    ctx.beginPath();
+    ctx.moveTo(-45, 4);
+    ctx.bezierCurveTo(-23, -23, 28, -23, 43, -2);
+    ctx.bezierCurveTo(52, 9, 36, 23, 3, 24);
+    ctx.bezierCurveTo(-25, 25, -44, 16, -45, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(38, 5);
+    ctx.lineTo(69, -16);
+    ctx.lineTo(62, 8);
+    ctx.lineTo(72, 30);
+    ctx.lineTo(37, 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = .14;
+    ctx.fillStyle = '#b8d5ce';
+    ctx.beginPath();
+    ctx.ellipse(-5, -2, 23, 4, -.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // White water shards near the struggle.
+    if (state.pulling && now - state.lastPullSplashAt > 160) {
+      state.lastPullSplashAt = now;
+      spawnSplash(entryX + rand(-17, 22), entryY + 8, 3, .55);
+    }
+
+    if (active) {
+      ctx.save();
+      ctx.globalAlpha = .12 + Math.sin(now * .004) * .03;
+      ctx.fillStyle = 'rgba(255,244,223,.8)';
+      ctx.beginPath();
+      ctx.ellipse(entryX - 42, entryY + 23, 30, 4.2, -.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function updateParticles(dt) {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      p.vy += 270 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+    }
+  }
+
+  function drawParticles() {
+    ctx.save();
+    ctx.fillStyle = 'rgb(245,238,220)';
+    particles.forEach(p => {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife) * p.alpha;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  function drawScene(now, dt) {
+    ctx.clearRect(0, 0, W, H);
+
+    drawAmbient(now, dt);
+
+    if (state.phase === 'casting' || state.phase === 'waiting' || state.phase === 'bite') {
+      drawFishingRig(now);
+    } else if (state.phase === 'reel') {
+      drawReelScene(now, dt);
+    }
+
+    updateParticles(dt);
+    drawParticles();
+
+    if (now > state.nextAmbientRipple) {
+      const x = rand(70, 1180);
+      const y = rand(570, 820);
+      spawnRipple(x, y, rand(18, 52), rand(4, 10), rand(.05, .14));
+      state.nextAmbientRipple = now + rand(2600, 5600);
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  UI helpers
+   * ------------------------------------------------------------------ */
+  function setPhase(text) {
+    el.phaseText.textContent = text;
+  }
+
+  function showToast(text, ms) {
+    el.toast.textContent = text;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove('show'), ms || 2200);
+  }
+
+  function showInstruction(text) {
+    el.instructionText.textContent = text;
+    el.instruction.classList.remove('hidden');
+    requestAnimationFrame(() => el.instruction.classList.add('show'));
+  }
+
+  function hideInstruction() {
+    el.instruction.classList.remove('show');
+    setTimeout(() => {
+      if (!el.instruction.classList.contains('show')) el.instruction.classList.add('hidden');
+    }, 250);
+  }
+
+  function showWaitHud() {
+    el.waitHud.classList.remove('hidden');
+  }
+
+  function hideWaitHud() {
+    el.waitHud.classList.add('hidden');
+  }
+
+  function updateWaitBait() {
+    const bait = BAITS[state.bait];
+    const source = $(`.bait-card[data-bait="${state.bait}"] .bait-ico`, el.baitList);
+    if (source) {
+      el.waitBaitIcon.className = 'bait-glyph ' + bait.iconClass;
+      el.waitBaitIcon.innerHTML = source.innerHTML;
+    }
+    el.waitBaitName.textContent = bait.name;
+  }
+
+  function setWaitText(title, sub) {
+    el.waitTitle.textContent = title;
+    el.waitSub.textContent = sub;
+  }
+
+  function flashWaitText(title, sub, ms) {
+    clearTimeout(waitTextTimer);
+    setWaitText(title, sub);
+    waitTextTimer = setTimeout(() => {
+      if (state.phase === 'waiting') setWaitText('水面很安静', '盯住浮漂 · 沉下去就点击提竿');
+    }, ms || 1300);
+  }
+
+  function calculateSafeZone(fish) {
+    return {
+      low: 22 + fish.fight * 2.1,
+      high: 78 - fish.fight * 3.1
+    };
+  }
+
+  function updateBaitUi() {
+    el.baitCards.forEach(card => {
+      const active = card.dataset.bait === state.bait;
+      card.classList.toggle('active', active);
+      card.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    updateWaitBait();
+  }
+
+  function updateCollectionUi() {
+    const owned = FISH_ORDER.filter(id => collection[id] && collection[id].count > 0).length;
+    el.albumCount.textContent = owned + '/' + TOTAL_SPECIES;
+    el.albumProgressText.textContent = owned + ' / ' + TOTAL_SPECIES;
+    el.albumTotal.textContent = TOTAL_SPECIES;
+
+    if (owned === 0) {
+      el.titleProgress.textContent = '鱼篓还是空的 · 0 / 5';
+    } else {
+      const total = FISH_ORDER.reduce((sum, id) => sum + ((collection[id] && collection[id].count) || 0), 0);
+      el.titleProgress.innerHTML = `鱼篓里已有 <b>${owned}</b> 种鱼 · 共钓到 <b>${total}</b> 尾`;
+    }
+    if (state.albumOpen) renderAlbum();
+  }
+
+  function renderAlbum() {
+    el.albumList.innerHTML = FISH_ORDER.map((id, index) => {
+      const fish = FISH[id];
+      const saved = collection[id];
+      const caught = !!(saved && saved.count > 0);
+      const rarity = RARITY[fish.rarity];
+      const num = String(index + 1).padStart(2, '0');
+      return `<div class="album-row ${caught ? '' : 'locked'}">
+        <span class="album-index">${num}</span>
+        <div class="album-thumb">${fishSvg(id)}</div>
+        <div class="album-info">
+          <b>${caught ? fish.name : '？？？'}</b>
+          <span class="rarity-line">
+            <i class="rarity-dot" style="--rarity-color:${caught ? rarity.color : 'rgba(246,234,216,.3)'}"></i>
+            ${caught ? rarity.label + ' · ' + fish.en : '尚未记录'}
+          </span>
+          <small>${caught
+            ? `钓到 <b>${saved.count}</b> 次 · 最长 <b>${saved.best.toFixed(1)} cm</b>`
+            : '在湖边再坐一会儿，也许就会遇见。'}</small>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function openAlbum() {
+    if (state.albumOpen) return;
+    if (state.phase !== 'ready') {
+      if (state.phase === 'result') return;
+      showToast('先把这一竿收回来，再看鱼篓。', 1800);
+      return;
+    }
+    state.albumOpen = true;
+    audio.ui();
+    renderAlbum();
+    el.albumShade.classList.remove('hidden');
+    el.albumPanel.classList.remove('hidden');
+    requestAnimationFrame(() => {
+      el.albumShade.classList.add('open');
+      el.albumPanel.classList.add('open');
+    });
+  }
+
+  function closeAlbum() {
+    if (!state.albumOpen) return;
+    state.albumOpen = false;
+    el.albumShade.classList.remove('open');
+    el.albumPanel.classList.remove('open');
+    setTimeout(() => {
+      if (!state.albumOpen) {
+        el.albumShade.classList.add('hidden');
+        el.albumPanel.classList.add('hidden');
+      }
+    }, 380);
+  }
+
+  function showFloatHint(text, bite, ms) {
+    const pos = getFloatPos(performance.now());
+    el.floatHintText.textContent = text;
+    el.floatHint.classList.toggle('bite', !!bite);
+    el.floatHint.style.left = pos.x + 'px';
+    el.floatHint.style.top = (pos.y - 19) + 'px';
+    el.floatHint.classList.remove('hidden');
+    requestAnimationFrame(() => el.floatHint.classList.add('show'));
+    clearTimeout(floatHintTimer);
+    floatHintTimer = setTimeout(() => {
+      el.floatHint.classList.remove('show');
+      setTimeout(() => el.floatHint.classList.add('hidden'), 220);
+    }, ms || 950);
+  }
+
+  function hideFloatHint() {
+    el.floatHint.classList.remove('show');
+    el.floatHint.classList.add('hidden');
+  }
+
+  function formatNumber(value, digits) {
+    return Number(value).toFixed(digits);
+  }
+
+  function setCssVar(name, value) {
+    el.tensionTrack.style.setProperty(name, value);
+  }
+
+  function syncMuteUi() {
+    document.body.classList.toggle('muted', muted);
+    el.audioBtn.setAttribute('aria-label', muted ? '打开声音' : '关闭声音');
+    el.audioBtn.title = muted ? '打开声音' : '关闭声音';
+  }
+
+  function toggleMute() {
+    muted = !muted;
+    saveMuted();
+    if (!muted) audio.init();
+    audio.setMuted(muted);
+    syncMuteUi();
+    if (!muted) audio.ui();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Game flow
+   * ------------------------------------------------------------------ */
+  function resetStageInteraction() {
+    state.holding = false;
+    state.pulling = false;
+    audio.setReel(false);
+    document.body.classList.remove('screen-shake');
+    el.reelPanel.classList.remove('danger', 'pulling');
+  }
+
+  function startGame() {
+    if (state.phase !== 'title') return;
+    audio.init();
+    audio.ui();
+    state.sessionCaught = [];
+    state.castCount = 0;
+    goalShown = false;
+    updateSessionHud();
+    document.body.classList.add('playing');
+    el.titleScreen.classList.add('is-leaving');
+    setTimeout(() => el.titleScreen.classList.add('hidden'), 760);
+    state.phase = 'ready';
+    enterReady(true);
+    showToast('先选一种鱼饵，再抛竿。', 2600);
+  }
+
+  function enterReady(first) {
+    clearTimeout(resultTimer);
+    state.phase = 'ready';
+    state.fish = null;
+    state.currentCatch = null;
+    state.holding = false;
+    state.pulling = false;
+    state.albumOpen && closeAlbum();
+    resetStageInteraction();
+    hideWaitHud();
+    hideInstruction();
+    hideFloatHint();
+    el.biteAlert.classList.add('hidden');
+    el.hookFeedback.classList.add('hidden');
+    el.reelPanel.classList.add('hidden');
+    el.resultScreen.classList.add('hidden');
+    el.dock.classList.remove('hidden');
+    el.dock.style.animation = 'none';
+    void el.dock.offsetWidth;
+    el.dock.style.animation = '';
+    setPhase('选择鱼饵');
+    updateBaitUi();
+    setWaitText('水面很安静', '盯住浮漂 · 沉下去就点击提竿');
+    if (!first) {
+      // A small reset beat after a miss or a catch.
+    }
+  }
+
+  function selectBait(key) {
+    if (state.phase !== 'ready') return;
+    if (!BAITS[key] || key === state.bait) return;
+    state.bait = key;
+    updateBaitUi();
+    audio.select();
+  }
+
+  function pickFish(baitKey) {
+    const odds = BAITS[baitKey].odds;
+    let roll = Math.random() * 100;
+    let picked = FISH_ORDER[0];
+    let acc = 0;
+    for (let i = 0; i < FISH_ORDER.length; i++) {
+      const id = FISH_ORDER[i];
+      acc += odds[id];
+      if (roll <= acc) {
+        picked = id;
+        break;
+      }
+    }
+    const base = FISH[picked];
+    const t = Math.pow(Math.random(), 1.65);
+    const lengthRaw = base.length[0] + (base.length[1] - base.length[0]) * t;
+    const sizeT = (lengthRaw - base.length[0]) / (base.length[1] - base.length[0]);
+    const weightRaw = base.weight[0] + (base.weight[1] - base.weight[0]) * Math.pow(sizeT, 2.2);
+    return Object.assign({}, base, {
+      length: Number(lengthRaw.toFixed(1)),
+      weight: Number(weightRaw.toFixed(2)),
+      fight: base.fight * rand(.94, 1.06)
+    });
+  }
+
+  function castLine() {
+    if (state.phase !== 'ready') return;
+    if (state.albumOpen) return;
+    state.phase = 'casting';
+    state.castCount++;
+    state.fish = pickFish(state.bait);
+    state.castAt = performance.now();
+    state.castMs = 1000;
+    state.holding = false;
+    state.pulling = false;
+    audio.cast();
+    el.dock.classList.add('hidden');
+    hideWaitHud();
+    hideInstruction();
+    hideFloatHint();
+    el.biteAlert.classList.add('hidden');
+    setPhase('抛竿');
+    showInstruction('线飞向湖心 · 盯住落点');
+    spawnRipple(FLOAT_HOME.x, FLOAT_HOME.y + 12, 24, 5, .16);
+    setTimeout(() => {
+      if (state.phase !== 'casting') hideInstruction();
+    }, 850);
+  }
+
+  function startWaiting(now) {
+    if (state.phase !== 'casting') return;
+    state.phase = 'waiting';
+    state.waitStart = now;
+    const bait = BAITS[state.bait];
+    const baseDelay = rand(bait.biteDelay[0], bait.biteDelay[1]);
+    state.biteAt = now + baseDelay;
+    const times = [now + baseDelay * rand(.34, .4), now + baseDelay * rand(.63, .7)];
+    if (baseDelay > 4500 && Math.random() < .55) times.push(now + baseDelay * .82);
+    state.nibbleTimes = times;
+    state.nibbleIndex = 0;
+    state.lastNibbleAt = 0;
+    state.biteWindow = bait.biteWindow;
+    audio.splash(false);
+    spawnRipple(FLOAT_HOME.x, FLOAT_HOME.y + 12, 33, 7, .3);
+    spawnSplash(FLOAT_HOME.x, FLOAT_HOME.y + 4, 13, .8);
+    hideInstruction();
+    updateWaitBait();
+    showWaitHud();
+    setWaitText('水面很安静', '盯住浮漂 · 沉下去就点击提竿');
+    setPhase('等待鱼讯');
+    if (state.castCount === 1) {
+      showToast('浮漂轻轻点动时先别急，等它整个沉下去。', 3400);
+    }
+  }
+
+  function triggerNibble(now) {
+    state.lastNibbleAt = now;
+    audio.nibble();
+    spawnRipple(FLOAT_HOME.x, FLOAT_HOME.y + 12, 16, 4, .22);
+    flashWaitText('浮漂点了一下…', '只是试探，别急着提竿', 1100);
+    showFloatHint(state.nibbleIndex === 0 ? '浮漂点了一下' : '又点了一下', false, 950);
+    state.nibbleIndex++;
+  }
+
+  function startBite(now) {
+    if (state.phase !== 'waiting') return;
+    state.phase = 'bite';
+    state.biteStart = now;
+    audio.bite();
+    hideFloatHint();
+    spawnRipple(FLOAT_HOME.x, FLOAT_HOME.y + 12, 38, 9, .44);
+    spawnSplash(FLOAT_HOME.x, FLOAT_HOME.y, 22, 1.15);
+    setWaitText('沉下去了！', '现在提竿');
+    el.biteAlert.classList.remove('hidden');
+    setPhase('鱼咬钩了！');
+    document.body.classList.add('screen-shake');
+    setTimeout(() => document.body.classList.remove('screen-shake'), 230);
+  }
+
+  function missHook(reason) {
+    if (state.phase !== 'waiting' && state.phase !== 'bite') return;
+    const now = performance.now();
+    state.phase = 'miss';
+    state.missAt = now;
+    state.missReason = reason;
+    state.holding = false;
+    hideFloatHint();
+    hideWaitHud();
+    hideInstruction();
+    el.biteAlert.classList.add('hidden');
+    resetStageInteraction();
+    spawnRipple(FLOAT_HOME.x, FLOAT_HOME.y + 12, 32, 7, .18);
+    audio.fail();
+    setPhase('空钩');
+    let title = '惊鱼了';
+    let sub = '这次太早了';
+    if (reason === 'late') {
+      title = '慢了半拍';
+      sub = '鱼吐掉钩，游走了。';
+    } else if (state.lastNibbleAt && now - state.lastNibbleAt < 700) {
+      title = '被试探骗了';
+      sub = '轻轻点动不是咬钩，等它沉下去。';
+    } else if (now < state.biteAt) {
+      title = '太早了';
+      sub = '鱼还没咬钩呢。';
+    }
+    el.hookFeedbackTitle.textContent = title;
+    el.hookFeedbackSub.textContent = sub;
+    el.hookFeedback.classList.remove('hidden');
+    setTimeout(() => el.hookFeedback.classList.add('hidden'), 1700);
+  }
+
+  function hookFish() {
+    if (state.phase !== 'bite') return;
+    const now = performance.now();
+    const fish = state.fish;
+    const zone = calculateSafeZone(fish);
+    state.phase = 'reel';
+    state.reelStart = now;
+    state.reelIntroEnd = now + 620;
+    state.timeLeft = 20;
+    state.tension = 44;
+    state.progress = 0;
+    state.overTime = 0;
+    state.slackTime = 0;
+    state.pulling = false;
+    state.nextPullAt = state.reelIntroEnd + rand(1500, 2300);
+    state.lastWarnAt = 0;
+    state.lastPullSplashAt = 0;
+    state.safeLow = zone.low;
+    state.safeHigh = zone.high;
+    state.holding = true;
+
+    audio.hook();
+    spawnSplash(FLOAT_HOME.x, FLOAT_HOME.y, 25, 1.2);
+    el.biteAlert.classList.add('hidden');
+    hideWaitHud();
+    hideInstruction();
+    hideFloatHint();
+    el.reelPanel.classList.remove('hidden');
+    el.reelPanel.classList.remove('danger', 'pulling');
+    el.reelKicker.textContent = '中鱼了';
+    el.reelFishName = null;
+    el.reelTimer.textContent = '20.0';
+    el.tensionState.textContent = '稳住';
+    el.progressText.textContent = '0%';
+    el.tensionFill.style.width = '44%';
+    el.tensionNeedle.style.left = '44%';
+    el.progressFill.style.width = '0%';
+    el.pullWarning.textContent = '鱼在发力！松一松线';
+    setCssVar('--safe-left', zone.low + '%');
+    setCssVar('--safe-width', (zone.high - zone.low) + '%');
+    setPhase('收线中');
+    if (state.fish && state.fish.fight > 2) {
+      el.reelKicker.textContent = '中鱼了 · 有点沉';
+    }
+    // The initial pull-to-hook press doubles as the start of reeling.
+    audio.setReel(false);
+    el.hookFeedbackTitle.textContent = '中鱼了！';
+    el.hookFeedbackSub.textContent = '按住收线 · 松开卸力';
+    el.hookFeedback.classList.remove('hidden');
+    setTimeout(() => el.hookFeedback.classList.add('hidden'), 1550);
+    showToast('按住收线 · 松开卸力', 2300);
+  }
+
+  function updateReel(now, dt) {
+    if (state.phase !== 'reel') return;
+
+    if (now < state.reelIntroEnd) {
+      el.reelTimer.textContent = '20.0';
+      el.reelPanel.classList.remove('danger', 'pulling');
+      return;
+    }
+
+    state.timeLeft = Math.max(0, state.timeLeft - dt);
+
+    if (state.timeLeft <= 0) {
+      failReel('timeout');
+      return;
+    }
+
+    if (!state.pulling && now >= state.nextPullAt) {
+      state.pulling = true;
+      state.pullEndAt = now + rand(620, 980) + state.fish.fight * 105;
+      state.lastPullSplashAt = now;
+      audio.pull();
+      spawnRipple(FLOAT_HOME.x + 64, FLOAT_HOME.y + 111, 26, 6, .15);
+      spawnSplash(FLOAT_HOME.x + 64, FLOAT_HOME.y + 105, 8, .9);
+    }
+    if (state.pulling && now >= state.pullEndAt) {
+      state.pulling = false;
+      state.nextPullAt = now + rand(1100, 2200) - state.fish.fight * 70;
+    }
+
+    let tensionDelta = state.holding ? (36 + state.fish.fight * 2.2) : -28;
+    if (state.pulling && state.holding) tensionDelta += 8 + state.fish.fight * 6.2;
+    state.tension = clamp(state.tension + tensionDelta * dt, 0, 100);
+
+    const inSafe = state.tension >= state.safeLow && state.tension <= state.safeHigh;
+    const progressRate = .238 - state.fish.fight * .013;
+    if (inSafe && state.holding) {
+      state.progress += progressRate * dt;
+    } else if (inSafe) {
+      state.progress -= .012 * dt;
+    } else {
+      state.progress -= .038 * dt;
+    }
+    state.progress = clamp(state.progress, 0, 1);
+
+    if (state.tension > 97) state.overTime += dt;
+    else state.overTime = Math.max(0, state.overTime - dt * 2.4);
+
+    if (state.tension < 8) state.slackTime += dt;
+    else state.slackTime = Math.max(0, state.slackTime - dt * 2.4);
+
+    if (state.tension > 85 && now - state.lastWarnAt > 360) {
+      state.lastWarnAt = now;
+      audio.warning();
+      el.tensionTrack.animate(
+        [{ filter: 'brightness(1)' }, { filter: 'brightness(1.4)' }, { filter: 'brightness(1)' }],
+        { duration: 180 }
+      );
+    }
+
+    audio.setReel(state.holding);
+
+    if (state.progress >= 1) {
+      catchFish();
+      return;
+    }
+    if (state.overTime > .66) {
+      failReel('snap');
+      return;
+    }
+    if (state.slackTime > 2.05) {
+      failReel('slack');
+      return;
+    }
+
+    updateReelUi(inSafe);
+  }
+
+  function updateReelUi(inSafe) {
+    const tension = state.tension;
+    el.tensionFill.style.width = tension + '%';
+    el.tensionNeedle.style.left = tension + '%';
+    el.progressFill.style.width = (state.progress * 100) + '%';
+    el.progressText.textContent = Math.round(state.progress * 100) + '%';
+    el.reelTimer.textContent = state.timeLeft.toFixed(1);
+    el.reelPanel.classList.toggle('pulling', state.pulling);
+    el.reelPanel.classList.toggle('danger', tension > 88);
+
+    let status = '稳住';
+    if (state.pulling) status = '鱼在发力';
+    else if (tension > state.safeHigh) status = '张力过高';
+    else if (tension < state.safeLow) status = '线太松';
+    else if (state.holding) status = '正在收线';
+    el.tensionState.textContent = status;
+    el.tensionState.style.color = tension > 88 ? 'var(--danger)' : inSafe ? 'var(--safe)' : 'var(--amber)';
+    el.progressText.style.color = state.progress > .7 ? '#ffe0ac' : 'rgba(255,225,184,.78)';
+  }
+
+  function recordCatch(fish) {
+    const previous = collection[fish.id] || { count: 0, best: 0 };
+    const firstCatch = previous.count === 0;
+    const newRecord = !firstCatch && fish.length > previous.best;
+    collection[fish.id] = {
+      count: previous.count + 1,
+      best: Math.max(previous.best, fish.length)
+    };
+    saveCollection();
+    updateCollectionUi();
+    const caught = {
+      id: fish.id,
+      name: fish.name,
+      rarity: fish.rarity,
+      length: fish.length,
+      weight: fish.weight,
+      bait: BAITS[state.bait].name,
+      firstCatch,
+      newRecord
+    };
+    state.sessionCaught.push(caught);
+    updateSessionHud();
+    emit('xiaoji-fishing:caught', caught);
+    return caught;
+  }
+
+  function catchFish() {
+    if (state.phase !== 'reel') return;
+    state.phase = 'result';
+    resetStageInteraction();
+    const caught = recordCatch(state.fish);
+    state.currentCatch = caught;
+    audio.success();
+    // 钓够 3 条就算过，面板里可以选继续钓
+    if (!goalShown && state.sessionCaught.length >= SESSION_GOAL) {
+      goalShown = true;
+      clearTimeout(resultTimer);
+      resultTimer = setTimeout(() => showResult(true, caught), 320);
+      setTimeout(() => {
+        openGoalPanel();
+        showToast('已经钓到 ' + SESSION_GOAL + ' 条了', 1800);
+      }, 900);
+      return;
+    }
+    el.reelPanel.classList.add('hidden');
+    setPhase('已入篓');
+    spawnRipple(FLOAT_HOME.x + 72, FLOAT_HOME.y + 105, 47, 10, .3);
+    spawnSplash(FLOAT_HOME.x + 72, FLOAT_HOME.y + 100, 16, 1.3);
+    clearTimeout(resultTimer);
+    resultTimer = setTimeout(() => showResult(true, caught), 320);
+  }
+
+  function failReel(reason) {
+    if (state.phase !== 'reel') return;
+    state.phase = 'result';
+    resetStageInteraction();
+    if (reason === 'snap') {
+      audio.snap();
+      document.body.classList.add('screen-shake');
+      setTimeout(() => document.body.classList.remove('screen-shake'), 260);
+    } else {
+      audio.fail();
+    }
+    el.reelPanel.classList.add('hidden');
+    spawnRipple(FLOAT_HOME.x + 50, FLOAT_HOME.y + 105, 40, 9, .2);
+    setPhase('空钩');
+    clearTimeout(resultTimer);
+    resultTimer = setTimeout(() => showResult(false, reason), 300);
+  }
+
+  function showResult(success, data) {
+    el.resultCard.classList.toggle('failed', !success);
+    el.resultScreen.classList.remove('hidden');
+    el.newRecord.classList.add('hidden');
+    el.resultFirst.classList.add('hidden');
+    el.resultTip.classList.add('hidden');
+    el.resultStats.classList.remove('hidden');
+
+    if (success) {
+      const fish = FISH[data.id];
+      const rarity = RARITY[fish.rarity];
+      const index = FISH_ORDER.indexOf(data.id) + 1;
+      el.resultKicker.textContent = 'CAUGHT IN THE DUSK';
+      el.resultNumber.textContent = 'NO. ' + String(index).padStart(2, '0') + ' / 05';
+      el.resultName.textContent = fish.name;
+      el.resultRarity.textContent = rarity.label;
+      el.resultRarity.style.setProperty('--rarity-color', rarity.color);
+      el.resultLength.innerHTML = data.length.toFixed(1) + ' <i>cm</i>';
+      el.resultWeight.innerHTML = data.weight.toFixed(2) + ' <i>kg</i>';
+      el.resultBait.textContent = data.bait;
+      el.resultNote.textContent = '“' + fish.note + '”';
+      el.resultStats.classList.remove('hidden');
+      el.resultTip.classList.add('hidden');
+      el.resultStamp.textContent = '已入篓';
+      el.resultStamp.style.color = '';
+      el.resultCard.style.setProperty('--art-glow', fish.glow);
+      el.resultArt.innerHTML = `<div class="art-ring"></div>${fishSvg(data.id)}<span class="art-caption">${fish.shortEn} · ${rarity.mark}</span>`;
+      el.newRecord.classList.toggle('hidden', !data.newRecord);
+      el.resultFirst.classList.toggle('hidden', !data.firstCatch);
+      el.retryBtn.querySelector('span').textContent = '再钓一竿';
+      showToast('已收入鱼篓 · ' + fish.name, 2600);
+    } else {
+      const reason = data || 'timeout';
+      el.resultKicker.textContent = 'A QUIET ESCAPE';
+      el.resultNumber.textContent = 'EMPTY HOOK';
+      el.resultName.textContent = '差一点';
+      el.resultRarity.textContent = '空钩';
+      el.resultRarity.style.setProperty('--rarity-color', 'rgba(246,234,216,.54)');
+      el.resultLength.innerHTML = '—';
+      el.resultWeight.innerHTML = '—';
+      el.resultBait.textContent = BAITS[state.bait].name;
+      el.resultNote.textContent = FAIL_NOTES[reason] || FAIL_NOTES.timeout;
+      el.resultStats.classList.add('hidden');
+      el.resultTip.classList.remove('hidden');
+      el.resultTip.textContent = FAIL_TIPS[reason] || FAIL_TIPS.timeout;
+      el.resultStamp.textContent = '空钩';
+      el.resultStamp.style.color = '';
+      el.resultCard.style.setProperty('--art-glow', 'rgba(116,153,171,.16)');
+      el.resultArt.innerHTML = `<div class="art-ring"></div>${failArt()}<span class="fail-caption">水面只剩一圈涟漪</span>`;
+      el.retryBtn.querySelector('span').textContent = '再来一次';
+      el.newRecord.classList.add('hidden');
+      el.resultFirst.classList.add('hidden');
+    }
+
+    setTimeout(() => el.retryBtn.focus({ preventScroll: true }), 220);
+  }
+
+  function retry() {
+    audio.ui();
+    enterReady();
+    showToast('选好鱼饵，再抛一竿。', 1800);
+  }
+
+  let sessionFinished = false;
+  /** 通知外层：这一局结束了，可以继续剧情 */
+  function notifyFinished(reason) {
+    if (sessionFinished) return;
+    sessionFinished = true;
+    try {
+      window.parent && window.parent.postMessage(
+        { source: 'xiaoji-fishing', type: 'finish', reason: reason || 'done',
+          caught: state.sessionCaught.length }, '*');
+    } catch (e) {}
+  }
+
+  function finishGame() {
+    notifyFinished('manual');
+    closeAlbum();
+    clearTimeout(resultTimer);
+    resetStageInteraction();
+    state.phase = 'title';
+    state.fish = null;
+    state.currentCatch = null;
+    state.holding = false;
+    state.pulling = false;
+    document.body.classList.remove('playing', 'muted-shake', 'screen-shake');
+    el.resultScreen.classList.add('hidden');
+    el.reelPanel.classList.add('hidden');
+    el.waitHud.classList.add('hidden');
+    el.dock.classList.add('hidden');
+    el.biteAlert.classList.add('hidden');
+    el.hookFeedback.classList.add('hidden');
+    hideInstruction();
+    hideFloatHint();
+    el.toast.classList.remove('show');
+    clearTimeout(toastTimer);
+    el.titleScreen.classList.remove('hidden', 'is-leaving');
+    updateCollectionUi();
+    setPhase('湖边');
+    audio.setReel(false);
+    emit('xiaoji-fishing:end', {
+      caught: state.sessionCaught.length,
+      species: FISH_ORDER.filter(id => collection[id] && collection[id].count > 0).length,
+      sessionCaught: state.sessionCaught.slice(),
+      collection: publicCollection()
+    });
+  }
+
+  function publicCollection() {
+    const out = {};
+    FISH_ORDER.forEach(id => {
+      if (collection[id]) out[id] = Object.assign({}, collection[id], { name: FISH[id].name });
+    });
+    return out;
+  }
+
+  function emit(name, detail) {
+    try {
+      window.dispatchEvent(new CustomEvent(name, { detail }));
+    } catch (e) {}
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ source: 'xiaoji-fishing', type: name, detail }, '*');
+      }
+    } catch (e) {}
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Loop
+   * ------------------------------------------------------------------ */
+  function updateGame(now, dt) {
+    switch (state.phase) {
+      case 'casting':
+        if (now - state.castAt >= state.castMs) startWaiting(now);
+        break;
+      case 'waiting':
+        if (state.nibbleIndex < state.nibbleTimes.length && now >= state.nibbleTimes[state.nibbleIndex]) {
+          triggerNibble(now);
+        }
+        if (now >= state.biteAt) startBite(now);
+        break;
+      case 'bite':
+        if (now - state.biteStart > state.biteWindow * 1000) missHook('late');
+        break;
+      case 'miss':
+        if (now - state.missAt > 1950) enterReady();
+        break;
+      case 'reel':
+        updateReel(now, dt);
+        break;
+      default:
+        break;
+    }
+  }
+
+  function loop(now) {
+    const dt = Math.min(.05, Math.max(0, (now - lastFrame) / 1000));
+    lastFrame = now;
+    updateGame(now, dt);
+    drawScene(now, dt);
+    requestAnimationFrame(loop);
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Scale / events
+   * ------------------------------------------------------------------ */
+  function scaleStage() {
+    const scale = Math.min(window.innerWidth / W, window.innerHeight / H) || STAGE_SCALE_FALLBACK;
+    el.stage.style.setProperty('--stage-scale', scale);
+    el.stage.style.transform = `translate(-50%,-50%) scale(${scale})`;
+    setupCanvas();
+    updateRotateNotice();
+  }
+
+  function updateRotateNotice() {
+    if (rotatingDismissed) {
+      el.rotateNotice.classList.remove('show');
+      return;
+    }
+    const portrait = window.innerHeight > window.innerWidth * 1.18 && window.innerWidth < 820;
+    el.rotateNotice.classList.toggle('show', portrait);
+  }
+
+  function handleStagePointerDown(e) {
+    if (state.phase === 'title') return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const target = e.target;
+    if (target && target.closest('.ui-block, #titleScreen, #resultScreen, #albumPanel, #albumShade, #rotateNotice')) return;
+
+    if (state.phase === 'ready') {
+      e.preventDefault();
+      castLine();
+    } else if (state.phase === 'waiting') {
+      e.preventDefault();
+      missHook('early');
+    } else if (state.phase === 'bite') {
+      e.preventDefault();
+      hookFish();
+    } else if (state.phase === 'reel') {
+      e.preventDefault();
+      state.holding = true;
+      audio.setReel(true);
+    }
+  }
+
+  function handleKeyDown(e) {
+    if (e.code === 'KeyM' && !e.repeat) {
+      toggleMute();
+      return;
+    }
+    if (e.code === 'Escape') {
+      if (state.albumOpen) closeAlbum();
+      return;
+    }
+    if (e.code !== 'Space' || e.repeat) return;
+    if (state.phase === 'result') return;
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    e.preventDefault();
+
+    if (state.phase === 'title') {
+      startGame();
+    } else if (state.phase === 'ready') {
+      if (!state.albumOpen) castLine();
+    } else if (state.phase === 'waiting') {
+      missHook('early');
+    } else if (state.phase === 'bite') {
+      hookFish();
+    } else if (state.phase === 'reel') {
+      state.holding = true;
+      audio.setReel(true);
+    }
+  }
+
+  function handleKeyUp(e) {
+    if (e.code !== 'Space') return;
+    if (state.phase === 'reel') {
+      state.holding = false;
+      audio.setReel(false);
+    }
+  }
+
+  function handlePointerUp() {
+    if (state.phase === 'reel' && state.holding) {
+      state.holding = false;
+      audio.setReel(false);
+    }
+  }
+
+  let goalShown = false;
+
+  function updateSessionHud() {
+    const goal = $('#sessionGoal');
+    const count = $('#sessionCount');
+    if (goal) goal.textContent = String(SESSION_GOAL);
+    if (count) count.textContent = String(Math.min(state.sessionCaught.length, SESSION_GOAL));
+  }
+
+  function openGoalPanel() {
+    const panel = $('#goalPanel');
+    const num = $('#goalCount');
+    if (num) num.textContent = String(state.sessionCaught.length);
+    if (panel) panel.classList.remove('hidden');
+  }
+
+  function closeGoalPanel() {
+    const panel = $('#goalPanel');
+    if (panel) panel.classList.add('hidden');
+  }
+
+  function bindEvents() {
+    el.startBtn.addEventListener('click', startGame);
+    const moreBtn = $('#goalMore');
+    const doneBtn = $('#goalDone');
+    if (moreBtn) moreBtn.addEventListener('click', () => { audio.ui(); closeGoalPanel(); });
+    if (doneBtn) doneBtn.addEventListener('click', () => { audio.ui(); closeGoalPanel(); finishGame(); });
+    el.castBtn.addEventListener('click', () => castLine());
+    el.baitList.addEventListener('click', e => {
+      const btn = e.target.closest('.bait-card');
+      if (!btn) return;
+      selectBait(btn.dataset.bait);
+    });
+
+    el.stage.addEventListener('pointerdown', handleStagePointerDown);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('resize', scaleStage);
+
+    el.audioBtn.addEventListener('click', toggleMute);
+    el.albumBtn.addEventListener('click', () => {
+      if (state.phase === 'ready') openAlbum();
+      else showToast('钓着鱼呢，等收竿再看鱼篓。', 1700);
+    });
+    el.albumClose.addEventListener('click', () => { audio.ui(); closeAlbum(); });
+    el.albumShade.addEventListener('click', closeAlbum);
+
+    el.retryBtn.addEventListener('click', retry);
+    el.finishBtn.addEventListener('click', () => {
+      audio.ui();
+      finishGame();
+    });
+
+    el.rotateContinue.addEventListener('click', () => {
+      rotatingDismissed = true;
+      updateRotateNotice();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        state.holding = false;
+        audio.setReel(false);
+      }
+    });
+
+    el.resultScreen.addEventListener('pointerdown', e => e.stopPropagation());
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Boot
+   * ------------------------------------------------------------------ */
+  function boot() {
+    syncMuteUi();
+    audio.setMuted(muted);
+    updateBaitUi();
+    updateCollectionUi();
+    scaleStage();
+    bindEvents();
+  window.__xiaojiFishing = { finish: () => finishGame(), caught: () => state.sessionCaught.length };
+    requestAnimationFrame(loop);
+  }
+
+  window.FishingGame = {
+    start: startGame,
+    finish: finishGame,
+    getState: function () {
+      return {
+        phase: state.phase,
+        bait: state.bait,
+        tension: Math.round(state.tension * 10) / 10,
+        progress: Math.round(state.progress * 1000) / 1000,
+        timeLeft: Math.round(state.timeLeft * 10) / 10,
+        holding: state.holding,
+        pulling: state.pulling,
+        safeLow: state.safeLow,
+        safeHigh: state.safeHigh
+      };
+    },
+    getCollection: publicCollection,
+    resetProgress: function () {
+      collection = {};
+      saveCollection();
+      updateCollectionUi();
+    }
+  };
+
+  boot();
+})();
+
+</script>
+
+<div id="sessionHud" class="session-hud">
+  <span class="session-hud__label">本局</span>
+  <b id="sessionCount">0</b>
+  <span class="session-hud__goal">/ <i id="sessionGoal">3</i> 条</span>
+</div>
+<div id="goalPanel" class="goal-panel hidden">
+  <div class="goal-card">
+    <p class="goal-kicker">够一篓了</p>
+    <h3 class="goal-title">已经钓到 <b id="goalCount">3</b> 条</h3>
+    <p class="goal-lead">想收竿回去，还是再坐一会儿？</p>
+    <div class="goal-actions">
+      <button id="goalMore" type="button">再钓一会儿</button>
+      <button id="goalDone" type="button">收竿回去</button>
+    </div>
+  </div>
+</div>
+<style>
+.session-hud{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;
+  display:flex;align-items:baseline;gap:6px;padding:6px 14px;border-radius:999px;
+  background:rgba(18,14,10,.62);border:1px solid rgba(255,214,150,.28);
+  font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif;font-size:12px;letter-spacing:.08em;
+  color:rgba(255,236,208,.85);backdrop-filter:blur(6px)}
+.session-hud b{font-size:16px;color:#ffe1a8;font-weight:600}
+.session-hud__goal{color:rgba(255,236,208,.55)}
+.session-hud__goal i{font-style:normal}
+.goal-panel{position:fixed;inset:0;z-index:70;display:grid;place-items:center;
+  background:rgba(6,6,10,.72);backdrop-filter:blur(3px)}
+.goal-panel.hidden{display:none}
+.goal-card{width:min(420px,84vw);padding:22px 24px;border-radius:16px;text-align:center;
+  background:linear-gradient(180deg,rgba(40,34,28,.97),rgba(24,20,17,.97));
+  border:1px solid rgba(255,214,150,.24);box-shadow:0 18px 50px rgba(0,0,0,.55);
+  color:#f6efe2;font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif}
+.goal-kicker{margin:0 0 6px;font-size:11px;letter-spacing:.18em;color:rgba(255,214,150,.75)}
+.goal-title{margin:0 0 8px;font-size:20px;font-weight:500}
+.goal-title b{color:#ffe1a8}
+.goal-lead{margin:0 0 16px;font-size:12.5px;color:rgba(246,239,226,.65)}
+.goal-actions{display:flex;gap:10px;justify-content:center}
+.goal-actions button{flex:1;padding:10px 0;border-radius:10px;font-size:13px;cursor:pointer;
+  border:1px solid rgba(255,214,150,.28);background:rgba(255,236,208,.06);color:#f0e6d6;
+  transition:background .2s,transform .1s}
+.goal-actions button:hover{background:rgba(255,236,208,.14)}
+.goal-actions button:active{transform:scale(.98)}
+#goalDone{background:linear-gradient(180deg,#f4c46a,#e0a345);color:#2a1f10;border-color:transparent;font-weight:600}
+</style>
+</body>
+</html>
