@@ -7,7 +7,6 @@
 
 - 正式版本：**1.0.0**
 - 技术栈：React 19 + TypeScript + Vite 6 + Three.js；桌面版用 Electron 打包
-- 开发记录与踩坑说明见 [`PROJECT_NOTES.md`](PROJECT_NOTES.md)
 - 剧情文本见 `aiart剧本-定稿版.docx`（约定：台词逐字照剧本，不能改写）
 
 ---
@@ -135,7 +134,6 @@ npm run pack
 
 - 应用图标：`electron/icon.ico`（由 `scripts/_make_icon.py`、`_make_icon_bg2.py` 生成）
 - 打包配置在 `package.json` 的 `build` 段（`electronDist` 指向本地 Electron，避免重复下载）
-- 目前**没有代码签名**，Windows 可能提示「未知发布者」；正式对外发行建议补证书
 
 ---
 
