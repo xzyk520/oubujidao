@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState } from 'react'
 import { sound } from '../audio'
+import { MiniResult } from './MiniResult'
 
 /* 4.4 UNO（简化版）
    回合制：你 → 同事A → 同事B → 同事C → 你……
@@ -48,7 +49,7 @@ function deal() {
 
 const fits = (c: Card, top: Card) => c.color === top.color || c.num === top.num
 
-export function Uno({ onDone }: { onDone: () => void }) {
+export function Uno({ onDone, onRestart }: { onDone: () => void; onRestart: () => void }) {
   const [start] = useState(deal)
   const pileRef = useRef(start.pile)
 
@@ -102,9 +103,6 @@ export function Uno({ onDone }: { onDone: () => void }) {
     fired.current = true
     setMsg(winner === 0 ? '你先出完了！' : `${NAMES[winner]} 先出完了`)
     sound.play(winner === 0 ? 'chime' : 'soft')
-    const t = window.setTimeout(onDone, 1400)
-    return () => window.clearTimeout(t)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [winner])
 
   const play = (i: number) => {
@@ -141,11 +139,11 @@ export function Uno({ onDone }: { onDone: () => void }) {
       <div className="game__veil" />
 
       <div className="uno">
-        <p className="uno__turn">
+        <p className="uno__turn" data-paper-hud="hint">
           {winner !== null ? '本局结束' : turn === 0 ? '● 轮到你' : `等待 ${NAMES[turn]}`}
         </p>
 
-        <div className="uno__rivals">
+        <div className="uno__rivals" data-paper-hud="hint">
           {rivalHands.map((h, i) => (
             <span key={i} className={`uno__rival${turn === i + 1 ? ' is-turn' : ''}`}>
               {NAMES[i + 1]} · {h.length} 张
@@ -159,10 +157,10 @@ export function Uno({ onDone }: { onDone: () => void }) {
           </div>
         </div>
 
-        <p className="uno__msg">{msg}</p>
+        <p className="uno__msg" data-paper-hud="hint">{msg}</p>
 
         {turn === 0 && winner === null && (
-          <button type="button" className="uno__draw" onClick={anyPlayable ? undefined : drawCard}>
+          <button type="button" className="uno__draw" data-paper-hud="pill" onClick={anyPlayable ? undefined : drawCard}>
             {anyPlayable ? '手上有能出的牌' : '抽一张'}
           </button>
         )}
@@ -182,9 +180,12 @@ export function Uno({ onDone }: { onDone: () => void }) {
         </div>
       </div>
 
-      <p className="game__hint">同色或同数字就能出 · 出不了的牌是暗的 · 先出完的人赢</p>
+      <p className="game__hint" data-paper-hud="hint">同色或同数字就能出 · 出不了的牌是暗的 · 先出完的人赢</p>
       {winner !== null && (
-        <div className="game__done">{winner === 0 ? '你赢了' : `${NAMES[winner]} 赢了`}</div>
+        <MiniResult game="uno"
+          stats={[winner === 0 ? '你赢了' : `${NAMES[winner]} 赢了`, `剩余手牌 ${myHand.length} 张`]}
+          onReplay={onRestart} onContinue={onDone}
+        />
       )}
     </div>
   )

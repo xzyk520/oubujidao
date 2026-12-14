@@ -1,258 +1,1807 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Night Market Food Run</title>
 <style>
-:root{--bg:#f4efe6;--card:#fffaf0;--ink:#2a2118;--mute:#7a6a58;--line:#e2d6c3;--acc:#d9482b;--ok:#2e9e5b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15101d;--card:#211a2e;--ink:#f3ead9;--mute:#a899b8;--line:#3a2f4d;--acc:#ff7a4d;--ok:#5fd68f}}
-:root[data-theme="dark"]{--bg:#15101d;--card:#211a2e;--ink:#f3ead9;--mute:#a899b8;--line:#3a2f4d;--acc:#ff7a4d;--ok:#5fd68f}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;overflow-y:auto;background:#0b0810;color:var(--ink);font:15px/1.5 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
-#app{max-width:100%;margin:0 auto;padding:10px 12px}
-.hud{display:flex;gap:10px;justify-content:space-between;margin-bottom:8px;font-weight:600}
-.hud span{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 12px}
-#stage{position:relative}
-canvas{width:100%;height:auto;max-height:44vh;display:block;border-radius:14px;touch-action:none;background:#1b1530;object-fit:contain;margin:0 auto}
-#panel{position:absolute;top:10px;right:10px;width:min(300px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
-button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.card h3{margin:0 0 6px;font-size:15px}
-.line.done{text-decoration:line-through;color:var(--mute)}
-.bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin:4px 0}
-.bar i{display:block;height:100%}
-#msg{min-height:24px;color:var(--mute);margin-top:8px}
-#ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,6,20,.82);border-radius:14px;text-align:center;padding:20px;color:#f3ead9}
-#ov div{max-width:470px}
-#ov p{margin:8px 0;text-align:left}
-<style>
-/* —— 游戏内布局重排：左边场景，右边订单/背包，可滚动 —— */
-body{overflow:hidden}
-#app{
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 330px;
-  grid-template-rows:auto minmax(0,1fr) auto;
-  gap:8px 12px;
-  height:100vh;
-  max-width:none;
-  padding:10px 14px;
-  box-sizing:border-box;
-}
-.hud{grid-column:1/-1;grid-row:1;margin:0}
-#stage{grid-column:1;grid-row:2;min-height:0;display:flex;align-items:center;justify-content:center}
-canvas{max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain}
-#msg{grid-column:1;grid-row:3;margin:0;font-size:13px;min-height:18px}
-.grid{
-  grid-column:2;
-  grid-row:2/4;
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-  margin:0;
-  min-height:0;
-}
-.card{
-  flex:1 1 0;
-  min-height:0;
-  overflow-y:auto;
-  scrollbar-width:thin;
-}
-.card h3{position:sticky;top:0;background:var(--card);padding-bottom:4px;margin:0 0 4px}
-#panel{max-height:calc(100% - 16px)}
-</style></style>
-<style>
-/* —— 游戏内布局重排：左边场景，右边订单/背包，可滚动 —— */
-body{overflow:hidden}
-#app{
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 330px;
-  grid-template-rows:auto minmax(0,1fr) auto;
-  gap:8px 12px;
-  height:100vh;
-  max-width:none;
-  padding:10px 14px;
-  box-sizing:border-box;
-}
-.hud{grid-column:1/-1;grid-row:1;margin:0}
-#stage{grid-column:1;grid-row:2;min-height:0;display:flex;align-items:center;justify-content:center}
-canvas{max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain}
-#msg{grid-column:1;grid-row:3;margin:0;font-size:13px;min-height:18px}
-.grid{
-  grid-column:2;
-  grid-row:2/4;
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-  margin:0;
-  min-height:0;
-}
-.card{
-  flex:1 1 0;
-  min-height:0;
-  overflow-y:auto;
-  scrollbar-width:thin;
-}
-.card h3{position:sticky;top:0;background:var(--card);padding-bottom:4px;margin:0 0 4px}
-#panel{max-height:calc(100% - 16px)}
-</style></head>
+  @font-face{font-family:"Game Sans";src:url("/minigames/fonts/noto-sans-sc.woff2") format("woff2");font-weight:100 900;font-display:swap}
+  @font-face{font-family:"Game Serif";src:url("/minigames/fonts/noto-serif-sc.woff2") format("woff2");font-weight:100 900;font-display:swap}
+  :root{
+    --paper:#f6e8ce; --paper-2:#f1e0c2; --ink:#3f2e22; --muted:#7d6248;
+    --line:#d8c3a0; --accent:#a96a45; --green:#7e8e63; --red:#b5513f;
+    --sans:"Game Sans","PingFang SC","Microsoft YaHei",sans-serif;
+    --serif:"Game Serif","Noto Serif SC","Songti SC",serif;
+  }
+  *{box-sizing:border-box}
+  html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#0b0d0f}
+  body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;user-select:none}
+  #app{position:fixed;inset:0;background:#0b0d0f;overflow:hidden}
+  #stage{
+    position:absolute;left:50%;top:50%;width:1440px;height:810px;
+    transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center;    background:#1a1714;overflow:hidden;
+  }
+  #cv{display:block;width:1440px;height:810px}
+  #stage.loading #side,#stage.loading #hud{display:none}
+  #hud{position:absolute;inset:0;pointer-events:none;z-index:5}
+  .paper{
+    background:linear-gradient(180deg,rgba(249,238,218,.94),rgba(243,227,201,.88));
+    border:1px solid rgba(120,92,60,.28);
+    border-radius:16px;
+    box-shadow:0 12px 32px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.55);
+    backdrop-filter:blur(12px) saturate(.9);
+    -webkit-backdrop-filter:blur(12px) saturate(.9);
+  }
+  .hud-top{position:absolute;left:14px;right:14px;top:12px;display:grid;grid-template-columns:190px 1fr 190px;gap:10px;align-items:start}
+  .status{padding:10px 12px 9px}
+  .kicker{font-size:10px;letter-spacing:.16em;color:var(--muted);font-weight:700}
+  .timer{font-size:30px;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums;margin-top:3px}
+  .timer.warn{color:var(--red)}
+  .status-row{display:flex;justify-content:space-between;margin-top:5px;font-size:10px;color:var(--muted);letter-spacing:.06em}
+  .status-row b{color:var(--ink);font-weight:700}
+
+  .orders{display:flex;gap:6px;justify-content:center;min-width:0;overflow:hidden}
+  .ticket{
+    width:148px;min-width:0;padding:7px 9px 6px;border-radius:13px;
+    background:linear-gradient(180deg,rgba(249,238,218,.93),rgba(243,227,201,.86));
+    border:1px solid rgba(120,92,60,.24);
+    box-shadow:0 8px 20px rgba(0,0,0,.16);
+    color:var(--ink);position:relative;
+  }
+  .ticket.is-done{opacity:.42}
+  .ticket.is-done::after{content:"✓";position:absolute;right:8px;top:6px;color:var(--green);font-weight:800}
+  .tk-top{display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:.08em;color:var(--muted)}
+  .tk-top b{color:var(--accent);font-size:10px}
+  .tk-main{display:flex;align-items:center;gap:6px;margin-top:4px}
+  .tk-main img{width:30px;height:30px;object-fit:contain;flex:none}
+  .tk-name{font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tk-meta{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tk-state{position:absolute;left:9px;bottom:4px;font-size:8px;color:var(--accent);letter-spacing:.06em}
+
+  .bag-card{padding:9px 10px}
+  .bag-head{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.1em;color:var(--muted)}
+  .bag-head b{color:var(--ink)}
+  .bag{display:flex;gap:5px;margin-top:6px}
+  .slot{width:38px;height:38px;border-radius:9px;border:1px dashed rgba(120,92,60,.28);display:grid;place-items:center;background:rgba(255,255,255,.14)}
+  .slot img{width:32px;height:32px;object-fit:contain}
+  .slot.empty::after{content:"";width:8px;height:8px;border-radius:50%;background:rgba(120,92,60,.18)}
+
+  #prompt{
+    position:absolute;left:0;top:0;transform:translate(-50%,-100%);
+    padding:7px 13px;border-radius:12px;font-size:13px;letter-spacing:.04em;
+    color:var(--ink);background:rgba(246,232,206,.94);border:1px solid rgba(120,92,60,.26);
+    box-shadow:0 8px 24px rgba(0,0,0,.18);display:none;white-space:nowrap;
+  }
+  #prompt kbd{font:inherit;font-size:11px;padding:2px 5px;border-radius:4px;background:rgba(120,92,60,.12);border:1px solid rgba(120,92,60,.24);margin-right:5px}
+  #prompt .sub{color:var(--muted);font-size:11px;margin-left:6px}
+  #redTag{
+    position:absolute;left:560px;top:14px;bottom:auto;transform:translateX(-50%);
+    z-index:14;display:none;white-space:nowrap;text-align:center;pointer-events:none;
+    padding:11px 22px;border-radius:16px;font-size:18px;font-weight:900;color:#fff3dc;
+    background:#7d332a;border:2px solid #e5b86e;letter-spacing:.04em;
+    box-shadow:0 0 0 4px rgba(125,51,42,.14),0 14px 30px rgba(0,0,0,.30);
+  }
+  #redTag::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffd37c;margin-right:8px;vertical-align:1px;box-shadow:0 0 10px rgba(255,211,124,.8)}
+  #redTag.show{display:block}
+  #redTag.event{background:#68241d;border-color:#ffd37c;animation:alertPulse 1.05s ease-in-out infinite alternate}
+  #redTag.hit{background:#a43a2a;border-color:#fff1cb;animation:alertShake .18s linear infinite}
+  @keyframes alertPulse{
+    from{transform:translateX(-50%) scale(1);box-shadow:0 0 0 4px rgba(125,51,42,.14),0 14px 30px rgba(0,0,0,.30)}
+    to{transform:translateX(-50%) scale(1.035);box-shadow:0 0 0 7px rgba(255,211,124,.18),0 16px 34px rgba(0,0,0,.34)}
+  }
+  @keyframes alertShake{
+    0%{transform:translateX(-52%)}
+    50%{transform:translateX(-48%)}
+    100%{transform:translateX(-52%)}
+  }
+
+  #menu{
+    position:absolute;left:50%;bottom:20px;transform:translateX(-50%);
+    width:520px;padding:15px 17px 14px;z-index:20;pointer-events:auto;display:none;
+  }
+  #menu:not(.hidden){display:block}
+  .menu-head{display:flex;align-items:baseline;justify-content:space-between}
+  .menu-title{font-family:var(--serif);font-size:23px;font-weight:700}
+  .menu-sub{font-size:11px;color:var(--muted);letter-spacing:.06em;margin-top:2px}
+  .menu-close{border:0;background:transparent;color:var(--muted);font-size:20px;cursor:pointer;padding:0 4px}
+  .menu-items{display:flex;gap:8px;margin-top:12px}
+  .dish-btn{
+    flex:1;display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;
+    border:1px solid rgba(120,92,60,.20);background:rgba(255,255,255,.16);
+    color:var(--ink);cursor:pointer;text-align:left;font:inherit;
+  }
+  .dish-btn.selected{border-color:rgba(169,106,69,.65);background:rgba(169,106,69,.10);box-shadow:inset 0 0 0 1px rgba(169,106,69,.18)}
+  .dish-btn img{width:42px;height:42px;object-fit:contain}
+  .dish-btn b{display:block;font-size:14px}
+  .dish-btn span{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+  .opt-row{display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .opt-row label{font-size:10px;color:var(--muted);letter-spacing:.06em;margin-right:2px}
+  .opt-btn{border:1px solid rgba(120,92,60,.20);background:rgba(255,255,255,.15);color:var(--ink);border-radius:8px;padding:4px 8px;font:inherit;font-size:11px;cursor:pointer}
+  .opt-btn.on{background:rgba(169,106,69,.14);border-color:rgba(169,106,69,.55);color:var(--accent)}
+  .menu-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+  .menu-hint{font-size:10px;color:var(--muted)}
+  .menu-actions{display:flex;gap:7px;align-items:center}
+  .batch-btn{display:none;border:1px solid rgba(120,92,60,.30);border-radius:10px;padding:9px 13px;background:rgba(255,255,255,.18);color:var(--accent);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .confirm{border:0;border-radius:10px;padding:9px 18px;background:#8b6a4a;color:#fff6e8;font:inherit;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(80,54,32,.22)}
+  .confirm:disabled{opacity:.45;cursor:default}
+
+  #queuePanel{
+    position:absolute;left:50%;bottom:120px;transform:translateX(-50%);
+    width:300px;padding:11px 14px;display:none;z-index:18;
+  }
+  .q-head{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);letter-spacing:.06em}
+  .q-name{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--ink);margin-top:2px}
+  .q-bar{height:4px;border-radius:2px;background:rgba(120,92,60,.16);overflow:hidden;margin-top:8px}
+  .q-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c98a4f,#e0b06b)}
+  .q-note{font-size:10.5px;color:var(--muted);margin-top:5px}
+
+  #result{position:absolute;inset:0;z-index:40;display:none;place-items:center;background:rgba(10,8,6,.45);backdrop-filter:blur(8px);pointer-events:auto}
+  .result-card{width:440px;padding:24px;text-align:center}
+  .result-kicker{font-size:11px;letter-spacing:.18em;color:var(--accent);font-weight:700}
+  .result-title{font-family:var(--serif);font-size:38px;font-weight:700;margin:8px 0 4px}
+  .result-sub{font-size:13px;color:var(--muted);line-height:1.7}
+  .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}
+  .result-grid div{padding:8px 4px;border-radius:10px;background:rgba(120,92,60,.06)}
+  .result-grid b{display:block;font-size:20px;color:var(--ink)}
+  .result-grid span{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+  .result-actions{display:flex;gap:9px;justify-content:center}
+  .result-actions button{font:inherit;font-size:13px;border-radius:10px;padding:9px 17px;cursor:pointer;border:1px solid rgba(120,92,60,.24);background:rgba(255,255,255,.2);color:var(--ink)}
+  .result-actions .primary{background:#8b6a4a;color:#fff6e8;border:0}
+  .hidden{display:none !important}
+
+  /* 4.5 layout: 1120 game + 320 order page */
+  #cv{width:1120px;height:810px}
+  #prompt{left:560px}
+  #menu{left:560px}
+  #queuePanel{left:560px}
+  #side{
+    position:absolute;left:1120px;top:0;width:320px;height:810px;z-index:4;
+    padding:52px 16px 18px;display:flex;flex-direction:column;
+    background:
+      linear-gradient(180deg,rgba(250,240,221,.97),rgba(241,226,203,.97)),
+      repeating-linear-gradient(0deg,rgba(120,92,60,.035) 0 1px,transparent 1px 5px);
+    border-left:1px solid rgba(94,70,47,.32);
+    box-shadow:-12px 0 34px rgba(12,8,5,.26), inset 1px 0 0 rgba(255,255,255,.55);
+  }
+  #side::before{
+    content:"";position:absolute;left:9px;top:0;bottom:0;width:1px;
+    background:repeating-linear-gradient(180deg,rgba(120,92,60,.25) 0 6px,transparent 6px 13px);
+    pointer-events:none;
+  }
+  #side .kicker{font-size:11.5px;letter-spacing:.18em;margin-top:10px}
+  #side .timer{font-size:44px;margin-top:13px}
+  #side .status-row{font-size:12px;margin-top:10px}
+  .side-head{padding:2px 2px 16px;border-bottom:1px solid rgba(120,92,60,.20)}
+  .side-label{display:flex;align-items:baseline;justify-content:space-between;margin:16px 2px 7px}
+  .side-label b{font-family:var(--serif);font-size:21px}
+  .side-label span{font-size:11px;color:var(--muted);letter-spacing:.08em}
+  #side .orders{display:flex;flex-direction:column;gap:5px;justify-content:flex-start;overflow:visible;flex:none}
+  #side .ticket{
+    position:relative;width:100%;height:80px;min-height:80px;padding:8px 10px 6px;border-radius:12px;
+  }
+  #side .tk-cool{position:absolute;right:10px;bottom:4px;font-size:11.5px;font-weight:700;color:#7d5638;display:none}
+  #side .tk-cool.show{display:block}
+  #side .tk-cool.hot{color:#b5513f}
+  #side .combo-ticket{
+    background:linear-gradient(90deg,var(--ca) 0 50%,var(--cb) 50% 100%);
+    padding:8px 10px 6px;overflow:hidden;
+  }
+  #side .combo-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+  #side .combo-col{position:relative;min-width:0;padding-bottom:11px}
+  #side .combo-col .tk-name{font-size:14px;line-height:1.15}
+  #side .combo-col .tk-meta{font-size:9.5px;margin-top:1px}
+  #side .combo-col .tk-cool{left:0;right:auto;bottom:0;font-size:9.5px}
+  #side .tk-right{display:flex;align-items:center;gap:4px}
+  #side .tk-flag{font-style:normal;font-size:8.5px;font-weight:700;line-height:1;padding:3px 4px;border-radius:4px;white-space:nowrap}
+  #side .tk-flag.urgent{color:#9b3d2f;background:rgba(181,81,63,.14)}
+  #side .tk-flag.combo{color:#557245;background:rgba(111,128,90,.16)}
+  #side .ticket.status-pending{
+    background:linear-gradient(180deg,rgba(236,221,197,.98),rgba(226,209,181,.96));
+    border-color:rgba(150,112,76,.30);
+  }
+  #side .ticket.status-cooking{
+    background:linear-gradient(180deg,rgba(224,190,136,.98),rgba(207,168,108,.97));
+    border-color:rgba(151,106,55,.55);
+  }
+  #side .ticket.status-ready{
+    background:linear-gradient(180deg,rgba(191,208,159,.98),rgba(169,190,132,.97));
+    border-color:rgba(95,116,73,.52);
+  }
+  #side .ticket.status-carried{
+    background:linear-gradient(180deg,rgba(177,194,198,.98),rgba(157,177,182,.97));
+    border-color:rgba(79,106,111,.50);
+  }
+  #side .ticket.status-done{
+    background:linear-gradient(180deg,rgba(214,201,180,.90),rgba(201,186,163,.88));
+    border-color:rgba(120,92,60,.28);
+  }
+  #statusLegend{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;
+    margin:0 2px 5px;padding:6px 8px;border-radius:8px;
+    background:rgba(120,92,60,.10);color:#5b4634;font-size:10.5px;font-weight:600;line-height:1.25;
+  }
+  #statusLegend span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+  #statusLegend i{width:10px;height:10px;border-radius:2px;display:inline-block;border:1px solid rgba(90,68,46,.24)}
+  .lg-pending{background:#ead9bf}
+  .lg-cooking{background:#d2a568}
+  .lg-ready{background:#abc188}
+  .lg-carried{background:#a5b9bd}
+  .lg-done{background:#c6b7a1}
+  #side .tk-top{font-size:12.5px}
+  #side .tk-top b{display:inline-block;min-width:24px;text-align:center;font-size:17px;line-height:1.05;padding:2px 7px;border-radius:6px;background:rgba(169,106,69,.14)}
+  #side .tk-main{gap:8px;margin-top:4px}
+  #side .tk-main img{width:38px;height:38px}
+  #side .tk-name{font-size:15.5px}
+  #side .tk-meta{font-size:11.5px}
+  #side .tk-combo-list{display:flex;flex-direction:column;gap:1px;min-width:0}
+  #side .tk-combo-row{display:flex;align-items:baseline;gap:5px;white-space:nowrap;min-width:0}
+  #side .tk-combo-row b{font-size:14.5px;line-height:1.15}
+  #side .tk-combo-row span{font-size:9.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+  #side .tk-state{left:10px;bottom:5px;font-size:9px}
+  .side-spacer{flex:1}
+  #side .bag-card{padding:0;margin-top:8px;border-top:1px solid rgba(120,92,60,.20);padding-top:9px}
+  #side .bag-head{font-size:11.5px}
+  #side .bag{gap:8px;margin-top:7px}
+  #side .slot{width:48px;height:48px;border-radius:11px;background:rgba(255,255,255,.20);position:relative}
+  #side .slot .cool{position:absolute;right:2px;bottom:1px;font-size:8px;font-weight:700;color:#6f805a;background:rgba(246,238,218,.82);border-radius:4px;padding:0 3px;line-height:1.4}
+  #side .slot .cool.hot{color:#b5513f}
+  #side .slot img{width:42px;height:42px}
+  .side-foot{margin-top:12px;font-size:9px;color:var(--muted);letter-spacing:.05em;text-align:center}
+
+  /* Opening route annotations over the real scene */
+  #intro{
+    position:absolute;inset:0 320px 0 0;z-index:30;display:flex;align-items:flex-end;justify-content:flex-start;
+    padding:0 0 14px 18px;background:transparent;pointer-events:auto;
+  }
+  #intro.hidden{display:none !important}
+  .intro-bar{
+    width:800px;padding:10px 14px;display:flex;align-items:center;gap:12px;
+    border-radius:16px;border:1px solid rgba(120,92,60,.36);
+    background:linear-gradient(180deg,rgba(249,238,218,.94),rgba(240,224,199,.90));
+    box-shadow:0 18px 46px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.65);
+  }
+  .intro-bar-title{font-family:var(--serif);font-size:20px;font-weight:700;white-space:nowrap}
+  .intro-bar-title span{display:block;font-family:var(--sans);font-size:9px;color:var(--muted);letter-spacing:.1em;font-weight:400;margin-top:2px}
+  .intro-bar-copy{flex:1;font-size:11px;line-height:1.55;color:var(--muted)}
+  .intro-bar-copy b{color:var(--accent)}
+  #startBtn{border:0;border-radius:11px;padding:9px 18px;background:#8b6a4a;color:#fff7e9;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(80,54,32,.25);white-space:nowrap}
+
+
+</style>
+<script>
+  if (window.parent !== window) document.documentElement.classList.add('story-embedded');
+</script>
+<style>.story-embedded #intro { display: none !important; }</style>
+<script src="/minigames/story-start.js"></script>
+<link rel="stylesheet" href="/minigames/paper-hud.css">
+</head>
 <body>
 <div id="app">
-<div class="hud"><span>⏱ <b id="t">3:00</b></span><span>送达 <b id="pg">0/0</b></span><span>得分 <b id="sc">0</b></span></div>
-<div id="stage"><canvas id="cv" width="900" height="520"></canvas><div id="panel"></div><div id="ov"></div></div>
-<div id="msg"></div>
-<div class="grid"><div class="card"><h3>📱 手机订单</h3><div id="ph"></div></div><div class="card"><h3>🛍️ 背包（点一下丢掉）</h3><div class="row" id="bag"></div></div></div>
+  <div id="stage" class="loading">
+    <canvas id="cv" width="1120" height="810"></canvas>
+    <div id="hud">
+      <div data-paper-hud="pill" id="prompt"></div>
+      <div data-paper-hud="pill" id="redTag">红街 · 人群拥挤 · 减速</div>
+      <section data-paper-hud="" class="paper hidden" id="menu">
+        <div class="menu-head">
+          <div><div class="menu-title" id="menuTitle">烤串摊</div><div class="menu-sub">选择朋友点的东西</div></div>
+          <button class="menu-close" id="menuClose" type="button">×</button>
+        </div>
+        <div class="menu-items" id="menuItems"></div>
+        <div class="opt-row" id="qtyRow"><label>份数</label></div>
+        <div class="opt-row" id="sugarRow"></div>
+        <div class="opt-row" id="iceRow"></div>
+        <div class="menu-foot"><span class="menu-hint" id="menuHint">点错会浪费时间</span><div class="menu-actions"><button class="batch-btn" id="batchBtn" type="button">一起下两单</button><button class="confirm" id="confirmBtn" type="button">确认下单</button></div></div>
+      </section>
+      <section data-paper-hud="" class="paper" id="queuePanel">
+        <div class="q-head"><span>排队中</span><span id="qCount">前面 2 人</span></div>
+        <div class="q-name" id="qName">烤串摊</div>
+        <div class="q-bar"><i id="qBar"></i></div>
+        <div class="q-note">排队不能离开，取餐等待可以离开</div>
+      </section>
+      <section id="result">
+        <div class="paper result-card">
+          <div class="result-kicker" id="resKicker">时间到</div>
+          <div class="result-title" id="resTitle">还差几单</div>
+          <div class="result-sub" id="resSub"></div>
+          <div class="result-grid">
+            <div><b id="resDone">0/5</b><span>完成</span></div>
+            <div><b id="resLeft">0</b><span>剩余秒数</span></div>
+            <div><b id="resBad">0</b><span>点错</span></div>
+          </div>
+          <div class="result-actions"><button id="retryBtn" type="button">再来一局</button><button class="primary" id="continueBtn" type="button">继续</button></div>
+        </div>
+      </section>
+    </div>
+    <aside data-paper-hud="edge" id="side">
+      <div class="side-head">
+        <div class="kicker">NIGHT MARKET · 夜市跑腿</div>
+        <div class="timer" id="timer">2:00</div>
+        <div class="status-row"><span>完成 <b id="done">0 / 5</b></span><span>点错 <b id="bad">0</b></span></div>
+      </div>
+      <div class="side-label"><b>今晚订单</b><span>5 单 · 4 个朋友</span></div>
+      <div id="statusLegend">
+        <span><i class="lg-pending"></i>待点单</span>
+        <span><i class="lg-cooking"></i>制作中</span>
+        <span><i class="lg-ready"></i>可取餐</span>
+        <span><i class="lg-carried"></i>背包中</span>
+        <span><i class="lg-done"></i>已送达</span>
+      </div>
+      <div class="orders" id="orders"></div>
+      <div class="side-spacer"></div>
+      <section class="bag-card">
+        <div class="bag-head"><span>背包</span><b><span id="bagCount">0</span> / 4</b></div>
+        <div class="bag" id="bag"></div>
+      </section>
+    </aside>
+    <section id="intro" class="hidden">
+      <div class="intro-bar">
+        <div class="intro-bar-title">游戏规则<span>虚线 = 可走 · 红点 = 拥挤 · 箭头 = 店铺朝向</span></div>
+        <div class="intro-bar-copy">
+          左、中、右三条纵向路都能走；<b>红街人多会减速</b>，外侧和竖街人少更快。
+          A 朝顶部外街，B 朝红街，C 朝红街，D 朝底部外街；交货回左下休息区。
+          <b>先规划路线，否则可能来不及送完。</b>
+        </div>
+        <button id="startBtn" type="button">开始跑单</button>
+      </div>
+    </section>
+  </div>
 </div>
 <script>
-const $=s=>document.querySelector(s);
-const cv=$('#cv'),g=cv.getContext('2d'),W=900,H=520,LIMIT=180;
-const SUG=['全糖','半糖','无糖'],ICE=['正常冰','少冰','去冰'];
-const ST=[
-{id:'grill',name:'烤串摊',e:'🍢',x:130,y:120,c:'#e0612f',it:[['烤鸡翅','🍗',9,30],['烤玉米','🌽',7,36],['烤鱿鱼','🦑',11,26],['羊肉串','🍢',7,28,'q']]},
-{id:'fry',name:'炸物摊',e:'🍟',x:400,y:110,c:'#c99410',it:[['炸鸡块','🍗',8,24,'q'],['薯条','🍟',6,22],['炸鸡排','🥩',10,26]]},
-{id:'drink',name:'饮料摊',e:'🧋',x:670,y:120,c:'#2f8fa5',it:[['奶茶','🧋',5,0,'d'],['柠檬茶','🍋',4,0,'d'],['果汁','🧃',4,0,'d']]},
-{id:'sweet',name:'甜品摊',e:'🍦',x:775,y:400,c:'#c9508a',it:[['冰淇淋','🍦',3,18],['糖葫芦','🍡',4,0,'q'],['鸡蛋仔','🧇',8,28]]}
-];
-const ALL=[];ST.forEach(s=>s.it.forEach(a=>ALL.push({n:a[0],e:a[1],cook:a[2],cool:a[3],f:a[4]||''})));
-const info=n=>ALL.find(a=>a.n===n),stOf=id=>ST.find(s=>s.id===id);
-const R=(a,b)=>a+Math.random()*(b-a),pk=a=>a[Math.floor(Math.random()*a.length)];
-const key=o=>[o.n,o.qty,o.s,o.i].join('|');
-const desc=o=>{const a=info(o.n);return a.e+' '+o.n+(o.qty>1?' ×'+o.qty:'')+(a.f==='d'?'（'+o.s+'·'+o.i+'）':'')};
-const tmp=t=>t.cool?Math.max(0,Math.min(1,1-(S.el-t.ready)/t.cool)):1;
-const near=s=>Math.hypot(S.px-s.x,S.py-s.y)<125;
-const nearRest=()=>Math.hypot(S.px-110,S.py-420)<125;
-let S;
-function say(m){S.msg=m}
-function newGame(){
-const names=['阿杰','小林','莉莉','老王'],cnt=[2,2,2,1].sort(()=>Math.random()-.5),orders=[];
-names.forEach((w,k)=>{const used=[];for(let j=0;j<cnt[k];j++){let a;do a=pk(ALL);while(used.includes(a.n));used.push(a.n);
-orders.push({w,n:a.n,qty:a.f==='q'?pk([1,2,2,3,4]):1,s:a.f==='d'?pk(SUG):'',i:a.f==='d'?pk(ICE):'',done:false})}});
-S={el:0,run:true,orders,bag:[],tk:{},qe:{},score:0,bad:0,px:450,py:400,tg:null,pend:null,open:null,sel:null,k:{},uid:1,nq:14,msg:'先看看手机上的订单，再决定去哪个摊位。'};
-ST.forEach(s=>{S.tk[s.id]=[];S.qe[s.id]=R(0,8)});
-$('#ov').style.display='none';$('#panel').style.display='none';ui()}
-function ov(t,h,b){const o=$('#ov');o.style.display='flex';o.innerHTML='<div><h2>'+t+'</h2>'+h+'<button class="on" data-a="start">'+b+'</button></div>'}
-function end(win){ try{parent.postMessage({type:'nm-done',win:!!win},'*')}catch(e){}
-S.run=false;const left=Math.max(0,Math.floor(LIMIT-S.el)),bonus=win?left*2:0;S.score+=bonus;
-const stars=win?1+(S.bad<=1?1:0)+(left>=40?1:0):0,done=S.orders.filter(l=>l.done).length;
-$('#panel').style.display='none';S.open=null;
-ov(win?'全部送到了':'时间到了','<p style="text-align:center;font-size:26px">'+('⭐'.repeat(stars)||'—')+'</p><p>送达 '+done+'/'+S.orders.length+'，点错 '+S.bad+' 次，剩余 '+left+' 秒</p><p>得分 '+S.score+(win?'（含时间奖励 '+bonus+'）':'')+'</p>','再来一局');ui()}
-function buy(){
-const sl=S.sel,st=stOf(S.open);if(!sl)return;
-const a=info(sl.n),o={n:sl.n,qty:a.f==='q'?sl.qty:1,s:a.f==='d'?sl.s:'',i:a.f==='d'?sl.i:''};
-const need=S.orders.filter(l=>!l.done).map(key);
-[...S.bag,...ST.flatMap(s=>S.tk[s.id])].map(key).forEach(k=>{const j=need.indexOf(k);if(j>-1)need.splice(j,1)});
-if(need.includes(key(o)))say('已下单：'+desc(o));else{S.bad++;say('订单里没有这一份，点错了。')}
-const ready=Math.max(S.el,S.qe[st.id])+a.cook+(o.qty-1)*1.5;S.qe[st.id]=ready;
-S.tk[st.id].push({...o,id:S.uid++,ready,cool:a.cool})}
-function take(id){
-const arr=S.tk[S.open],j=arr.findIndex(t=>t.id===id);if(j<0)return;const t=arr[j];
-if(t.ready>S.el)return;if(S.bag.length>=5){say('背包满了，先回休息区交货。');return}
-arr.splice(j,1);S.bag.push(t);say('取到了 '+desc(t))}
-function deliver(){
-S.orders.forEach(l=>{if(l.done)return;let b=-1,bt=-1;
-S.bag.forEach((t,j)=>{if(key(t)===key(l)&&tmp(t)>bt){b=j;bt=tmp(t)}});
-if(b<0)return;S.bag.splice(b,1);l.done=true;
-const p=Math.round(100*(bt>=.6?1:bt>=.3?.7:.4));S.score+=p;
-say(l.w+' 收到了 '+desc(l)+(bt<.3?'，已经凉了……':'')+'  +'+p)});
-if(S.orders.every(l=>l.done))end(true)}
-function hit(x,y){return ST.some(s=>Math.abs(x-s.x)<70&&Math.abs(y-s.y)<52)}
-function move(dx,dy){
-const nx=Math.min(880,Math.max(20,S.px+dx));if(!hit(nx,S.py))S.px=nx;
-const ny=Math.min(500,Math.max(170,S.py+dy));if(!hit(S.px,ny))S.py=ny}
-function update(dt){
-if(!S.run)return;
-S.el+=dt;
-if(S.el>=S.nq){S.nq+=14;const s=pk(ST);S.qe[s.id]=Math.max(S.qe[s.id],S.el)+R(3,7)}
-let vx=0,vy=0;const k=S.k;
-if(k.ArrowLeft||k.a)vx--;if(k.ArrowRight||k.d)vx++;if(k.ArrowUp||k.w)vy--;if(k.ArrowDown||k.s)vy++;
-if(vx||vy){S.tg=null;S.pend=null;const l=Math.hypot(vx,vy);vx/=l;vy/=l}
-else if(S.tg){const dx=S.tg.x-S.px,dy=S.tg.y-S.py,d=Math.hypot(dx,dy);
-if(d<10){S.tg=null;if(S.pend){openSt(S.pend);S.pend=null}}else{vx=dx/d;vy=dy/d}}
-move(vx*230*dt,vy*230*dt);
-if(S.open&&!near(stOf(S.open)))A.close();
-if(S.bag.length&&nearRest())deliver();
-if(S.run&&S.el>=LIMIT)end(false)}
-function openSt(id){S.open=id;S.sel=null;panelHTML()}
-function panelHTML(){
-const st=stOf(S.open),sl=S.sel,a=sl&&info(sl.n);
-const opts=(k,arr)=>'<div class="row">'+arr.map(v=>'<button class="'+(sl[k]==v?'on':'')+'" data-a="opt" data-k="'+k+'" data-v="'+v+'">'+v+(k==='qty'?' 份':'')+'</button>').join('')+'</div>';
-const p=$('#panel');p.style.display='block';
-p.innerHTML='<div class="row" style="justify-content:space-between;align-items:center"><b>'+st.e+' '+st.name+'</b><button data-a="close">关闭</button></div><div id="wait" style="color:var(--mute)"></div><div class="row">'
-+st.it.map(x=>'<button class="'+(sl&&sl.n===x[0]?'on':'')+'" data-a="sel" data-n="'+x[0]+'">'+x[1]+' '+x[0]+'</button>').join('')+'</div>'
-+(a?(a.f==='d'?opts('s',SUG)+opts('i',ICE):a.f==='q'?opts('qty',[1,2,3,4]):'')+'<button class="on" data-a="buy">下单，约 '+Math.round(a.cook+(a.f==='q'?(sl.qty-1)*1.5:0))+' 秒</button>':'')
-+'<h4 style="margin:12px 0 0">取餐口</h4><div id="tk"></div>';
-tk()}
-function tk(){
-if(!S.open)return;
-const st=stOf(S.open),w=Math.max(0,Math.ceil(S.qe[st.id]-S.el)),arr=S.tk[st.id];
-$('#wait').textContent=w?'前面在排队，大约还要 '+w+' 秒':'现在不用排队';
-$('#tk').innerHTML=arr.length?arr.map(t=>t.ready>S.el
-?'<div class="card" style="margin-top:6px">'+desc(t)+'<br><small>制作中，还要 '+Math.ceil(t.ready-S.el)+' 秒</small></div>'
-:'<div class="card" style="margin-top:6px">'+desc(t)+(t.cool?'<div class="bar"><i style="width:'+tmp(t)*100+'%;background:'+(tmp(t)>.6?'var(--ok)':tmp(t)>.3?'#e0a21b':'#d44')+'"></i></div>':'<br>')+'<button class="on" data-a="take" data-id="'+t.id+'">取餐</button></div>').join(''):'<small>还没有点单</small>'}
-function ui(){
-const left=Math.max(0,Math.ceil(LIMIT-S.el));
-$('#t').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');$('#t').style.color=left<=30?'#e0452b':'';
-$('#pg').textContent=S.orders.filter(l=>l.done).length+'/'+S.orders.length;$('#sc').textContent=S.score;
-const by={};S.orders.forEach(l=>(by[l.w]=by[l.w]||[]).push(l));
-$('#ph').innerHTML=Object.keys(by).map(w=>'<div style="margin-bottom:6px"><b>'+w+'</b>'+by[w].map(l=>'<div class="line'+(l.done?' done':'')+'">'+(l.done?'✓ ':'· ')+desc(l)+'</div>').join('')+'</div>').join('');
-$('#bag').innerHTML=S.bag.length?S.bag.map(t=>'<button data-a="drop" data-id="'+t.id+'" style="text-align:left;min-width:120px"><div>'+desc(t)+'</div>'+(t.cool?'<div class="bar"><i style="width:'+tmp(t)*100+'%;background:'+(tmp(t)>.6?'var(--ok)':tmp(t)>.3?'#e0a21b':'#d44')+'"></i></div>':'')+'</button>').join(''):'<small style="color:var(--mute)">空的</small>';
-$('#msg').textContent=S.msg;tk()}
-const A={
-start:()=>newGame(),
-close:()=>{S.open=null;$('#panel').style.display='none'},
-sel:d=>{S.sel={n:d.n,qty:1,s:'半糖',i:'正常冰'};panelHTML()},
-opt:d=>{S.sel[d.k]=d.k==='qty'?+d.v:d.v;panelHTML()},
-buy:()=>{buy();panelHTML();ui()},
-take:d=>{take(+d.id);ui()},
-drop:d=>{const j=S.bag.findIndex(t=>t.id==d.id);if(j>-1){S.bag.splice(j,1);say('丢掉了一份。');ui()}}
-};
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset)});
-cv.addEventListener('pointerdown',e=>{
-if(!S.run)return;
-const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
-const s=ST.find(s=>Math.abs(x-s.x)<56&&Math.abs(y-s.y)<38);
-if(s){if(near(s))openSt(s.id);else{S.tg={x:s.x,y:s.y+80};S.pend=s.id}}
-else{S.tg={x:Math.min(880,Math.max(20,x)),y:Math.min(500,Math.max(170,y))};S.pend=null}});
-const kn=e=>e.key.length===1?e.key.toLowerCase():e.key;
-addEventListener('keydown',e=>{
-if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
-const k=kn(e);
-if(k==='e'||k===' '){const s=ST.find(near);if(s&&S.run)openSt(s.id)}
-else if(k==='Escape')A.close();else S.k[k]=true});
-addEventListener('keyup',e=>{delete S.k[kn(e)]});
-function draw(){
-const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#17112b');gr.addColorStop(1,'#2e2145');
-g.fillStyle=gr;g.fillRect(0,0,W,H);g.fillStyle='#34264b';g.fillRect(0,160,W,H-160);
-g.strokeStyle='#5a4a78';g.beginPath();
-for(let x=0;x<=W;x+=10){const y=20+9*Math.sin(x/70);x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
-for(let x=10;x<W;x+=44){g.fillStyle=['#ff9d4d','#ffd166','#ff6b81','#7be0c3'][(x/44|0)%4];g.beginPath();g.arc(x,20+9*Math.sin(x/70)+6,5,0,7);g.fill()}
-g.textAlign='center';
-ST.forEach(s=>{
-g.fillStyle='#3f3059';g.fillRect(s.x-56,s.y-38,112,76);g.fillStyle=s.c;g.fillRect(s.x-56,s.y-38,112,24);
-g.fillStyle='#fff';g.font='bold 14px sans-serif';g.fillText(s.name,s.x,s.y-21);
-g.font='34px serif';g.fillText(s.e,s.x,s.y+24);
-const ts=S.tk[s.id],rd=ts.filter(t=>t.ready<=S.el).length;
-if(ts.length){g.fillStyle=rd?'#2fbf71':'#e0a21b';g.beginPath();g.arc(s.x+56,s.y-38,12,0,7);g.fill();g.fillStyle='#fff';g.font='bold 13px sans-serif';g.fillText(ts.length,s.x+56,s.y-33)}
-const q=Math.min(6,Math.ceil(Math.max(0,S.qe[s.id]-S.el)/3));
-for(let j=0;j<q;j++){g.fillStyle='#9a8ac0';g.beginPath();g.arc(s.x-45+j*18,s.y+50,6,0,7);g.fill()}});
-g.setLineDash([6,5]);g.strokeStyle='#ffd166';g.strokeRect(35,375,150,90);g.setLineDash([]);
-g.fillStyle='#ffd166';g.font='bold 14px sans-serif';g.fillText('休息区',110,398);g.font='30px serif';g.fillText('🪑🍽️',110,444);
-g.fillStyle='#ffd166';g.beginPath();g.arc(S.px,S.py,15,0,7);g.fill();
-g.fillStyle='#2a2118';g.beginPath();g.arc(S.px-5,S.py-3,2,0,7);g.arc(S.px+5,S.py-3,2,0,7);g.fill();
-g.fillStyle='#fff';g.font='bold 12px sans-serif';g.fillText('小吉',S.px,S.py-22);
-if(S.bag.length){g.font='15px serif';g.fillText('🛍️'+S.bag.length,S.px,S.py+34)}
-const ns=ST.find(near);
-if(S.run&&ns&&!S.open){g.fillStyle='#ffd166';g.font='bold 13px sans-serif';g.fillText('点摊位或按 E 点单',S.px,S.py-40)}
-const v=g.createRadialGradient(S.px,S.py,140,S.px,S.py,460);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.5)');
-g.fillStyle=v;g.fillRect(0,0,W,H)}
-newGame();S.run=false;
-ov('Night Market Food Run','<p>同事们在休息区等着。看手机上的订单，去对应的摊位点单，等师傅做好，趁热取餐，再带回休息区。</p><p>点地面或摊位走过去，也可以用 WASD 或方向键，靠近摊位后按 E。饮料要对糖度和冰量，食物要对数量。</p><p>同一个摊位的出餐要排队，可以先去别的摊位。热的东西会慢慢变凉，冰淇淋会化，凉了得分会少。背包最多放 5 份。</p><p>180 秒内把所有订单送齐。</p>','开始');
-let last=performance.now();
-(function f(t){const dt=Math.min(.05,(t-last)/1000);last=t;update(dt);draw();requestAnimationFrame(f)})(last);
-setInterval(()=>{if(S.run)ui()},250);
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const W = 1120, H = 810;
+  const RED_TOP = 370, RED_BOTTOM = 570;
+  const RED_MULT = .50, PED_MULT = .45;
+  const isRedStreet = y => y > RED_TOP && y < RED_BOTTOM;
+  const coolLimitFor = stall => stall === 'C' ? 55 : stall === 'D' ? 35 : stall === 'B' ? 40 : 45;
+  const orderCoolLimit = o => o.urgent ? 25 : coolLimitFor(o.stall);
+  const BASE = '/assets/ch4/nightmarket/';
+  const FOOD = BASE + 'food/';
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  const stage = $('stage');
+  const timerEl = $('timer');
+  const ordersEl = $('orders');
+  const bagEl = $('bag');
+  const bagCountEl = $('bagCount');
+  const doneEl = $('done');
+  const badEl = $('bad');
+  const promptEl = $('prompt');
+  const menuEl = $('menu');
+  const menuTitle = $('menuTitle');
+  const menuItems = $('menuItems');
+  const qtyRow = $('qtyRow');
+  const sugarRow = $('sugarRow');
+  const iceRow = $('iceRow');
+  const confirmBtn = $('confirmBtn');
+  const batchBtn = $('batchBtn');
+  const menuHint = $('menuHint');
+  const queuePanel = $('queuePanel');
+  const qBar = $('qBar');
+  const qName = $('qName');
+  const qCount = $('qCount');
+  const resultEl = $('result');
+  const introEl = $('intro');
+  const redTag = $('redTag');
+
+  const FRIENDS = ['阿杰', '小林', '莉莉', '老王'];
+  const DISH = {
+    wing:    { name: '烤鸡翅', icon: 'wing' },
+    corn:    { name: '烤玉米', icon: 'corn' },
+    nuggets: { name: '炸鸡块', icon: 'nuggets' },
+    fries:   { name: '薯条',   icon: 'fries' },
+    milktea: { name: '奶茶',   icon: 'milktea' },
+    lemontea:{ name: '柠檬茶', icon: 'lemontea' },
+    icecream:{ name: '冰淇淋', icon: 'icecream' },
+    waffle:  { name: '鸡蛋仔', icon: 'waffle' }
+  };
+  const MENU = {
+    A: ['wing', 'corn'],
+    B: ['nuggets', 'fries'],
+    C: ['milktea', 'lemontea'],
+    D: ['icecream', 'waffle']
+  };
+  const SUGAR = ['全糖', '半糖', '无糖'];
+  const ICE = ['正常冰', '少冰', '去冰'];
+
+  const ART = {
+    bg: BASE + 'bg.webp',
+    juice: BASE + 'stall_juice.webp', grill: BASE + 'stall_grill.webp', ring: BASE + 'stall_ring.webp',
+    handmade: BASE + 'stall_handmade.webp', fry: BASE + 'stall_fry.webp', grocery: BASE + 'stall_grocery.webp',
+    minigame: BASE + 'stall_minigame.webp', drink: BASE + 'stall_drink.webp', photo: BASE + 'stall_photo.webp',
+    dessert: BASE + 'stall_dessert.webp', fruit: BASE + 'stall_fruit.webp',
+    rest: BASE + 'rest_table.webp', player: BASE + 'player.webp'
+  };
+  for (let i = 1; i <= 3; i++) {
+    ART[`qUp${i}`] = BASE + `queue_up_${i}.webp`;
+    ART[`qDown${i}`] = BASE + `queue_down_${i}.webp`;
+    ART[`vFront${i}`] = BASE + `vendor_front_${i}.webp`;
+    ART[`vBack${i}`] = BASE + `vendor_back_${i}.webp`;
+    ART[`pedL${i}`] = BASE + `ped_${i}_left.webp`;
+    ART[`pedR${i}`] = BASE + `ped_${i}_right.webp`;
+  }
+  const IMG = {};
+
+  const STALLS = [
+    { id:'juice',   x:75,  y:370, art:'juice',   target:false },
+    { id:'A',       x:225, y:370, art:'grill',   target:true, label:'A', name:'烤串摊', menu:'A', cook:16, svc:{x:300,y:150}, vendor:'back' },
+    { id:'ring',    x:375, y:370, art:'ring',    target:false },
+    { id:'handmade',x:595, y:370, art:'handmade',target:false },
+    { id:'B',       x:745, y:370, art:'fry',     target:true, label:'B', name:'炸物摊', menu:'B', cook:8,  svc:{x:820,y:390}, vendor:'front' },
+    { id:'grocery', x:895, y:370, art:'grocery', target:false, w:160, h:170 },
+
+    { id:'minigame',x:225, y:720, art:'minigame',target:false },
+    { id:'C',       x:375, y:720, art:'drink',   target:true, label:'C', name:'饮料摊', menu:'C', cook:15, svc:{x:450,y:500}, vendor:'back' },
+    { id:'photo',   x:595, y:720, art:'photo',   target:false, w:160, h:170 },
+    { id:'D',       x:745, y:720, art:'dessert', target:true, label:'D', name:'甜品摊', menu:'D', cook:8,  svc:{x:820,y:740}, vendor:'front' },
+    { id:'fruit',   x:895, y:720, art:'fruit',   target:false, w:160, h:170 }
+  ];
+  const TARGETS = STALLS.filter(s => s.target);
+  const REST = { x: 75, y: 720, svc: { x: 150, y: 540 } };
+
+  const STATUS_TEXT = { pending:'等待点单', cooking:'制作中', ready:'可取餐', carried:'背包中', done:'已送达' };
+  const STATUS_COLOR = { pending:'#ead9bf', cooking:'#d2a568', ready:'#abc188', carried:'#a5b9bd', done:'#c6b7a1' };
+  const KEY = {};
+  const KEY_TIME = {};
+  const MOVE_KEYS = ['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
+  function expireStuckKeys() {
+    const now = performance.now();
+    for (const code of MOVE_KEYS) {
+      if (KEY[code] && now - (KEY_TIME[code] || 0) > 900) KEY[code] = false;
+    }
+  }
+  const state = {
+    mode: 'playing', time: 0, left: 120, done: 0, bad: 0,
+    orders: [], bag: [], peds: [],
+    waiting: null, menuStall: null, menuSel: null,
+    batchMode: false, batchFirst: null,
+    event: null, eventStarted: false, hitT: 0,
+    player: { x: 560, y: 450, vx: 0, vy: 0, bob: 0, slow: 0, face: 1 },
+    toast: null, resultShown: false
+  };
+
+  function icon(name) { return FOOD + name + '.svg'; }
+  function clamp(v,a,b){ return Math.max(a, Math.min(b,v)); }
+  function dist(a,b){ return Math.hypot(a.x-b.x,a.y-b.y); }
+  function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+  function loadArt() {
+    return Promise.all(Object.entries(ART).map(([k,src]) => new Promise(res => {
+      const im = new Image();
+      im.onload = () => { IMG[k] = im; res(); };
+      im.onerror = () => res();
+      im.src = src;
+    })));
+  }
+
+  function resize() {
+    const s = Math.min(innerWidth / W, innerHeight / H);
+    stage.style.setProperty('--s', s);
+  }
+  addEventListener('resize', resize);
+
+  function toast(msg, sub = '') {
+    state.toast = { msg, sub, t: 1.8 };
+  }
+
+  function makeOrders() {
+    const stalls = shuffle(['A','B','C','D', pick(['A','B','C','D'])]);
+    const friendPlan = [0,0,1,2,3];
+    shuffle(friendPlan);
+    const orders = stalls.map((sid, i) => {
+      const dish = pick(MENU[sid]);
+      const qty = (i === 4 ? 2 : 1);
+      return {
+        id: 'o' + i,
+        friend: FRIENDS[friendPlan[i]],
+        stall: sid,
+        dish,
+        qty,
+        sugar: sid === 'C' ? pick(SUGAR) : null,
+        ice: sid === 'C' ? pick(ICE) : null,
+        status: 'pending'
+      };
+    });
+    // Keep the two orders of the repeated friend in one shop so they can be batched.
+    const dupIdx = friendPlan.find((f, i) => friendPlan.indexOf(f) !== i);
+    if (dupIdx !== undefined) {
+      const dupFriend = FRIENDS[friendPlan[dupIdx]];
+      const pair = orders.filter(o => o.friend === dupFriend);
+      if (pair.length === 2) {
+        const sid = pair[0].stall;
+        pair.forEach(o => {
+          if (o.stall !== sid) {
+            o.stall = sid;
+            o.dish = pick(MENU[sid]);
+            o.sugar = sid === 'C' ? pick(SUGAR) : null;
+            o.ice = sid === 'C' ? pick(ICE) : null;
+          }
+        });
+      }
+    }
+    const urgentIdx = Math.floor(Math.random() * 4);
+    orders[urgentIdx].urgent = true;
+    const comboHost = pick(orders.filter(o => !o.urgent));
+    comboHost.qty = 1;
+    comboHost.comboId = comboHost.id;
+    const comboDish = pick(MENU[comboHost.stall].filter(x => x !== comboHost.dish));
+    orders.push({
+      id: comboHost.id + 'b',
+      friend: comboHost.friend,
+      stall: comboHost.stall,
+      dish: comboDish,
+      qty: 1,
+      sugar: comboHost.stall === 'C' ? pick(SUGAR) : null,
+      ice: comboHost.stall === 'C' ? pick(ICE) : null,
+      status: 'pending',
+      comboId: comboHost.id
+    });
+    return orders;
+  }
+
+  function reset() {
+    state.mode = 'intro';
+    clearKeys();
+    state.time = 0; state.left = 120; state.done = 0; state.bad = 0;
+    state.orders = makeOrders();
+    state.bag = [];
+    state.waiting = null; state.menuStall = null; state.menuSel = null;
+    state.batchMode = false; state.batchFirst = null;
+    state.event = null; state.eventStarted = false; state.hitT = 0;
+    state.player.x = REST.svc.x; state.player.y = REST.svc.y; state.player.vx = 0; state.player.vy = 0;
+    state.player.slow = 0; state.player.bob = 0; state.player.face = 1;
+    STALLS.forEach((s, i) => {
+      s.active = null; s.readyAt = 0; s.ready = false; s.cookQueue = [];
+      s.batchOrders = []; s.batchReady = false; s.batchReadyAt = 0;
+      s.queue = s.target ? (s.id === 'B' || s.id === 'D' ? 3 : 1 + Math.floor(Math.random() * 3)) : 0;
+      s.queueMembers = Array.from({ length: s.queue }, (_, qi) => (qi % 3) + 1);
+      s.queueMove = 0;
+      s.queueNewT = 0;
+      s.queueArrive = 2 + Math.random() * 4;
+      s.queueServe = 4 + Math.random() * 4;
+      s.artIndex = (i % 3) + 1;
+    });
+    state.peds = makePeds();
+    resultEl.style.display = 'none';
+    $('stage').classList.remove('loading');
+    introEl.classList.remove('hidden');
+    menuEl.classList.add('hidden');
+    queuePanel.style.display = 'none';
+    promptEl.style.display = 'none';
+    renderOrders(); renderBag(); updateHUD();
+  }
+
+  function startGame() {
+    if (state.mode !== 'intro') return;
+    state.mode = 'playing';
+    introEl.classList.add('hidden');
+    clearKeys();
+    toast('WASD 移动 · E 交互', '先看右侧订单，再决定先去哪家');
+  }
+
+  function makePeds(event = false) {
+    const lanes = event ? [
+      { rows: [410], min: 20, max: 1100, n: 2, dir: 1, speed: 18, event: true },
+      { rows: [490], min: 20, max: 1100, n: 2, dir: -1, speed: 18, event: true }
+    ] : [
+      { rows: [410], min: 20, max: 1100, n: 4, dir: 1, speed: 18 },
+      { rows: [490], min: 20, max: 1100, n: 4, dir: -1, speed: 18 }
+    ];
+    const arr = [];
+    const qpts = allQueuePoints();
+    for (const l of lanes) {
+      for (let i = 0; i < l.n; i++) {
+        let placed = null;
+        for (let tries = 0; tries < 120; tries++) {
+          const y = l.rows[(i + tries) % l.rows.length] + (Math.random() - .5) * 8;
+          const x = l.min + 18 + Math.random() * Math.max(1, (l.max - l.min - 36));
+          let ok = true;
+          for (const o of arr) {
+            if (Math.abs(o.x - x) < 64 && Math.abs(o.y - y) < 44) { ok = false; break; }
+          }
+          if (ok) for (const o of state.peds) {
+            if (Math.abs(o.x - x) < 64 && Math.abs(o.y - y) < 44) { ok = false; break; }
+          }
+          if (ok) for (const q of qpts) {
+            if (Math.abs(q.x - x) < 64 && Math.abs(q.y - y) < 40) { ok = false; break; }
+          }
+          if (ok) { placed = { x, y }; break; }
+        }
+        if (!placed) placed = { x: l.min + (i + .5) * (l.max - l.min) / l.n, y: l.rows[i % l.rows.length] };
+        arr.push({
+          x: placed.x, y: placed.y,
+          dir: l.dir || (Math.random() > .5 ? 1 : -1),
+          speed: l.speed || 12 + Math.random() * 18,
+          art: (i % 3) + 1,
+          phase: Math.random() * Math.PI * 2,
+          turnCd: 0,
+          event: !!l.event,
+          min: l.min, max: l.max
+        });
+      }
+    }
+    return arr;
+  }
+
+  function allQueuePoints() {
+    const pts = [];
+    TARGETS.forEach(s => {
+      const q = queuePositions(s);
+      for (let i = 0; i < Math.min(3, s.queue || 0); i++) pts.push(q[i]);
+    });
+    return pts;
+  }
+
+  function renderOrders() {
+    const groups = [];
+    for (const o of state.orders) {
+      if (o.comboId) {
+        let g = groups.find(x => x.id === o.comboId);
+        if (!g) { g = { id: o.comboId, items: [] }; groups.push(g); }
+        g.items.push(o);
+      } else {
+        groups.push({ id: o.id, items: [o] });
+      }
+    }
+    ordersEl.innerHTML = groups.map(g => {
+      if (g.items.length === 1) {
+        const o = g.items[0], d = DISH[o.dish];
+        const flags = o.urgent ? '<i class="tk-flag urgent">加急</i>' : '';
+        const meta = [o.qty > 1 ? `×${o.qty}` : '1 份', o.sugar || '', o.ice || '', o.urgent ? '加急 25 秒' : ''].filter(Boolean).join(' · ');
+        return `<article class="ticket status-${o.status} ${o.status === 'done' ? 'is-done' : ''}">
+          <div class="tk-top"><span>${o.friend}</span><span class="tk-right">${flags}<b>${o.stall}</b></span></div>
+          <div class="tk-main"><img src="${icon(d.icon)}" alt=""><div style="min-width:0"><div class="tk-name">${d.name}</div><div class="tk-meta">${meta}</div></div></div>
+          <span class="tk-cool" data-cool="${o.id}"></span>
+        </article>`;
+      }
+      const items = g.items;
+      const done = items.every(o => o.status === 'done');
+      const cols = items.map(o => {
+        const d = DISH[o.dish];
+        const small = [o.qty > 1 ? `×${o.qty}` : '×1', o.sugar || '', o.ice || ''].filter(Boolean).join(' · ');
+        return `<div class="combo-col">
+          <div class="tk-name">${d.name}</div>
+          <div class="tk-meta">${small}</div>
+          <span class="tk-cool" data-cool="${o.id}"></span>
+        </div>`;
+      }).join('');
+      const ca = STATUS_COLOR[items[0].status] || STATUS_COLOR.pending;
+      const cb = STATUS_COLOR[items[1].status] || STATUS_COLOR.pending;
+      return `<article class="ticket combo-ticket ${done ? 'is-done' : ''}" style="--ca:${ca};--cb:${cb}">
+        <div class="tk-top"><span>${items[0].friend}</span><span class="tk-right"><i class="tk-flag combo">套餐</i><b>${items[0].stall}</b></span></div>
+        <div class="combo-cols">${cols}</div>
+      </article>`;
+    }).join('');
+  }
+
+  function renderBag() {
+    bagEl.innerHTML = '';
+    for (let i = 0; i < 4; i++) {
+      const o = state.bag[i];
+      const el = document.createElement('div');
+      el.className = 'slot' + (o ? '' : ' empty');
+      if (o) {
+        const img = document.createElement('img');
+        img.src = icon(DISH[o.dish].icon);
+        img.alt = DISH[o.dish].name;
+        el.appendChild(img);
+        const cool = document.createElement('span');
+        cool.className = 'cool';
+        el.appendChild(cool);
+        el.dataset.orderId = o.id;
+      }
+      bagEl.appendChild(el);
+    }
+    bagCountEl.textContent = state.bag.length;
+  }
+
+  function updateBagTimers() {
+    for (let i = 0; i < state.bag.length; i++) {
+      const o = state.bag[i];
+      const el = bagEl.children[i];
+      if (!el) continue;
+      const span = el.querySelector('.cool');
+      if (!span) continue;
+      const startedAt = o.cookedAt || o.pickedAt;
+      const rem = Math.ceil((o.coolLimit || orderCoolLimit(o)) - (state.time - startedAt));
+      span.textContent = rem > 0 ? `${rem}s` : '凉了';
+      span.classList.toggle('hot', rem <= 10);
+    }
+  }
+
+  function updateCoolLabels() {
+    for (const o of state.orders) {
+      const el = ordersEl.querySelector(`[data-cool="${o.id}"]`);
+      if (!el) continue;
+      if (o.status !== 'ready' && o.status !== 'carried') {
+        el.classList.remove('show', 'hot');
+        continue;
+      }
+      const startedAt = o.cookedAt || o.pickedAt;
+      const rem = Math.ceil((o.coolLimit || orderCoolLimit(o)) - (state.time - startedAt));
+      el.textContent = rem > 0 ? `${rem}s` : '凉了';
+      el.classList.add('show');
+      el.classList.toggle('hot', rem <= 10);
+    }
+  }
+
+  function updateHUD() {
+    timerEl.textContent = fmtTime(state.left);
+    timerEl.classList.toggle('warn', state.left <= 30);
+    doneEl.textContent = `${state.done} / 5`;
+    badEl.textContent = state.bad;
+    const onRed = state.mode === 'playing' && isRedStreet(state.player.y);
+    const eventActive = state.mode === 'playing' && state.event && state.time < state.event.until;
+    let msg = '';
+    if (state.mode === 'playing' && state.hitT > 0) msg = '撞到人了 · 减速';
+    else if (eventActive) msg = `红街人潮 · ${Math.max(0, Math.ceil(state.event.until - state.time))}s · 减速加强`;
+    else if (onRed) msg = '红街拥挤 · 减速';
+    redTag.textContent = msg;
+    redTag.classList.toggle('event', !!eventActive && state.hitT <= 0);
+    redTag.classList.toggle('hit', state.hitT > 0);
+    redTag.classList.toggle('show', !!msg);
+  }
+
+  function fmtTime(sec) {
+    sec = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function nearestPoint() {
+    const pts = [];
+    TARGETS.forEach(s => pts.push({ kind:'stall', stall:s, x:s.svc.x, y:s.svc.y }));
+    pts.push({ kind:'rest', x:REST.svc.x, y:REST.svc.y });
+    let best = null, bd = 74;
+    for (const p of pts) {
+      const d = Math.hypot(state.player.x - p.x, state.player.y - p.y);
+      if (d < bd) { bd = d; best = p; }
+    }
+    return best;
+  }
+
+  function promptText() {
+    if (state.waiting) return '';
+    if (state.menuStall) return '';
+    const p = nearestPoint();
+    if (!p) return '';
+    if (p.kind === 'rest') {
+      const ids = new Set(state.bag.map(o => o.id));
+      const missing = state.bag.find(o => {
+        const partner = comboPartner(o);
+        return partner && !ids.has(partner.id);
+      });
+      if (missing) {
+        const partner = comboPartner(missing);
+        return `<kbd>E</kbd>交货 <span class="sub">套餐还差 ${DISH[partner.dish].name}</span>`;
+      }
+      return state.bag.length ? '<kbd>E</kbd>交货' : '<span class="sub">休息区 · 把餐送回来</span>';
+    }
+    const s = p.stall;
+    if (s.batchOrders && s.batchOrders.length) {
+      if (!s.batchReady) return `${Math.max(0, Math.ceil(s.batchReadyAt - state.time))} 秒 <span class="sub">两单一起制作中</span>`;
+      if (s.batchOrders.some(o => o.coldT != null || state.time - (o.cookedAt || 0) > o.coolLimit)) return `<span class="sub">凉了，马上退回</span>`;
+      return `<kbd>E</kbd>取两单 <span class="sub">${s.batchOrders.length} 单一起取</span>`;
+    }
+    if (s.active) {
+      if (s.active.coldT != null || (s.ready && state.time - (s.active.cookedAt || 0) > s.active.coolLimit)) return `<span class="sub">凉了，马上退回</span>`;
+      if (s.ready) return `<kbd>E</kbd>取餐 <span class="sub">${s.name}</span>`;
+      return `还需 ${Math.max(0, Math.ceil(s.readyAt - state.time))} 秒 <span class="sub">可以先去做别的</span>`;
+    }
+    if (s.queue > 0) return `<kbd>E</kbd>排队点单 <span class="sub">前面 ${s.queue} 人</span>`;
+    return `<kbd>E</kbd>点单 <span class="sub">${s.name}</span>`;
+  }
+
+  function updatePrompt() {
+    const text = promptText();
+    if (!text) { promptEl.style.display = 'none'; return; }
+    promptEl.innerHTML = text;
+    const p = state.player;
+    promptEl.style.left = clamp(p.x, 92, 1028) + 'px';
+    promptEl.style.top = clamp(p.y - 120, 72, 748) + 'px';
+    promptEl.style.display = 'block';
+  }
+
+  function openMenu(stall) {
+    state.menuStall = stall;
+    state.menuSel = { dish: MENU[stall.menu][0], qty: 1, sugar: '半糖', ice: '少冰' };
+    menuTitle.textContent = `${stall.label} · ${stall.name}`;
+    batchBtn.style.display = 'inline-block';
+    batchBtn.textContent = '一起下两单';
+    confirmBtn.textContent = '确认下单';
+    menuHint.textContent = '点错会浪费时间';
+    state.batchMode = false; state.batchFirst = null;
+    menuItems.innerHTML = MENU[stall.menu].map(id => {
+      const d = DISH[id];
+      return `<button type="button" class="dish-btn ${id === state.menuSel.dish ? 'selected' : ''}" data-dish="${id}"><img src="${icon(d.icon)}" alt=""><span><b>${d.name}</b><span>招牌</span></span></button>`;
+    }).join('');
+    renderOptions();
+    menuEl.classList.remove('hidden');
+    promptEl.style.display = 'none';
+    state.player.vx = state.player.vy = 0;
+  }
+
+  function renderOptions() {
+    qtyRow.innerHTML = '<label>份数</label>' + [1,2].map(n => `<button type="button" class="opt-btn ${state.menuSel.qty===n?'on':''}" data-qty="${n}">${n} 份</button>`).join('');
+    const isDrink = state.menuStall && state.menuStall.id === 'C';
+    sugarRow.style.display = isDrink ? 'flex' : 'none';
+    iceRow.style.display = isDrink ? 'flex' : 'none';
+    sugarRow.innerHTML = '<label>糖度</label>' + SUGAR.map(v => `<button type="button" class="opt-btn ${state.menuSel.sugar===v?'on':''}" data-sugar="${v}">${v}</button>`).join('');
+    iceRow.innerHTML = '<label>冰量</label>' + ICE.map(v => `<button type="button" class="opt-btn ${state.menuSel.ice===v?'on':''}" data-ice="${v}">${v}</button>`).join('');
+  }
+
+  function closeMenu() {
+    state.menuStall = null; state.menuSel = null;
+    state.batchMode = false; state.batchFirst = null;
+    menuEl.classList.add('hidden');
+  }
+
+  function beginCooking(stall, order) {
+    order.status = 'cooking';
+    stall.active = order;
+    stall.readyAt = state.time + stall.cook;
+    stall.ready = false;
+  }
+
+  function menuMatch(stall, sel, excludeId) {
+    if (!sel) return null;
+    const candidates = state.orders.filter(o =>
+      o.id !== excludeId && o.stall === stall.id && o.status === 'pending' &&
+      o.dish === sel.dish && o.qty === sel.qty &&
+      (!o.sugar || o.sugar === sel.sugar) &&
+      (!o.ice || o.ice === sel.ice)
+    );
+    // If the same dish exists as both a combo half and a standalone order, take the combo half first.
+    return candidates.find(o => o.comboId) || candidates[0] || null;
+  }
+
+  function orderError(msg, sub) {
+    state.bad++;
+    state.left = Math.max(0, state.left - 1.5);
+    badEl.textContent = state.bad;
+    updateHUD();
+    state.batchMode = false;
+    state.batchFirst = null;
+    batchBtn.style.display = 'inline-block';
+    confirmBtn.textContent = '确认下单';
+    menuHint.textContent = '点错会浪费时间';
+    toast(msg, sub);
+  }
+
+  function confirmOrder() {
+    const stall = state.menuStall;
+    if (!stall || !state.menuSel) return;
+    if (state.batchMode) { confirmBatch(); return; }
+    const order = menuMatch(stall, state.menuSel);
+    if (!order) {
+      orderError('点错了', '朋友没点这个，重新看一下订单');
+      return;
+    }
+    beginCooking(stall, order);
+    state.menuStall = null; state.menuSel = null;
+    menuEl.classList.add('hidden');
+    renderOrders();
+    toast('已下单', `${stall.name} · 约 ${stall.cook} 秒后来取`);
+  }
+
+  function startBatchMode() {
+    const stall = state.menuStall;
+    if (!stall || !state.menuSel) return;
+    state.batchFirst = { ...state.menuSel };
+    state.batchMode = true;
+    state.menuSel = { dish: MENU[stall.menu][0], qty: 1, sugar: '半糖', ice: '少冰' };
+    batchBtn.style.display = 'none';
+    confirmBtn.textContent = '确认两单';
+    menuHint.textContent = '第 2 单：再选下一单的内容';
+    renderOptions();
+    [...menuItems.children].forEach(btn => btn.classList.toggle('selected', btn.dataset.dish === state.menuSel.dish));
+  }
+
+  function confirmBatch() {
+    const stall = state.menuStall;
+    if (!stall) return;
+    const first = menuMatch(stall, state.batchFirst);
+    if (!first) {
+      orderError('一起下单失败', '第一单不对，重新看订单');
+      return;
+    }
+    const second = menuMatch(stall, state.menuSel, first.id);
+    if (!second) {
+      orderError('一起下单失败', '第二单不对，或本店没有第二单');
+      return;
+    }
+    beginCooking(stall, first);
+    second.status = 'cooking';
+    stall.active = null;
+    stall.batchOrders = [first, second];
+    stall.batchReady = false;
+    stall.batchReadyAt = state.time + stall.cook + 8;
+    state.menuStall = null; state.menuSel = null;
+    state.batchMode = false; state.batchFirst = null;
+    menuEl.classList.add('hidden');
+    renderOrders();
+    toast('两单已下', `两单一起做，约 ${stall.cook + 8} 秒后一起取`);
+  }
+
+  function startQueue(stall) {
+    const n = stall.queue || 0;
+    const total = 1.6 + n * 0.7;
+    state.waiting = { stall, t: total, total, n };
+    queuePanel.style.display = 'block';
+    qName.textContent = stall.name;
+    qCount.textContent = `前面 ${n} 人`;
+    qBar.style.width = '0%';
+    promptEl.style.display = 'none';
+    state.player.vx = state.player.vy = 0;
+  }
+
+  function updateWaiting(dt) {
+    const w = state.waiting;
+    if (!w) return;
+    w.t -= dt;
+    qBar.style.width = clamp((1 - w.t / w.total) * 100, 0, 100) + '%';
+    if (w.t <= 0) {
+      w.stall.queue = 0;
+      w.stall.queueMembers = [];
+      w.stall.queueMove = 0;
+      w.stall.queueNewT = 0;
+      w.stall.queueArrive = 1.5 + Math.random() * 2;
+      state.waiting = null;
+      queuePanel.style.display = 'none';
+      openMenu(w.stall);
+    }
+  }
+
+  function pickupBatch(stall) {
+    if (!stall.batchReady) {
+      toast('还没做好', `还要 ${Math.max(0, Math.ceil(stall.batchReadyAt - state.time))} 秒`);
+      return;
+    }
+    const orders = stall.batchOrders;
+    if (orders.some(o => o.coldT != null || state.time - (o.cookedAt || state.time) > o.coolLimit)) {
+      toast('餐凉了', '马上会退回，需要重新点');
+      return;
+    }
+    if (state.bag.length + orders.length > 4) {
+      toast('背包不够', '两单一起取需要两个空格');
+      return;
+    }
+    const cookedAt = orders[0].cookedAt || state.time;
+    for (const o of orders) {
+      o.status = 'carried';
+      o.cookedAt = cookedAt;
+      o.pickedAt = state.time;
+      state.bag.push(o);
+    }
+    stall.batchOrders = []; stall.batchReady = false; stall.batchReadyAt = 0;
+    renderBag(); renderOrders(); updateBagTimers();
+    toast('两单一起取', '两份餐都放进背包了');
+  }
+
+  function pickup(stall) {
+    if (state.bag.length >= 4) { toast('背包满了', '先回休息区送一趟'); return; }
+    const order = stall.active;
+    if (!order || !stall.ready) return;
+    const limit = order.coolLimit || orderCoolLimit(order);
+    const cookedAt = order.cookedAt || state.time;
+    if (order.coldT != null || state.time - cookedAt > limit) {
+      toast('餐凉了', '马上会退回，需要重新点');
+      return;
+    }
+    order.status = 'carried';
+    order.cookedAt = cookedAt;
+    order.coolLimit = limit;
+    order.pickedAt = state.time;
+    state.bag.push(order);
+    stall.active = null; stall.ready = false; stall.readyAt = 0;
+    let nextOrder = null;
+    if (stall.cookQueue && stall.cookQueue.length) {
+      nextOrder = stall.cookQueue.shift();
+      beginCooking(stall, nextOrder);
+    }
+    renderBag(); renderOrders(); updateBagTimers();
+    if (nextOrder) toast('下一单开始制作', `${DISH[nextOrder.dish].name} · 约 ${stall.cook} 秒`);
+    else toast('取餐成功', `${DISH[order.dish].name} 已放进背包`);
+  }
+
+  function comboPartner(o) {
+    if (!o.comboId) return null;
+    return state.orders.find(x => x.comboId === o.comboId && x.id !== o.id) || null;
+  }
+
+  function deliver() {
+    if (!state.bag.length) return;
+    const bagIds = new Set(state.bag.map(o => o.id));
+    const missing = state.bag.find(o => {
+      const partner = comboPartner(o);
+      return partner && !bagIds.has(partner.id);
+    });
+    if (missing) {
+      const partner = comboPartner(missing);
+      toast('套餐还没齐', `还需要 ${DISH[partner.dish].name} 一起送到休息区`);
+      return;
+    }
+    const groups = new Map();
+    for (const o of state.bag) {
+      const key = o.comboId || o.id;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(o);
+    }
+    if ([...groups.values()].some(group => group.some(o => o.coldT != null || state.time - (o.cookedAt || o.pickedAt) > o.coolLimit))) {
+      toast('有餐凉了', '马上会退回，需要重新点');
+      return;
+    }
+    let delivered = 0, bonus = 0;
+    for (const group of groups.values()) {
+      group.forEach(o => {
+        o.status = 'done';
+        if (o.urgent) bonus += 8;
+      });
+      state.done++;
+      delivered++;
+    }
+    state.left += bonus;
+    state.bag = [];
+    renderBag(); renderOrders(); updateHUD();
+    if (state.done >= 5) { endGame(true); return; }
+    toast('交货成功', `完成 ${state.done} / 5${bonus ? ` · 加急 +${bonus}s` : '，继续加油'}`);
+  }
+
+  function interact() {
+    if (state.mode !== 'playing' || state.waiting || state.menuStall) return;
+    const p = nearestPoint();
+    if (!p) return;
+    if (p.kind === 'rest') { deliver(); return; }
+    const s = p.stall;
+    if (s.batchOrders && s.batchOrders.length) { pickupBatch(s); return; }
+    if (s.active) {
+      if (s.ready) pickup(s);
+      else toast('还没做好', `还要 ${Math.max(0, Math.ceil(s.readyAt - state.time))} 秒`);
+      return;
+    }
+    if (s.queue > 0) startQueue(s);
+    else openMenu(s);
+  }
+
+  function endGame(win) {
+    if (state.mode === 'ended') return;
+    state.mode = 'ended';
+    state.waiting = null;
+    menuEl.classList.add('hidden');
+    queuePanel.style.display = 'none';
+    promptEl.style.display = 'none';
+    redTag.classList.remove('show');
+    try {
+      parent.postMessage({
+        type: 'nm-done', win,
+        done: state.done, total: 5, bad: state.bad,
+        left: Math.max(0, Math.ceil(state.left)),
+        score: state.done * 100 + Math.max(0, Math.ceil(state.left))
+      }, '*');
+    } catch (e) {}
+    if (window.parent === window) showResult(win);
+  }
+
+  function showResult(win) {
+    if (state.resultShown) return;
+    state.resultShown = true;
+    $('resKicker').textContent = win ? '全部送到了' : '时间到了';
+    $('resTitle').textContent = win ? '今晚收工' : '还差几单';
+    $('resSub').textContent = win ? '朋友们都拿到了自己的夜宵。' : '先把餐取回来，再回休息区交货。';
+    $('resDone').textContent = `${state.done}/5`;
+    $('resLeft').textContent = Math.max(0, Math.ceil(state.left));
+    $('resBad').textContent = state.bad;
+    resultEl.style.display = 'grid';
+  }
+
+  function blocked(x, y) {
+    const r = 12;
+    if (x < r || x > W - r || y < 40 || y > H - 30) return true;
+    for (const s of STALLS) {
+      // bottom row collision starts lower, so the red street stays open
+      const top = s.y > 500 ? s.y - 150 : s.y - 190;
+      const sw = s.w || 150;
+      if (x > s.x - r && x < s.x + sw + r && y > top - r && y < s.y - 10 + r) return true;
+    }
+    // queued customers are solid too
+    for (const s of TARGETS) {
+      const pts = queuePositions(s);
+      for (let i = 0; i < Math.min(3, s.queue || 0); i++) {
+        if (Math.hypot(x - pts[i].x, y - pts[i].y) < 18) return true;
+      }
+    }
+    // rest table + three fences (open north)
+    if (x > 90 - r && x < 210 + r && y > 620 - r && y < 715 + r) return true;
+    if (x > 80 - r && x < 95 + r && y > 540 && y < 730 + r) return true;
+    if (x > 205 - r && x < 220 + r && y > 540 && y < 730 + r) return true;
+    if (y > 718 - r && y < 735 + r && x > 80 && x < 220) return true;
+    return false;
+  }
+
+  function movePlayer(dt) {
+    const p = state.player;
+    let dx = 0, dy = 0;
+    if (KEY.KeyA || KEY.ArrowLeft) dx -= 1;
+    if (KEY.KeyD || KEY.ArrowRight) dx += 1;
+    if (KEY.KeyW || KEY.ArrowUp) dy -= 1;
+    if (KEY.KeyS || KEY.ArrowDown) dy += 1;
+    const len = Math.hypot(dx, dy) || 1;
+    dx /= len; dy /= len;
+    const onRed = isRedStreet(p.y);
+    const eventRed = state.event && state.time < state.event.until ? .34 : RED_MULT;
+    const speed = 188 * (onRed ? eventRed : 1) * (p.slow > 0 ? PED_MULT : 1);
+    p.vx = dx * speed;
+    p.vy = dy * speed;
+    const nx = p.x + p.vx * dt, ny = p.y + p.vy * dt;
+    if (!blocked(nx, p.y)) p.x = nx;
+    if (!blocked(p.x, ny)) p.y = ny;
+    p.bob = Math.hypot(p.vx, p.vy) > 8 ? Math.sin(state.time * 14) * 2.5 : Math.sin(state.time * 2) * .6;
+    if (Math.abs(p.vx) > 3) p.face = p.vx > 0 ? 1 : -1;
+    p.slow = Math.max(0, p.slow - dt);
+    for (const ped of state.peds) {
+      if (Math.hypot(p.x - ped.x, p.y - ped.y) < 24) {
+        p.slow = .45;
+        state.hitT = 1.2;
+        ped.x += (ped.x - p.x) * .06;
+        ped.turnCd = Math.max(ped.turnCd || 0, .3);
+      }
+    }
+  }
+
+  function updateQueues(dt) {
+    for (const s of TARGETS) {
+      // freeze this stall's queue while the player is actually waiting in it
+      if (state.waiting && state.waiting.stall === s) continue;
+      s.queueMove = Math.max(0, (s.queueMove || 0) - dt);
+      s.queueNewT = Math.max(0, (s.queueNewT || 0) - dt);
+      if (s.queueArrive == null) s.queueArrive = 2 + Math.random() * 4;
+      if (s.queueServe == null) s.queueServe = 4 + Math.random() * 4;
+      s.queueArrive -= dt;
+      s.queueServe -= dt;
+      if (s.queue > 0 && s.queueServe <= 0) {
+        s.queue--;
+        s.queueMembers.shift();
+        s.queueMove = .35;
+        s.queueServe = 4 + Math.random() * 4;
+      }
+      if (s.queue < 3 && s.queueArrive <= 0 && s.queueMove <= 0) {
+        if (Math.random() < .70) {
+          const wasEmpty = s.queue === 0;
+          s.queue++;
+          s.queueMembers.push(1 + Math.floor(Math.random() * 3));
+          s.queueNewT = .25;
+          if (wasEmpty) s.queueServe = 4 + Math.random() * 4;
+        }
+        s.queueArrive = 2 + Math.random() * 4;
+      }
+    }
+  }
+
+  function updatePeds(dt) {
+    for (const p of state.peds) {
+      p.phase += dt * 6;
+      let nx = p.x + p.dir * p.speed * dt;
+      if (nx > p.max) nx = p.min;
+      if (nx < p.min) nx = p.max;
+      p.x = nx;
+    }
+  }
+
+  function resetColdOrder(o) {
+    o.status = 'pending';
+    o.cookedAt = 0;
+    o.pickedAt = 0;
+    o.coldT = null;
+    for (const s of TARGETS) {
+      if (s.active === o) {
+        s.active = null; s.ready = false; s.readyAt = 0;
+      }
+      if (s.batchOrders && s.batchOrders.includes(o)) {
+        s.batchOrders = s.batchOrders.filter(x => x !== o);
+        if (!s.batchOrders.length) { s.batchReady = false; s.batchReadyAt = 0; }
+      }
+    }
+    state.bag = state.bag.filter(x => x !== o);
+    renderBag(); renderOrders(); updateBagTimers(); updateHUD();
+  }
+
+  function updateColdOrders(dt) {
+    for (const o of state.orders) {
+      if (o.status !== 'ready' && o.status !== 'carried') { o.coldT = null; continue; }
+      const startedAt = o.cookedAt || o.pickedAt;
+      if (!startedAt) continue;
+      if (state.time - startedAt <= o.coolLimit) { o.coldT = null; continue; }
+      if (o.coldT == null) o.coldT = 2;
+      else o.coldT -= dt;
+      if (o.coldT <= 0) {
+        resetColdOrder(o);
+        toast('餐凉了', `${DISH[o.dish].name} 已退回，需要重新点`);
+      }
+    }
+  }
+
+  function updateStalls() {
+    for (const s of TARGETS) {
+      if (s.batchOrders && s.batchOrders.length) {
+        if (!s.batchReady && state.time >= s.batchReadyAt) {
+          s.batchReady = true;
+          s.batchOrders.forEach(o => {
+            o.status = 'ready';
+            o.cookedAt = state.time;
+            o.coolLimit = orderCoolLimit(o);
+          });
+          renderOrders();
+          toast('两单一起出餐', `${s.name} 可以一起取了`);
+        }
+        if (s.batchReady) {
+          // cooling is handled centrally by updateColdOrders with a 2s grace period
+        }
+        continue;
+      }
+      if (s.active && !s.ready && state.time >= s.readyAt) {
+        s.ready = true;
+        s.active.status = 'ready';
+        s.active.cookedAt = state.time;
+        s.active.coolLimit = orderCoolLimit(s.active);
+        renderOrders();
+        toast('出餐了', `${s.name} 可以取了`);
+      }
+    }
+  }
+
+  function update(dt) {
+    if (state.mode !== 'playing') return;
+    state.time += dt;
+    state.left -= dt;
+    state.hitT = Math.max(0, state.hitT - dt);
+    if (!state.eventStarted && state.left <= 90) {
+      state.eventStarted = true;
+      state.event = { until: state.time + 20 };
+      state.peds.push(...makePeds(true));
+      toast('红街人潮', '人变多了，考虑绕外侧');
+    }
+    if (state.event && state.time >= state.event.until) {
+      state.event = null;
+      state.peds = state.peds.filter(p => !p.event);
+      toast('人潮散了', '红街恢复原来的拥挤程度');
+    }
+    if (state.left <= 0) { endGame(false); return; }
+    if (state.toast) { state.toast.t -= dt; if (state.toast.t <= 0) state.toast = null; }
+    updatePeds(dt);
+    updateQueues(dt);
+    updateStalls();
+    updateColdOrders(dt);
+    if (state.waiting) { updateWaiting(dt); updateHUD(); updateBagTimers(); updateCoolLabels(); return; }
+    if (!state.menuStall) movePlayer(dt);
+    updatePrompt();
+    updateHUD();
+    updateBagTimers();
+    updateCoolLabels();
+  }
+
+  function drawCover(img, x, y, w, h) {
+    const s = Math.max(w / img.width, h / img.height);
+    const sw = w / s, sh = h / s;
+    ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  }
+
+  function drawServiceMat(pt) {
+    if (!pt) return;
+    const pulse = .5 + .5 * Math.sin(state.time * 3.2);
+    ctx.save();
+    ctx.translate(pt.x, pt.y);
+    ctx.save();
+    ctx.scale(1, .46);
+    const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 60);
+    glow.addColorStop(0, `rgba(255,224,168,${0.40 + pulse * 0.18})`);
+    glow.addColorStop(.58, 'rgba(255,196,112,.22)');
+    glow.addColorStop(1, 'rgba(255,196,112,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // strong interaction ring
+    ctx.strokeStyle = `rgba(255,230,170,${0.92 + pulse * 0.08})`;
+    ctx.lineWidth = 4.2;
+    ctx.beginPath(); ctx.ellipse(0, 0, 48 + pulse * 2, 23 + pulse, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,247,220,.78)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.ellipse(0, 0, 36, 17, 0, 0, Math.PI * 2); ctx.stroke();
+    // outer dashed ring, readable at a glance
+    ctx.setLineDash([8, 7]);
+    ctx.strokeStyle = `rgba(255,215,145,${0.60 + pulse * 0.22})`;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.ellipse(0, 0, 58, 28, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  function drawCanopyLabel(s) {
+    const cx = s.x + 75;
+    const cy = s.y - 150;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = 'rgba(248,237,218,.96)';
+    ctx.strokeStyle = 'rgba(105,77,51,.7)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-23, -15, 46, 30, 8); else ctx.rect(-23, -15, 46, 30);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#3f2e22';
+    ctx.font = '700 26px "Game Serif","Noto Serif SC",serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(s.label, 0, 1);
+    ctx.restore();
+  }
+
+  function drawQueuePocket(s) {
+    if (!s.queue) return;
+    const pts = queuePositions(s);
+    const n = Math.min(3, s.queue);
+    const x0 = Math.min(...pts.slice(0, n).map(p => p.x)) - 24;
+    const x1 = Math.max(...pts.slice(0, n).map(p => p.x)) + 24;
+    const y = pts[0].y;
+    ctx.save();
+    ctx.setLineDash([5, 5]);
+    ctx.fillStyle = 'rgba(246,226,190,.10)';
+    ctx.strokeStyle = 'rgba(238,201,145,.32)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x0, y - 8, x1 - x0, 16, 8); else ctx.rect(x0, y - 8, x1 - x0, 16);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawStall(s) {
+    const img = IMG[s.art];
+    const cx = s.x + 75;
+    const cw = s.w || 150, ch = s.h || 200;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,.22)';
+    ctx.beginPath(); ctx.ellipse(cx + 4, s.y - 3, cw * .42, 11, 0, 0, Math.PI * 2); ctx.fill();
+    if (img) {
+      // preserve proportions; the three wide shops get a wider/shorter cell
+      const scale = Math.max(cw / img.width, ch / img.height);
+      const dw = img.width * scale, dh = img.height * scale;
+      ctx.save();
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(cx - cw / 2, s.y - ch, cw, ch, 4); else ctx.rect(cx - cw / 2, s.y - ch, cw, ch);
+      ctx.clip();
+      ctx.save();
+      ctx.filter = `brightness(${s.target ? 1.16 : 1.08}) saturate(1.03)`;
+      ctx.drawImage(img, cx - dw / 2, s.y - dh, dw, dh);
+      ctx.restore();
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#6a5a48';
+      ctx.fillRect(cx - cw / 2, s.y - ch, cw, ch);
+    }
+    ctx.restore();
+    if (s.target) drawCanopyLabel(s);
+  }
+
+  function drawRest() {
+    const img = IMG.rest;
+    ctx.save();
+    // wooden fence: west, south, east, open north
+    const wood = '#7c5a3c', light = '#a77a50';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = wood;
+    for (const x of [80, 220]) {
+      ctx.beginPath(); ctx.moveTo(x, 545); ctx.lineTo(x, 728); ctx.stroke();
+      for (let y = 560; y <= 720; y += 32) {
+        ctx.fillStyle = light; ctx.fillRect(x - 3, y, 6, 18);
+      }
+    }
+    ctx.beginPath(); ctx.moveTo(80, 726); ctx.lineTo(220, 726); ctx.stroke();
+    for (let x = 88; x <= 212; x += 30) { ctx.fillStyle = light; ctx.fillRect(x, 720, 6, 18); }
+    ctx.strokeStyle = 'rgba(169,106,69,.55)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(82, 694); ctx.lineTo(218, 694); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(82, 660); ctx.lineTo(218, 660); ctx.stroke();
+    if (img) {
+      const w = 120, h = w * img.height / img.width;
+      ctx.drawImage(img, 150 - w / 2, 720 - h, w, h);
+    }
+    ctx.restore();
+  }
+
+  function queuePositions(s) {
+    const x = s.svc.x, y = s.svc.y;
+    return [{ x, y }, { x: x + 36, y }, { x: x + 72, y }];
+  }
+
+  function drawQueuePerson(s, art, pt, alpha = 1) {
+    const a = s.vendor === 'back' ? IMG[`qDown${art}`] : IMG[`qUp${art}`];
+    if (!a) return;
+    const h = 90, w = h * a.width / a.height;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = 'rgba(0,0,0,.18)';
+    ctx.beginPath(); ctx.ellipse(pt.x, pt.y, w * .36, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.drawImage(a, pt.x - w / 2, pt.y - h, w, h);
+    ctx.restore();
+  }
+
+  function drawPed(p) {
+    const a = IMG[p.dir > 0 ? `pedR${p.art}` : `pedL${p.art}`];
+    if (!a) return;
+    const h = 84, w = h * a.width / a.height;
+    const bob = Math.sin(p.phase) * 1.5;
+    ctx.save();
+    ctx.globalAlpha = .72;
+    ctx.filter = 'brightness(0.34) saturate(0.55)';
+    ctx.fillStyle = 'rgba(0,0,0,.22)';
+    ctx.beginPath(); ctx.ellipse(p.x, p.y + 3, w * .36, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.drawImage(a, p.x - w / 2, p.y - h + bob, w, h);
+    ctx.restore();
+  }
+
+  function drawPlayer() {
+    const p = state.player, a = IMG.player;
+    if (!a) return;
+    const h = 108, w = h * a.width / a.height;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,.28)';
+    ctx.beginPath(); ctx.ellipse(p.x + 2, p.y + 3, 22, 8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.translate(p.x, p.y + p.bob);
+    if (p.face < 0) ctx.scale(-1, 1);
+    ctx.drawImage(a, -w / 2, -h, w, h);
+    ctx.restore();
+  }
+
+  function drawCooking() {
+    for (const s of TARGETS) {
+      if (!s.active && !(s.batchOrders && s.batchOrders.length)) continue;
+      const labelY = s.y - 150;
+      // north-facing A/C: bubble below the canopy letter; south-facing B/D: above it
+      const bubbleY = s.vendor === 'back' ? labelY + 44 : labelY - 44;
+      const batch = s.batchOrders && s.batchOrders.length;
+      const remaining = Math.max(0, (batch ? s.batchReadyAt : s.readyAt) - state.time);
+      ctx.save();
+      ctx.translate(s.x + 75, bubbleY);
+      ctx.fillStyle = 'rgba(246,232,206,.95)';
+      ctx.strokeStyle = 'rgba(120,92,60,.38)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(-42, -22, 84, 44, 10); else ctx.rect(-42, -22, 84, 44);
+      ctx.fill(); ctx.stroke();
+      const done = batch ? s.batchReady : s.ready;
+      const cold = batch
+        ? s.batchOrders.some(o => o.coldT != null || state.time - (o.cookedAt || 0) > o.coolLimit)
+        : !!(s.active && (s.active.coldT != null || state.time - (s.active.cookedAt || 0) > s.active.coolLimit));
+      ctx.fillStyle = cold ? '#b5513f' : (done ? '#6f805a' : '#a96a45');
+      ctx.font = '700 14px "Game Sans","Microsoft YaHei",sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const label = cold ? '凉了' : (batch ? (done ? '两单可取' : `${Math.ceil(remaining)}s`) : (done ? '可取餐' : `${Math.ceil(remaining)}s`));
+      ctx.fillText(label, 0, 1);
+      ctx.restore();
+    }
+  }
+
+  function drawRestLabel() {
+    ctx.save();
+    ctx.translate(150, 575);
+    ctx.fillStyle = 'rgba(246,232,206,.94)';
+    ctx.strokeStyle = 'rgba(120,92,60,.38)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-40, -13, 80, 26, 7); else ctx.rect(-40, -13, 80, 26);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#6b4f35';
+    ctx.font = '700 12px "Game Serif","Noto Serif SC",serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('休息区', 0, 1);
+    ctx.restore();
+  }
+
+  function introChip(x, y, text, sub = '', kind = 'street') {
+    ctx.save();
+    ctx.font = '700 14px "Game Sans","Microsoft YaHei",sans-serif';
+    const w = Math.max(ctx.measureText(text).width, ctx.measureText(sub).width) + 24;
+    const h = sub ? 42 : 26;
+    if (kind === 'dir') {
+      ctx.fillStyle = 'rgba(228,239,211,.96)';
+      ctx.strokeStyle = 'rgba(94,123,83,.9)';
+    } else {
+      ctx.fillStyle = 'rgba(249,238,218,.96)';
+      ctx.strokeStyle = 'rgba(169,106,69,.9)';
+    }
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x - w / 2, y - h / 2, w, h, 8); else ctx.rect(x - w / 2, y - h / 2, w, h);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = kind === 'dir' ? '#40503a' : '#6b3e28';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, sub ? y - 7 : y);
+    if (sub) {
+      ctx.font = '400 10.5px "Game Sans","Microsoft YaHei",sans-serif';
+      ctx.fillStyle = kind === 'dir' ? '#5e6e50' : '#8a5a3a';
+      ctx.fillText(sub, x, y + 10);
+    }
+    ctx.restore();
+  }
+
+  function introArrow(x1, y1, x2, y2, color = '#6f8d4f') {
+    ctx.save();
+    const a = Math.atan2(y2 - y1, x2 - x1);
+    // cream halo makes the green arrows readable on the night-market floor
+    ctx.strokeStyle = 'rgba(255,247,225,.92)';
+    ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,247,225,.92)';
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 15 * Math.cos(a - .5), y2 - 15 * Math.sin(a - .5));
+    ctx.lineTo(x2 - 15 * Math.cos(a + .5), y2 - 15 * Math.sin(a + .5));
+    ctx.closePath(); ctx.fill();
+    // green line
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 11 * Math.cos(a - .5), y2 - 11 * Math.sin(a - .5));
+    ctx.lineTo(x2 - 11 * Math.cos(a + .5), y2 - 11 * Math.sin(a + .5));
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawIntroAnnotations() {
+    // route network
+    ctx.save();
+    ctx.setLineDash([11, 9]);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(255,232,184,.92)';
+    ctx.fillStyle = 'rgba(255,232,184,.92)';
+    const paths = [
+      [[20, 110], [1100, 110]],
+      [[37, 110], [37, 735]],
+      [[560, 110], [560, 735]],
+      [[1082, 110], [1082, 735]],
+      [[20, 440], [1100, 440]],
+      [[20, 735], [1100, 735]]
+    ];
+    for (const p of paths) {
+      ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
+      for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
+    // route arrowheads
+    introArrow(1030, 110, 1095, 110, 'rgba(255,232,184,.95)');
+    introArrow(37, 680, 37, 742, 'rgba(255,232,184,.95)');
+    introArrow(560, 680, 560, 742, 'rgba(255,232,184,.95)');
+    introArrow(1082, 680, 1082, 742, 'rgba(255,232,184,.95)');
+
+    // crowd dots
+    ctx.save();
+    for (let i = 0; i < 10; i++) {
+      ctx.fillStyle = 'rgba(180,81,63,.80)';
+      ctx.beginPath(); ctx.arc(160 + i * 52, 478, 4.5, 0, Math.PI * 2); ctx.fill();
+    }
+    for (const x of [150, 970]) {
+      ctx.fillStyle = 'rgba(180,81,63,.62)';
+      ctx.beginPath(); ctx.arc(x, 84, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + 30, 760, 4, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // route labels
+    introChip(150, 110, '左通道', '快');
+    introChip(560, 300, '中央竖街', '快');
+    introChip(970, 110, '右通道', '快');
+    introChip(560, 84, '顶部外街', '快');
+    introChip(560, 420, '红街', '慢');
+    introChip(560, 700, '底部外街', '快');
+
+    // store orientation at the interaction rings
+    introArrow(300, 150, 300, 122);
+    introChip(300, 104, 'A ↑ 顶部外街', '', 'dir');
+    introArrow(820, 390, 820, 418);
+    introChip(900, 418, 'B ↓ 红街', '', 'dir');
+    introArrow(450, 500, 450, 472);
+    introChip(530, 472, 'C ↑ 红街', '', 'dir');
+    introArrow(820, 740, 820, 768);
+    introChip(900, 740, 'D ↓ 底部外街', '', 'dir');
+    introArrow(150, 540, 150, 512);
+    introChip(220, 512, '休息区 ↑ 红街', '', 'dir');
+  }
+
+  function drawWarmLights() {
+    for (const s of STALLS) {
+      const cx = s.x + 75;
+      // canopy under-glow
+      const g = ctx.createRadialGradient(cx, s.y - 145, 4, cx, s.y - 145, 92);
+      g.addColorStop(0, 'rgba(255,188,96,.22)');
+      g.addColorStop(.55, 'rgba(255,170,80,.09)');
+      g.addColorStop(1, 'rgba(255,170,80,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(cx - 92, s.y - 237, 184, 184);
+      // warm pool on the ground in front of the counter
+      ctx.save();
+      ctx.translate(cx, s.y + 3);
+      ctx.scale(1, .42);
+      const p = ctx.createRadialGradient(0, 0, 2, 0, 0, 108);
+      p.addColorStop(0, 'rgba(255,196,120,.18)');
+      p.addColorStop(.55, 'rgba(255,180,100,.075)');
+      p.addColorStop(1, 'rgba(255,180,100,0)');
+      ctx.fillStyle = p;
+      ctx.beginPath(); ctx.arc(0, 0, 108, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawNightVignette() {
+    if (state.mode !== 'playing') return;
+    const v = ctx.createRadialGradient(W / 2, H * .45, H * .20, W / 2, H * .50, H * .86);
+    v.addColorStop(0, 'rgba(8,16,22,0)');
+    v.addColorStop(.68, 'rgba(8,16,22,.035)');
+    v.addColorStop(1, 'rgba(8,14,20,.24)');
+    ctx.fillStyle = v;
+    ctx.fillRect(0, 0, W, H);
+    const top = ctx.createLinearGradient(0, 0, 0, H * .28);
+    top.addColorStop(0, 'rgba(12,24,34,.16)');
+    top.addColorStop(1, 'rgba(12,24,34,0)');
+    ctx.fillStyle = top;
+    ctx.fillRect(0, 0, W, H * .28);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    if (IMG.bg) drawCover(IMG.bg, 0, 0, W, H);
+    else { ctx.fillStyle = '#2a2420'; ctx.fillRect(0, 0, W, H); }
+
+    drawWarmLights();
+
+    // ground decals first, so they never cover the player
+    TARGETS.forEach(s => drawServiceMat(s.svc));
+    TARGETS.forEach(s => drawQueuePocket(s));
+    drawServiceMat(REST.svc);
+    drawRestLabel();
+
+    const actors = [];
+    STALLS.forEach(s => actors.push({ y: s.y, draw: () => drawStall(s) }));
+    actors.push({ y: 720, draw: drawRest });
+    if (state.mode !== 'intro') {
+      TARGETS.forEach(s => {
+        const pts = queuePositions(s);
+        const shift = s.queueMove > 0 ? (s.queueMove / .35) * 36 : 0;
+        const members = s.queueMembers || [];
+        for (let i = 0; i < members.length; i++) {
+          const pt = { x: pts[i].x + shift, y: pts[i].y };
+          const alpha = i === members.length - 1 && s.queueNewT > 0 ? 1 - s.queueNewT / .25 : 1;
+          actors.push({ y: pt.y, draw: () => drawQueuePerson(s, members[i], pt, alpha) });
+        }
+      });
+      state.peds.forEach(p => actors.push({ y: p.y, draw: () => drawPed(p) }));
+      actors.push({ y: state.player.y, draw: drawPlayer });
+    }
+    actors.sort((a, b) => a.y - b.y);
+    actors.forEach(a => a.draw());
+
+    TARGETS.forEach(s => drawCanopyLabel(s));
+
+    if (state.mode === 'intro') {
+      ctx.fillStyle = 'rgba(12,8,6,.30)';
+      ctx.fillRect(0, 0, W, H);
+      TARGETS.forEach(s => drawCanopyLabel(s));
+      drawIntroAnnotations();
+    }
+
+    drawNightVignette();
+
+    if (state.mode === 'playing' && isRedStreet(state.player.y)) {
+      const g = ctx.createRadialGradient(W / 2, H / 2, H * .22, W / 2, H / 2, H * .82);
+      g.addColorStop(0, 'rgba(120,52,34,0)');
+      g.addColorStop(1, 'rgba(120,52,34,.10)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    drawCooking();
+
+    if (state.toast) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, state.toast.t * 2);
+      ctx.fillStyle = 'rgba(246,232,206,.95)';
+      ctx.strokeStyle = 'rgba(120,92,60,.35)';
+      const text = state.toast.msg + (state.toast.sub ? '  ' + state.toast.sub : '');
+      ctx.font = '700 16px "Game Sans","Microsoft YaHei",sans-serif';
+      const tw = Math.min(580, ctx.measureText(text).width + 34);
+      const x = W / 2 - tw / 2, y = 96;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, tw, 42, 10); else ctx.rect(x, y, tw, 42);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#3f2e22'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, W / 2, y + 21);
+      ctx.restore();
+    }
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000);
+    last = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  function clearKeys() {
+    Object.keys(KEY).forEach(k => { KEY[k] = false; });
+    Object.keys(KEY_TIME).forEach(k => { KEY_TIME[k] = 0; });
+  }
+
+  addEventListener('blur', clearKeys);
+  addEventListener('pagehide', clearKeys);
+  document.addEventListener('focusout', clearKeys);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearKeys();
+  });
+
+  addEventListener('keydown', e => {
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+    if (state.mode === 'intro') {
+      if (e.code === 'Enter' || e.code === 'Space') startGame();
+      return;
+    }
+    KEY[e.code] = true;
+    KEY_TIME[e.code] = performance.now();
+    if (e.code === 'Escape') { closeMenu(); return; }
+    if (e.code === 'KeyE' || e.code === 'Space') {
+      if (state.menuStall) return;
+      interact();
+    }
+  });
+  addEventListener('keyup', e => { KEY[e.code] = false; KEY_TIME[e.code] = 0; }, true);
+
+  menuItems.addEventListener('click', e => {
+    const b = e.target.closest('[data-dish]');
+    if (!b || !state.menuSel) return;
+    state.menuSel.dish = b.dataset.dish;
+    [...menuItems.children].forEach(x => x.classList.toggle('selected', x === b));
+    renderOptions();
+  });
+  qtyRow.addEventListener('click', e => {
+    const b = e.target.closest('[data-qty]');
+    if (!b || !state.menuSel) return;
+    state.menuSel.qty = Number(b.dataset.qty);
+    renderOptions();
+  });
+  sugarRow.addEventListener('click', e => {
+    const b = e.target.closest('[data-sugar]');
+    if (!b || !state.menuSel) return;
+    state.menuSel.sugar = b.dataset.sugar;
+    renderOptions();
+  });
+  iceRow.addEventListener('click', e => {
+    const b = e.target.closest('[data-ice]');
+    if (!b || !state.menuSel) return;
+    state.menuSel.ice = b.dataset.ice;
+    renderOptions();
+  });
+  $('menuClose').addEventListener('click', closeMenu);
+  confirmBtn.addEventListener('click', confirmOrder);
+  batchBtn.addEventListener('click', startBatchMode);
+  $('startBtn').addEventListener('click', startGame);
+  $('retryBtn').addEventListener('click', () => location.reload());
+  $('continueBtn').addEventListener('click', () => {
+    try { parent.postMessage({ type:'advance' }, '*'); } catch (e) {}
+  });
+
+  async function boot() {
+    resize();
+    await loadArt();
+    reset();
+    if (!waitForStoryStart(startGame) && window.parent !== window) startGame();
+    requestAnimationFrame(frame);
+  }
+  boot();
+})();
 </script>
 </body>
 </html>

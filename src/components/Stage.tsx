@@ -78,9 +78,10 @@ function Letterbox() {
 interface StageProps {
   step: Step
   index: number
+  skipDip?: boolean
 }
 
-export function Stage({ step, index }: StageProps) {
+export function Stage({ step, index, skipDip = false }: StageProps) {
   const [dip, setDip] = useState(0)
   const prevBg = useRef<string | null>(null)
   const [transform, setTransform] = useState('translate(0%, 0%) scale(1)')
@@ -147,7 +148,7 @@ export function Stage({ step, index }: StageProps) {
       <div className="stage__grain" />
       <div className="stage__vignette" />
 
-      <div key={step.bg} className="stage__dip" />
+      {!skipDip && <div key={step.bg} className="stage__dip" />}
 
       {fadeStyle && <div key={`fade-${index}`} className="stage__fade" style={fadeStyle} />}
       {step.letterbox && <Letterbox />}

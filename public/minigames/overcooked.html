@@ -3,11 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Game 3：Overcooked at Home（轻松版）</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Overcooked at Home</title>
+    <script async src="https://cdn.tailwindcss.com"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap');
-
         * {
             box-sizing: border-box;
             user-select: none;
@@ -35,15 +33,36 @@
             background: radial-gradient(circle at center, #1e1b26 0%, #0d0b10 100%);
         }
 
+        #hud-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        #start-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        #start-overlay.hidden {
+            display: none;
+        }
+
         canvas {
             display: block;
-            border-radius: 16px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 230, 190, 0.12);
+            border-radius: 0;
+            box-shadow: none;
             cursor: pointer;
             touch-action: none;
         }
 
-        /* 温馨浮动动画 */
+        /* 娓╅Θ娴姩鍔ㄧ敾 */
         @keyframes floatSlow {
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-4px); }
@@ -53,7 +72,7 @@
             animation: floatSlow 3s ease-in-out infinite;
         }
 
-        /* 自定义滚动条 */
+        /* 鑷畾涔夋粴鍔ㄦ潯 */
         ::-webkit-scrollbar {
             width: 4px;
         }
@@ -61,124 +80,419 @@
             background: rgba(255, 224, 178, 0.3);
             border-radius: 4px;
         }
+
+        #game-container {
+            background: radial-gradient(circle at center, #d9d4bb 0%, #a9a392 100%);
+        }
+
+        #top-hud {
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            z-index: 10;
+            width: auto;
+            max-width: none;
+            margin: 0;
+        }
+
+        #mobile-action-btn {
+            position: fixed;
+            right: 12px;
+            bottom: 12px;
+            z-index: 10;
+        }
+
+        canvas {
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        #start-overlay {
+            background: rgba(56, 47, 34, 0.24);
+            backdrop-filter: blur(3px);
+        }
+
+        #start-overlay > div {
+            width: min(520px, 100%);
+            max-width: 520px;
+            padding: 28px 32px 26px;
+            border: 1px solid rgba(111, 84, 55, 0.48);
+            border-radius: 20px;
+            background:
+                repeating-linear-gradient(0deg, rgba(104, 78, 49, 0.025) 0 1px, transparent 1px 5px),
+                #f3e7c9;
+            box-shadow: 0 22px 62px rgba(48, 36, 23, 0.28), inset 0 1px 0 rgba(255, 250, 229, 0.86);
+            color: #4d3e2d;
+            text-align: left;
+        }
+
+        #start-overlay .inline-block {
+            padding: 0;
+            background: transparent;
+            color: #8d744f;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+        }
+
+        #start-overlay h1 {
+            color: #4d402e;
+            font-family: Georgia, "Noto Serif SC", serif;
+            font-size: clamp(24px, 3vw, 30px);
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        #start-overlay h1 span {
+            color: #8d744f;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        #start-overlay p {
+            border-color: rgba(111, 84, 55, 0.16);
+            background: rgba(255, 250, 232, 0.56);
+            color: #6f5c43;
+            line-height: 1.8;
+        }
+
+        #start-overlay .grid {
+            border: 1px solid rgba(111, 84, 55, 0.2);
+            background: rgba(255, 250, 232, 0.36);
+            color: #66543d;
+            line-height: 1.65;
+        }
+
+        #start-overlay button,
+        #ending-continue {
+            border: 1px solid #8a6743;
+            border-radius: 12px;
+            background: linear-gradient(145deg, #9b815b, #766348);
+            box-shadow: 0 4px 10px rgba(74, 54, 33, 0.18), inset 0 1px 0 rgba(255, 248, 224, 0.35);
+            color: #fff3d8;
+            font-weight: 700;
+            transition: filter 120ms ease, transform 120ms ease;
+        }
+
+        #start-overlay button:hover,
+        #ending-continue:hover {
+            filter: brightness(1.05);
+        }
+
+        #ending-overlay {
+            position: fixed;
+            inset: 0;
+            bottom: 0;
+            left: 0;
+            min-height: 100vh;
+            z-index: 40;
+            display: grid;
+            width: 100%;
+            min-height: 100vh;
+            max-width: none;
+            padding: 20px;
+            place-items: center;
+            transform: none;
+            border: 0;
+            border-radius: 0;
+            background: rgba(56, 47, 34, 0.24);
+            box-shadow: none;
+            backdrop-filter: blur(3px);
+            transition: opacity 400ms ease;
+        }
+
+        #ending-overlay.hidden {
+            display: none;
+        }
+
+        #ending-overlay.opacity-0 {
+            opacity: 0;
+        }
+
+        #ending-overlay:not(.opacity-0) {
+            opacity: 1;
+        }
+
+        #ending-overlay .overcooked-end-card {
+            width: min(420px, 100%);
+            padding: 28px 30px 26px;
+            border: 1px solid rgba(111, 84, 55, 0.48);
+            border-radius: 20px;
+            background:
+                repeating-linear-gradient(0deg, rgba(104, 78, 49, 0.025) 0 1px, transparent 1px 5px),
+                #f3e7c9;
+            box-shadow: 0 22px 62px rgba(48, 36, 23, 0.28), inset 0 1px 0 rgba(255, 250, 229, 0.86);
+            color: #4d3e2d;
+            text-align: left;
+        }
+
+        #ending-overlay .bike2__kicker {
+            margin: 0 0 8px;
+            color: #8d744f;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+        }
+
+        #ending-overlay .bike2__card-title {
+            margin: 0 0 12px;
+            color: #4d402e;
+            font-family: Georgia, "Noto Serif SC", serif;
+            font-size: clamp(22px, 3vw, 29px);
+            font-weight: 600;
+        }
+
+        #ending-narration {
+            color: #6f5c43;
+            line-height: 1.8;
+        }
+
+        #ending-stats {
+            color: #8d744f;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+        }
+
+        #ending-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        #ending-actions.hidden {
+            display: none;
+        }
+
+        #ending-actions button {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+
+        #ending-continue {
+            order: -1;
+        }
+
+        #ending-retry {
+            border: 1px solid rgba(111, 84, 55, 0.32);
+            background: rgba(255, 250, 232, 0.56);
+            color: #66543d;
+        }
+
+        #hud-layer > div:first-child > div:first-child,
+        #todo-card {
+            border: 1px solid rgba(111, 84, 55, 0.32);
+            background:
+                repeating-linear-gradient(0deg, rgba(104, 78, 49, 0.025) 0 1px, transparent 1px 5px),
+                rgba(243, 231, 201, 0.92);
+            box-shadow: 0 8px 24px rgba(48, 36, 23, 0.16), inset 0 1px 0 rgba(255, 250, 229, 0.75);
+            color: #66543d;
+        }
+
+        #hud-layer > div:first-child > div:first-child *,
+        #todo-card * {
+            color: #66543d !important;
+        }
+
+        #todo-card {
+            position: fixed;
+            left: 12px;
+            top: auto;
+            bottom: 12px;
+            width: min(220px, calc(100vw - 24px));
+            pointer-events: none;
+            background: rgba(243, 231, 201, 0.78);
+            max-height: calc(100vh - 160px);
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        #run-stats {
+            display: flex;
+            grid-column: 1 / -1;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 3px 0;
+            border-top: 1px solid rgba(111, 84, 55, 0.2);
+            color: #66543d;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        #top-hud > div:first-child {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto auto auto;
+            align-items: center;
+        }
+
+        #run-stats b {
+            color: #4d402e;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #ending-summary {
+            margin: 0 0 16px;
+            padding: 12px 14px;
+            border: 1px solid rgba(111, 84, 55, 0.2);
+            border-radius: 12px;
+            background: rgba(255, 250, 232, 0.42);
+        }
+
+        #ending-summary-list {
+            display: grid;
+            gap: 5px;
+            max-height: min(32vh, 220px);
+            overflow-y: auto;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+            color: #6f5c43;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        #ending-summary-list li {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        #ending-summary-list li span:last-child {
+            flex: 0 0 auto;
+            color: #8d744f;
+            font-weight: 700;
+        }
+
+        #hud-layer #timer-display {
+            border: 1px solid rgba(101, 112, 77, 0.3);
+            background: rgba(101, 112, 77, 0.12);
+            color: #65704d !important;
+        }
+
+        @media (max-width: 600px) {
+            #start-overlay > div,
+            #ending-overlay .overcooked-end-card {
+                padding: 22px 20px;
+            }
+
+            #top-hud {
+                top: 8px;
+                left: 8px;
+            }
+
+            #run-stats {
+                flex-wrap: wrap;
+                justify-content: flex-start;
+                gap: 4px 10px;
+            }
+        }
     </style>
+<script>
+  if (window.parent !== window) document.documentElement.classList.add('story-embedded');
+</script>
+<style>.story-embedded #start-overlay { display: none !important; }</style>
+<script src="/minigames/story-start.js"></script>
+<link rel="stylesheet" href="/minigames/paper-hud.css">
 </head>
 <body>
     <div id="game-container">
-        <!-- 主画布 -->
+        <!-- 涓荤敾甯?-->
         <canvas id="gameCanvas"></canvas>
 
-        <!-- 顶部状态与任务栏 HUD -->
+        <!-- 椤堕儴鐘舵€佷笌浠诲姟鏍?HUD -->
         <div id="hud-layer" class="pointer-events-none fixed inset-0 flex flex-col justify-between p-3 sm:p-5 transition-opacity duration-700">
-            <!-- 顶部栏 -->
-            <div class="flex flex-wrap items-start justify-between gap-2 w-full max-w-6xl mx-auto">
-                <!-- 左侧：时间与当前状态 -->
-                <div class="pointer-events-auto flex items-center gap-3 bg-[#1d1924]/90 backdrop-blur-md border border-amber-200/20 px-4 py-2.5 rounded-2xl shadow-lg">
+            <!-- 椤堕儴鏍?-->
+            <div id="top-hud" class="flex flex-wrap items-start justify-between gap-2 w-full max-w-6xl mx-auto">
+                <!-- 宸︿晶锛氭椂闂翠笌褰撳墠鐘舵€?-->
+                <div data-paper-hud="" class="pointer-events-auto flex items-center gap-3 bg-[#1d1924]/90 backdrop-blur-md border border-amber-200/20 px-4 py-2.5 rounded-2xl shadow-lg">
                     <div class="flex flex-col">
                         <span class="text-[11px] text-amber-200/70 tracking-wider">下班后的夜晚 · 轻松模式</span>
                         <div class="flex items-center gap-2">
                             <span id="clock-display" class="text-lg sm:text-xl font-bold text-amber-100 tabular-nums">20:15</span>
-                            <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30" id="timer-display">剩余 03:00</span>
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30" id="timer-display">剩余 02:30</span>
                         </div>
                     </div>
                     <div class="h-8 w-[1px] bg-amber-100/15 mx-1"></div>
-                    <button id="btn-sound" class="p-2 rounded-xl bg-amber-100/10 hover:bg-amber-100/20 text-amber-200 transition active:scale-95" title="切换音效">
-                        🔊
-                    </button>
-                    <button id="btn-fast-ending" class="text-xs px-2.5 py-1.5 rounded-xl bg-amber-100/10 hover:bg-amber-100/20 text-amber-200/80 transition active:scale-95" title="直接查看结局演示">
-                        跳过日常
-                    </button>
+                    <button data-paper-hud="pill" id="btn-sound" class="p-2 rounded-xl bg-amber-100/10 hover:bg-amber-100/20 text-amber-200 transition active:scale-95" title="切换音乐">🔊</button>
+                    <button data-paper-hud="pill" id="btn-fast-ending" class="text-xs px-2.5 py-1.5 rounded-xl bg-amber-100/10 hover:bg-amber-100/20 text-amber-200/80 transition active:scale-95" title="跳过小游戏">跳过小游戏</button>
+                    <div id="run-stats" aria-label="本晚统计">
+                        <span>完成 <b id="stat-completed">0</b></span>
+                        <span>错过 <b id="stat-missed">0</b></span>
+                        <span>水溢出 <b id="stat-overboiled">0</b></span>
+                    </div>
                 </div>
 
                 
             </div>
 
-                        <!-- 左下角：动态待办清单（挪出房间区域，别挡住书桌/电视这些物件） -->
-            <div id="todo-card" class="pointer-events-auto fixed left-3 sm:left-5 bottom-[104px] sm:bottom-[116px] bg-[#1d1924]/72 backdrop-blur-sm border border-amber-200/20 p-2.5 rounded-xl shadow-lg w-[196px] sm:w-[212px]">
+                        <!-- 宸︿笅瑙掞細鍔ㄦ€佸緟鍔炴竻鍗曪紙鎸嚭鎴块棿鍖哄煙锛屽埆鎸′綇涔︽/鐢佃杩欎簺鐗╀欢锛?-->
+            <div data-paper-hud="" id="todo-card" class="pointer-events-auto fixed left-3 sm:left-5 bottom-[104px] sm:bottom-[116px] bg-[#1d1924]/72 backdrop-blur-sm border border-amber-200/20 p-2.5 rounded-xl shadow-lg w-[196px] sm:w-[212px]">
                 <div class="flex items-center justify-between mb-1.5 pb-1 border-b border-amber-100/10">
                     <span class="text-[11px] font-bold text-amber-200 flex items-center gap-1">
-                        <span>📋</span> 小吉的晚间待办
+                        <span>📋</span> 今晚的待办事项
                     </span>
-                    <span id="task-counter" class="text-[11px] text-amber-300/80 font-medium">0 / 5</span>
+                    <span id="task-counter" class="text-[11px] text-amber-300/80 font-medium">0 / 7</span>
                 </div>
                 <ul id="task-list" class="space-y-1 text-[11px] leading-snug">
-                    <!-- 任务项由 JS 动态填充 -->
+                    <!-- 浠诲姟椤圭敱 JS 鍔ㄦ€佸～鍏?-->
                 </ul>
             </div>
 
-<!-- 底部操作提示与移动端虚拟交互键 -->
-            <div class="flex flex-col items-center gap-2 w-full max-w-2xl mx-auto mb-1">
-                <div id="hint-banner" class="bg-[#1d1924]/85 backdrop-blur-md border border-amber-200/20 px-4 py-1.5 rounded-full text-xs sm:text-sm text-amber-100/90 shadow-md text-center transition-all">
-                    点击地面移动，或使用 <span class="text-amber-300 font-bold">WASD / 方向键</span> 移动，<span class="text-amber-300 font-bold">空格 / E / 点击物品</span> 互动
-                </div>
-
-                <!-- 移动端快捷互动按钮 -->
-                <div class="pointer-events-auto sm:hidden flex gap-3 mt-1">
-                    <button id="mobile-action-btn" class="px-6 py-2.5 rounded-full bg-amber-500/90 text-stone-950 font-bold text-sm shadow-lg active:scale-95">
-                        ✨ 互动 / 处理事务
-                    </button>
-                </div>
-            </div>
+            <!-- 绉诲姩绔櫄鎷熶氦浜掗敭 -->
+            <button data-paper-hud="pill" id="mobile-action-btn" class="pointer-events-auto sm:hidden px-6 py-2.5 rounded-full bg-amber-500/90 text-stone-950 font-bold text-sm shadow-lg active:scale-95">互动 / 确认</button>
         </div>
 
-        <!-- 开场介绍浮层 -->
+        <!-- 寮€鍦轰粙缁嶆诞灞?-->
         <div id="start-overlay" class="fixed inset-0 z-30 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
             <div class="max-w-md w-full bg-[#211c29] border border-amber-200/25 rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-5">
-                <div class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-medium tracking-wider">
-                    GAME 3 · 都市生活片段
-                </div>
-                <h1 class="text-2xl sm:text-3xl font-bold text-amber-50 tracking-tight">
-                    Overcooked at Home<br>
-                    <span class="text-lg sm:text-xl font-normal text-amber-200/80">（轻松版）</span>
+                <div class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-medium tracking-wider">GAME 3 · AFTER HOURS</div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-amber-50 tracking-tight">回家后的忙碌夜晚<br>
+                    <span class="text-lg sm:text-xl font-normal text-amber-200/80">Overcooked at Home · 轻松版</span>
                 </h1>
-                <p class="text-sm text-stone-300 leading-relaxed text-left bg-black/25 p-4 rounded-2xl border border-white/5">
-                    时间跳转至工作后的夜晚。小吉一个人回到狭小却温暖的出租屋里，电视机正亮着微光。<br><br>
-                    桌上堆着未整理的文件，手机消息接连响起，肚子也饿了。请你帮小吉在轻松的节奏中安排顺序，完成今晚所有的生活琐事吧。
-                </p>
+                <p class="text-sm text-stone-300 leading-relaxed text-left bg-black/25 p-4 rounded-2xl border border-white/5">下班后，小吉回到熟悉的出租屋。沙发、床和桌上的日常物件都还在原来的位置。<br><br>
+                    晚饭、散落的文件和手机提醒挤在同一个夜晚里。陪小吉一件件处理完，不必着急。</p>
                 <div class="grid grid-cols-2 gap-2 text-xs text-amber-200/80 bg-amber-950/30 p-3 rounded-2xl">
-                    <div>🖱️ 点击房间任意处自动走过去</div>
-                    <div>⌨️ WASD / 方向键自由走动</div>
-                    <div>⚡ 空格 / E / 点击发光家具互动</div>
-                    <div>🍜 完成所有事务后享用晚餐</div>
+                    <div>⌨️ WASD / 方向键移动</div>
+                    <div>⚡ 空格 / E / 点击身边的物品互动</div>
+                    <div>🍜 完成今晚的所有琐事</div>
                 </div>
-                <button id="btn-start-game" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-stone-950 font-bold text-base shadow-lg shadow-amber-500/20 transition transform active:scale-98">
-                    推开出租屋的门
-                </button>
+                <button id="btn-start-game" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-stone-950 font-bold text-base shadow-lg shadow-amber-500/20 transition transform active:scale-98">开始今晚的生活</button>
             </div>
         </div>
-
-        <!-- 结局旁白与重玩浮层 -->
-        <div id="ending-overlay" class="hidden opacity-0 fixed bottom-6 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-2xl bg-[#181520]/88 border border-amber-200/20 rounded-2xl px-5 py-4 text-center shadow-2xl backdrop-blur-md transition-opacity duration-1000">
-            <p id="ending-narration" class="text-sm sm:text-base text-amber-100/95 leading-relaxed mb-4">
-                所有的琐事终于告一段落。小吉坐下来，安静地吃着热气腾腾的泡面。<br>
-                而你轻轻退出了小吉的身体，站在餐桌旁、电视机的侧后方，静静看着这一幕。
-            </p>
-            <p id="ending-stats" class="hidden text-sm text-amber-200/90 tracking-wide mb-3">完成 0 / 5 项</p>
-            <div id="ending-actions" class="hidden flex items-center justify-center gap-3">
-                <button id="ending-retry" type="button" class="px-5 py-2 rounded-xl text-sm font-bold bg-white/8 border border-amber-200/25 text-amber-100/90 hover:bg-white/14 transition">
-                    再来一次
-                </button>
-                <button id="ending-continue" type="button" class="px-6 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-amber-400 to-orange-400 text-stone-950 hover:from-amber-300 hover:to-orange-300 transition">
-                    继续
-                </button>
+        <div id="ending-overlay" class="hidden opacity-0 fixed">
+            <div class="overcooked-end-card">
+                <p class="bike2__kicker">GAME 3 · AFTER HOURS</p>
+                <h2 class="bike2__card-title">今晚的事情都完成了</h2>
+                <p id="ending-narration" class="text-sm sm:text-base leading-relaxed mb-4">所有琐事终于告一段落。小吉坐在茶几旁，安静地吃着热气腾腾的泡面。现在，你可以离开房间。</p>
+                <p id="ending-stats" class="hidden text-sm tracking-wide mb-3">&#23436;&#25104; 0 / 6 &#39033;</p>
+                <section id="ending-summary" class="hidden" aria-label="今晚回顾">
+                    <h3 class="text-sm font-bold mb-2">今晚回顾</h3>
+                    <ul id="ending-summary-list"></ul>
+                </section>
+                <div id="ending-actions" class="hidden">
+                    <button id="ending-continue" type="button">继续游戏</button>
+                    <button id="ending-retry" type="button">重启这一晚</button>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
         /**
-         * Game 3：Overcooked at Home（轻松版）
-         * 单文件完整实现：俯视角出租屋场景、渐进式日常时间管理、Web Audio 温馨音效、脱离身体结局演出
+         * Game 3锛歄vercooked at Home锛堣交鏉剧増锛?
+         * 鍗曟枃浠跺畬鏁村疄鐜帮細淇瑙掑嚭绉熷眿鍦烘櫙銆佹笎杩涘紡鏃ュ父鏃堕棿绠＄悊銆乄eb Audio 娓╅Θ闊虫晥銆佽劚绂昏韩浣撶粨灞€婕斿嚭
          */
 
-        // ==================== 1. Web Audio 温馨环境音效系统 ====================
+        // ==================== 1. Web Audio 娓╅Θ鐜闊虫晥绯荤粺 ====================
         class CozyAudio {
             constructor() {
                 this.ctx = null;
                 this.enabled = true;
                 this.bgmTimer = null;
                 this.noteIndex = 0;
-                // 柔和的五声音阶/Lo-Fi和弦音符频率
+                // 鏌斿拰鐨勪簲澹伴煶闃?Lo-Fi鍜屽鸡闊崇棰戠巼
                 this.melody = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 293.66, 349.23, 440.00, 523.25, 440.00, 349.23];
             }
 
@@ -260,138 +574,185 @@
                 this.playTone(320, 0.09, 'square', 0.025);
                 setTimeout(() => this.playTone(320, 0.09, 'square', 0.025), 120);
             }
+
+            playEmailRing() {
+                this.playTone(660, 0.12, 'sine', 0.045);
+                setTimeout(() => this.playTone(880, 0.16, 'sine', 0.045), 150);
+            }
         }
 
         const audio = new CozyAudio();
 
-        // ==================== 2. 游戏全局状态与配置 ====================
+        // ==================== 2. 娓告垙鍏ㄥ眬鐘舵€佷笌閰嶇疆 ====================
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
+        const roomArt = new Image();
+        roomArt.onerror = () => console.error('Unable to load the Overcooked room background.');
+        roomArt.src = '../assets/ch1/overcooked-art/overcooked-room-empty.png';
+        const playerArt = new Image();
+        playerArt.onerror = () => console.error('Unable to load the Overcooked player art.');
+        playerArt.src = '../assets/ch1/overcooked-player.png';
+        function loadTaskArt(fileName) {
+            const image = new Image();
+            image.onerror = () => console.error(`Unable to load Overcooked task art: ${fileName}`);
+            image.src = `../assets/ch1/overcooked-art/${fileName}.png`;
+            return image;
+        }
+        const taskArt = {
+            kettle: loadTaskArt('kettle'),
+            noodlesUncooked: loadTaskArt('noodles-uncooked'),
+            noodlesReady: loadTaskArt('noodles-ready'),
+            mugDirty: loadTaskArt('mug-dirty'),
+            mugClean: loadTaskArt('mug-clean'),
+            computerOff: loadTaskArt('computer-off'),
+            computerOn: loadTaskArt('computer-on'),
+            phoneOff: loadTaskArt('phone-off'),
+            phoneOn: loadTaskArt('phone-on'),
+            papersMessy: loadTaskArt('papers-messy'),
+            papersTidy: loadTaskArt('papers-tidy')
+        };
 
-        // 逻辑坐标系尺寸（16:10 温馨出租屋俯视图）
+        // The illustrated room uses a 2:1 canvas to match the reference composition.
         const ROOM_W = 1000;
-        const ROOM_H = 640;
-        let scale = 1;
+        const ROOM_H = 500;
+        let scaleX = 1;
+        let scaleY = 1;
 
         const GAME_STATE = {
             MENU: 'MENU',
             PLAYING: 'PLAYING',
-            ENDING_WALK: 'ENDING_WALK',       // 小吉端面走到餐桌坐下
-            ENDING_DETACH: 'ENDING_DETACH',   // 玩家灵魂脱离小吉身体，走到电视机侧后方
-            ENDING_FINAL: 'ENDING_FINAL'      // 静静观看吃面与晚间新闻
+            ENDING_WALK: 'ENDING_WALK',       // 灏忓悏绔潰璧板埌椁愭鍧愪笅
+            ENDING_DETACH: 'ENDING_DETACH',   // 鐜╁鐏甸瓊鑴辩灏忓悏韬綋锛岃蛋鍒扮數瑙嗘満渚у悗鏂?
+            ENDING_FINAL: 'ENDING_FINAL'      // 闈欓潤瑙傜湅鍚冮潰涓庢櫄闂存柊闂?
         };
 
         let currentState = GAME_STATE.MENU;
         let elapsedPlayTime = 0;
-        const TOTAL_TIME_LIMIT = 180; // 3分钟充裕时间，体现“轻松版”
+        let lastTaskHudSecond = -1;
+        let teaState = 'idle'; // idle -> cup_set -> brewed -> carried -> served
+        const runStats = { completed: 0, missed: 0, overboiled: 0, completedByTask: {}, missedByTask: {} };
+        let endingStatsFinalized = false;
+        let endingWasSkipped = false;
+        const INTERACTION_RADIUS = 28;
+        const PRECISE_INTERACTION_RADIUS = 16;
+        const STATION_HIT_PADDING = 2;
+        const ROOM_WALK_BOUNDS = { left: 216, right: 784, top: 150, bottom: 434 };
+        const TOTAL_TIME_LIMIT = 150;
 
-        // 玩家/小吉实体
+        // 鐜╁/灏忓悏瀹炰綋
+
         const xiaoJi = {
             x: 500,
-            y: 350,
+            y: 170,
             vx: 0,
             vy: 0,
             speed: 225,
-            radius: 20,
+            radius: 14,
             facing: 'down', // up, down, left, right
-            targetX: null,
-            targetY: null,
-            pendingInteractId: null,
             holding: null, // null | 'dirty_mug' | 'clean_mug' | 'cooked_noodles'
             walkCycle: 0,
             isSitting: false,
             eatingCycle: 0
         };
 
-        // 结局中脱离身体的“玩家视角观察者”
+        // 缁撳眬涓劚绂昏韩浣撶殑鈥滅帺瀹惰瑙掕瀵熻€呪€?
         const playerSpirit = {
             active: false,
             x: 0,
             y: 0,
             alpha: 0,
-            targetX: 295, // 餐桌旁，电视机侧后方
-            targetY: 455,
+            targetX: 350,
+            targetY: 400,
             arrived: false
         };
 
-        // 键盘输入状态
+        // 閿洏杈撳叆鐘舵€?
         const keys = {};
 
-        // 粒子特效列表（蒸汽、闪光、音符、水滴）
+        // 绮掑瓙鐗规晥鍒楄〃锛堣捀姹姐€侀棯鍏夈€侀煶绗︺€佹按婊达級
         let particles = [];
-        // 浮动提示气泡
+        // 娴姩鎻愮ず姘旀场
         let floatingTexts = [];
 
-        // ==================== 3. 房间家具与可交互工位定义 ====================
-        // 布局设计：
-        // 左上：迷你厨房区（电水壶、料理台/泡面、水槽洗杯子）
-        // 左中/左下：生活就餐区（小餐桌与椅子、电视柜与播放新闻的电视机）
-        // 右上：办公学习角（堆满文件的杂乱书桌、笔记本电脑工作邮箱）
-        // 右下：卧室休息区（单人床、床头嗡嗡响的手机、地上散落的杂物与脏杯子）
+        // Hotspots follow the furniture arrangement in the supplied room reference.
 
         const stations = {
             kettle: {
                 id: 'kettle',
-                name: '电水壶',
-                x: 115, y: 110, w: 68, h: 68,
-                interactX: 148, interactY: 205,
+                name: '\u7535\u6c34\u58f6',
+                x: 282, y: 58, w: 40, h: 40,
+                interactX: 302, interactY: 164,
                 state: 'empty', // empty -> boiling -> boiled -> used
                 progress: 0,
-                duration: 4.5, // 自动烧水时间
+                readyTimer: 0,
+                overboilDuration: 10,
+                duration: 4.5, // 鑷姩鐑ф按鏃堕棿
                 unlocked: true
             },
             noodle_counter: {
                 id: 'noodle_counter',
-                name: '料理台（泡面）',
-                x: 205, y: 105, w: 96, h: 72,
-                interactX: 253, interactY: 205,
+                name: '\u6ce1\u9762\u53f0',
+                x: 330, y: 64, w: 42, h: 38,
+                interactX: 351, interactY: 170,
                 state: 'dry', // dry -> steeping -> ready -> taken
                 progress: 0,
-                duration: 4.0, // 自动焖面时间
+                duration: 4.0, // 鑷姩鐒栭潰鏃堕棿
+                unlocked: true
+            },
+            tea_station: {
+                id: 'tea_station',
+                name: '\u8336\u53f6',
+                x: 386, y: 76, w: 28, h: 30,
+                interactX: 440, interactY: 160,
+                cupSet: false,
+                waterReady: false,
+                teaReady: false,
                 unlocked: true
             },
             sink: {
                 id: 'sink',
-                name: '厨房水槽',
-                x: 325, y: 105, w: 95, h: 72,
-                interactX: 372, interactY: 205,
+                name: '\u6c34\u69fd',
+                x: 220, y: 72, w: 52, h: 52,
+                interactX: 310, interactY: 208,
                 state: 'idle', // idle -> washing -> done
+                washHasCup: false,
                 progress: 0,
                 duration: 2.2,
                 unlocked: true
             },
             dining_table: {
                 id: 'dining_table',
-                name: '小餐桌',
-                x: 330, y: 365, w: 120, h: 86,
-                interactX: 390, interactY: 335,
+                name: '\u9910\u684c',
+                x: 330, y: 224, w: 70, h: 106,
+                interactX: 306, interactY: 282,
                 hasNoodles: false,
+                hasTea: false,
                 hasCleanMug: false,
                 unlocked: true
             },
             tv_stand: {
                 id: 'tv_stand',
-                name: '电视机',
-                x: 105, y: 375, w: 72, h: 125,
-                interactX: 205, interactY: 435,
+                name: '\u7535\u89c6\u67dc',
+                x: 210, y: 194, w: 42, h: 132,
+                interactX: 270, interactY: 280,
                 channel: 0,
                 unlocked: true
             },
             work_laptop: {
                 id: 'work_laptop',
-                name: '笔记本（工作邮箱）',
-                x: 645, y: 105, w: 95, h: 75,
-                interactX: 692, interactY: 205,
+                name: '\u5de5\u4f5c\u7535\u8111',
+                x: 582, y: 62, w: 72, h: 56,
+                interactX: 610, interactY: 190,
                 state: 'unread', // unread -> replying -> done
                 progress: 0,
                 duration: 2.6,
-                unlocked: false // 第2波出现
+                unlocked: false // 绗?娉㈠嚭鐜?
             },
             messy_desk: {
                 id: 'messy_desk',
-                name: '杂乱桌面与文件',
-                x: 760, y: 105, w: 125, h: 75,
-                interactX: 822, interactY: 205,
+                name: '\u684c\u4e0a\u6587\u4ef6',
+                x: 670, y: 80, w: 62, h: 48,
+                interactX: 700, interactY: 190,
                 state: 'messy', // messy -> sorting -> tidy
                 progress: 0,
                 duration: 2.4,
@@ -399,65 +760,147 @@
             },
             dirty_mug_spot: {
                 id: 'dirty_mug_spot',
-                name: '用过的马克杯',
-                x: 565, y: 125, w: 50, h: 50,
-                interactX: 590, interactY: 200,
+                name: '\u810f\u676f\u5b50',
+                x: 748, y: 84, w: 26, h: 30,
+                interactX: 770, interactY: 190,
                 taken: false,
-                unlocked: false // 第2波出现
+                hasCleanMug: false,
+                unlocked: false // 绗?娉㈠嚭鐜?
             },
             floor_clutter: {
                 id: 'floor_clutter',
-                name: '散落的衣物与快递盒',
-                x: 575, y: 465, w: 85, h: 70,
-                interactX: 615, interactY: 430,
-                state: 'messy', // messy -> tidying -> clean
-                progress: 0,
-                duration: 2.0,
-                unlocked: false // 第3波出现
+                name: '地面杂物',
+                x: 594, y: 360, w: 32, h: 20,
+                interactX: 610, interactY: 370,
+                state: 'messy',
+                unlocked: true
             },
             phone_bed: {
                 id: 'phone_bed',
-                name: '床头手机（消息提醒）',
-                x: 745, y: 365, w: 145, h: 165,
-                interactX: 710, interactY: 435,
+                name: '\u5e8a\u5934\u624b\u673a',
+                x: 662, y: 248, w: 26, h: 34,
+                // Stand beside the phone at the bed's upper-left edge.
+                interactX: 630, interactY: 286,
                 state: 'buzzing', // buzzing -> reading -> cleared
                 progress: 0,
                 duration: 2.2,
                 buzzTimer: 0,
-                unlocked: false // 第3波出现
+                unlocked: false // 绗?娉㈠嚭鐜?
             }
         };
 
-        // 碰撞障碍物矩形（墙壁与大型家具）
         const obstacles = [
-            { x: 60, y: 60, w: 880, h: 35 },    // 上墙
-            { x: 60, y: 555, w: 880, h: 35 },   // 下墙
-            { x: 60, y: 60, w: 35, h: 530 },    // 左墙
-            { x: 905, y: 60, w: 35, h: 530 },   // 右墙
-            { x: 95, y: 95, w: 340, h: 85 },    // 厨房流理台整体
-            { x: 555, y: 95, w: 345, h: 85 },   // 右上书桌整体
-            { x: 95, y: 365, w: 82, h: 140 },   // 电视柜
-            { x: 330, y: 365, w: 120, h: 86 },  // 餐桌
-            { x: 745, y: 360, w: 155, h: 185 }  // 单人床
+            // Room perimeter follows the visible inner wall; leave the door open.
+            { x: 178, y: 38, w: 16, h: 410 },
+            { x: 806, y: 38, w: 16, h: 410 },
+            { x: 190, y: 24, w: 620, h: 16 },
+            { x: 190, y: 448, w: 306, h: 16 },
+            { x: 558, y: 448, w: 252, h: 16 },
+            // Upper-left counter is L-shaped. Leave its front aisle open for
+            // standing at the sink, kettle and noodle station.
+            { x: 196, y: 68, w: 224, h: 78 },
+            { x: 196, y: 68, w: 92, h: 124 },
+            // Desk footprint stops at its actual front edge.
+            { x: 538, y: 70, w: 254, h: 100 },
+            // Compact furniture footprints leave the carpet and its lower aisle walkable.
+            { x: 335, y: 274, w: 70, h: 98 },
+            { x: 420, y: 242, w: 120, h: 148 },
+            { x: 208, y: 236, w: 50, h: 140 },
+            { x: 660, y: 246, w: 130, h: 194 }
         ];
 
-        // 5项核心晚间事务清单
+        function canWalkSegment(x1, y1, x2, y2) {
+            const distance = Math.hypot(x2 - x1, y2 - y1);
+            const steps = Math.max(1, Math.ceil(distance / 8));
+            for (let i = 0; i <= steps; i += 1) {
+                const ratio = i / steps;
+                const circle = {
+                    x: x1 + (x2 - x1) * ratio,
+                    y: y1 + (y2 - y1) * ratio,
+                    radius: xiaoJi.radius
+                };
+                if (circle.x < ROOM_WALK_BOUNDS.left || circle.x > ROOM_WALK_BOUNDS.right ||
+                    circle.y < ROOM_WALK_BOUNDS.top || circle.y > ROOM_WALK_BOUNDS.bottom) return false;
+                if (obstacles.some((obstacle) => rectCircleColliding(circle, obstacle))) return false;
+            }
+            return true;
+        }
+
+        function findWalkPath(startX, startY, targetX, targetY) {
+            const spacing = 10;
+            const nodes = [];
+            for (let y = ROOM_WALK_BOUNDS.top; y <= ROOM_WALK_BOUNDS.bottom; y += spacing) {
+                for (let x = ROOM_WALK_BOUNDS.left; x <= ROOM_WALK_BOUNDS.right; x += spacing) {
+                    const node = { x, y, key: `${x},${y}` };
+                    const circle = { x, y, radius: xiaoJi.radius };
+                    if (!obstacles.some((obstacle) => rectCircleColliding(circle, obstacle))) nodes.push(node);
+                }
+            }
+            const validStart = nodes
+                .filter((node) => canWalkSegment(startX, startY, node.x, node.y))
+                .sort((a, b) => Math.hypot(a.x - startX, a.y - startY) - Math.hypot(b.x - startX, b.y - startY))[0];
+            const validTarget = nodes
+                .slice()
+                .sort((a, b) => Math.hypot(a.x - targetX, a.y - targetY) - Math.hypot(b.x - targetX, b.y - targetY))[0];
+            if (!validStart || !validTarget) return [];
+
+            const byKey = new Map(nodes.map((node) => [node.key, node]));
+            const queue = [validStart];
+            const previous = new Map([[validStart.key, null]]);
+            for (let index = 0; index < queue.length && !previous.has(validTarget.key); index += 1) {
+                const current = queue[index];
+                for (const [dx, dy] of [[spacing, 0], [-spacing, 0], [0, spacing], [0, -spacing]]) {
+                    const next = byKey.get(`${current.x + dx},${current.y + dy}`);
+                    if (!next || previous.has(next.key)) continue;
+                    previous.set(next.key, current.key);
+                    queue.push(next);
+                }
+            }
+            if (!previous.has(validTarget.key)) return [];
+
+            const route = [];
+            for (let key = validTarget.key; key !== validStart.key; key = previous.get(key)) {
+                route.push(byKey.get(key));
+            }
+            route.reverse();
+
+            const smoothed = [];
+            let from = { x: startX, y: startY };
+            for (let index = 0; index < route.length; ) {
+                let farthest = index;
+                for (let candidate = index + 1; candidate < route.length; candidate += 1) {
+                    if (!canWalkSegment(from.x, from.y, route[candidate].x, route[candidate].y)) break;
+                    farthest = candidate;
+                }
+                const point = route[farthest];
+                smoothed.push({ x: point.x, y: point.y });
+                from = point;
+                index = farthest + 1;
+            }
+            return smoothed;
+        }
+
         let tasks = [];
 
         function resetGameData() {
             elapsedPlayTime = 0;
+            runStats.completed = 0;
+            runStats.missed = 0;
+            runStats.overboiled = 0;
+            runStats.completedByTask = {};
+            runStats.missedByTask = {};
+            endingStatsFinalized = false;
+            endingWasSkipped = false;
             particles = [];
             floatingTexts = [];
 
             xiaoJi.x = 500;
-            xiaoJi.y = 310;
+            xiaoJi.y = 170;
             xiaoJi.vx = 0;
             xiaoJi.vy = 0;
             xiaoJi.facing = 'down';
-            xiaoJi.targetX = null;
-            xiaoJi.targetY = null;
-            xiaoJi.pendingInteractId = null;
             xiaoJi.holding = null;
+            xiaoJi.endingWaypoint = 0;
             xiaoJi.isSitting = false;
             xiaoJi.eatingCycle = 0;
 
@@ -465,9 +908,10 @@
             playerSpirit.alpha = 0;
             playerSpirit.arrived = false;
 
-            // 重置工位状态
+            // 閲嶇疆宸ヤ綅鐘舵€?
             stations.kettle.state = 'empty';
             stations.kettle.progress = 0;
+            stations.kettle.readyTimer = 0;
             stations.kettle.unlocked = true;
 
             stations.noodle_counter.state = 'dry';
@@ -475,11 +919,18 @@
             stations.noodle_counter.unlocked = true;
 
             stations.sink.state = 'idle';
+            stations.sink.washHasCup = false;
             stations.sink.progress = 0;
             stations.sink.unlocked = true;
 
             stations.dining_table.hasNoodles = false;
+            stations.dining_table.hasTea = false;
             stations.dining_table.hasCleanMug = false;
+            teaState = 'idle';
+            stations.tea_station.cupSet = false;
+            stations.tea_station.waterReady = false;
+            stations.tea_station.teaReady = false;
+            lastTaskHudSecond = -1;
 
             stations.messy_desk.state = 'messy';
             stations.messy_desk.progress = 0;
@@ -490,62 +941,35 @@
             stations.work_laptop.unlocked = false;
 
             stations.dirty_mug_spot.taken = false;
+            stations.dirty_mug_spot.hasCleanMug = false;
             stations.dirty_mug_spot.unlocked = false;
 
             stations.floor_clutter.state = 'messy';
-            stations.floor_clutter.progress = 0;
-            stations.floor_clutter.unlocked = false;
+            stations.floor_clutter.unlocked = true;
 
             stations.phone_bed.state = 'buzzing';
             stations.phone_bed.progress = 0;
             stations.phone_bed.unlocked = false;
 
-            // 初始化任务列表（渐进解锁，避免一开始手忙脚乱）
+            // 鍒濆鍖栦换鍔″垪琛紙娓愯繘瑙ｉ攣锛岄伩鍏嶄竴寮€濮嬫墜蹇欒剼涔憋級
             tasks = [
-                {
-                    id: 'dinner',
-                    title: '烧水泡面并端上餐桌',
-                    sub: '电水壶烧水 → 泡面 → 端到餐桌',
-                    unlocked: true,
-                    done: false
-                },
-                {
-                    id: 'desk',
-                    title: '整理书桌上的杂乱文件',
-                    sub: '前往右上角书桌整理纸张',
-                    unlocked: true,
-                    done: false
-                },
-                {
-                    id: 'email',
-                    title: '查看并回复重要工作邮件',
-                    sub: '打开笔记本处理加班消息',
-                    unlocked: false,
-                    done: false
-                },
-                {
-                    id: 'mug_room',
-                    title: '洗净马克杯并收拾房间',
-                    sub: '拿杯子去水槽清洗 + 整理地面杂物',
-                    unlocked: false,
-                    done: false
-                },
-                {
-                    id: 'phone',
-                    title: '处理手机上的消息和提醒',
-                    sub: '前往床边查看手机未读提醒',
-                    unlocked: false,
-                    done: false
-                }
+                { id: 'dinner', title: '\u716e\u4e00\u7897\u70ed\u817e\u817e\u7684\u6ce1\u9762', sub: '\u70e7\u5f00\u6c34\uff0c\u5012\u5165\u6ce1\u9762\uff0c\u6c34\u5f00\u540e\u522b\u653e\u592a\u4e45\uff0c\u4f1a\u6ea2\u51fa\u5e76\u9700\u91cd\u70e7', unlocked: true, done: false },
+                { id: 'desk', title: '\u6574\u7406\u684c\u4e0a\u7684\u6587\u4ef6', sub: '\u628a\u6563\u843d\u7684\u6587\u4ef6\u6536\u62fe\u6574\u9f50', unlocked: true, done: false },
+                { id: 'email', title: '\u5904\u7406\u7535\u8111\u4e0a\u7684\u5de5\u4f5c\u90ae\u4ef6', sub: '\u9650\u65f615\u79d2\u5185\u56de\u590d\uff0c\u591c\u91cc\u8fd8\u4f1a\u518d\u63d0\u9192', timeLimit: 15, ringCount: 0, maxRings: 3, nextRingAt: null, deadline: null, expired: false, unlocked: false, done: false },
+                { id: 'mug_room', title: '\u6d17\u51c0\u6c34\u676f\u5e76\u653e\u5230\u8336\u51e0\u4e0a', sub: '\u62ff\u810f\u676f\u53bb\u6d17\uff0c\u5148\u653e\u5728\u6ce1\u8336\u5904\uff0c\u6ce1\u597d\u540e\u9001\u5230\u8336\u51e0', unlocked: false, done: false },
+                { id: 'phone', title: '\u5904\u7406\u624b\u673a\u4e0a\u7684\u6d88\u606f', sub: '\u9650\u65f615\u79d2\u5185\u56de\u590d\uff0c\u591c\u91cc\u8fd8\u4f1a\u518d\u54cd', timeLimit: 15, ringCount: 0, maxRings: 3, nextRingAt: null, deadline: null, expired: false, unlocked: false, done: false },
+                { id: 'floor', title: '清理地面', sub: '站在杂物旁收拾干净', unlocked: true, done: false },
+                { id: 'tea', title: '\u6ce1\u4e00\u676f\u8336', sub: '\u6d17\u676f\u540e\u653e\u5230\u6ce1\u8336\u5904\uff0c\u70e7\u6c34\uff0c\u6c34\u5f00\u540e\u5c3d\u5feb\u6ce1\u8336\uff08\u653e\u4e45\u4f1a\u6ea2\u51fa\uff0c\u9700\u91cd\u70e7\uff09', unlocked: true, done: false }
             ];
 
             updateTaskHUD();
+            updateRunStatsHUD();
             const endOverlay = document.getElementById('ending-overlay');
             endOverlay.classList.add('hidden', 'opacity-0');
             document.getElementById('hud-layer').classList.remove('opacity-0');
         }
 
-        // ==================== 4. 辅助工具与碰撞检测 ====================
+        // ==================== 4. 杈呭姪宸ュ叿涓庣鎾炴娴?====================
         function addFloatingText(x, y, text, color = '#fde68a') {
             floatingTexts.push({
                 x, y, text, color,
@@ -572,19 +996,15 @@
         }
 
         function rectCircleColliding(circle, rect) {
-            const distX = Math.abs(circle.x - rect.x - rect.w / 2);
-            const distY = Math.abs(circle.y - rect.y - rect.h / 2);
-            if (distX > (rect.w / 2 + circle.radius)) return false;
-            if (distY > (rect.h / 2 + circle.radius)) return false;
-            if (distX <= (rect.w / 2)) return true;
-            if (distY <= (rect.h / 2)) return true;
-            const dx = distX - rect.w / 2;
-            const dy = distY - rect.h / 2;
-            return (dx * dx + dy * dy <= (circle.radius * circle.radius));
+            const closestX = Math.max(rect.x, Math.min(circle.x, rect.x + rect.w));
+            const closestY = Math.max(rect.y, Math.min(circle.y, rect.y + rect.h));
+            const dx = circle.x - closestX;
+            const dy = circle.y - closestY;
+            return dx * dx + dy * dy < circle.radius * circle.radius;
         }
 
         function moveEntityWithCollision(entity, dx, dy) {
-            // X轴移动与检测
+            // X杞寸Щ鍔ㄤ笌妫€娴?
             entity.x += dx;
             for (const obs of obstacles) {
                 if (rectCircleColliding(entity, obs)) {
@@ -592,7 +1012,7 @@
                     break;
                 }
             }
-            // Y轴移动与检测
+            // Y杞寸Щ鍔ㄤ笌妫€娴?
             entity.y += dy;
             for (const obs of obstacles) {
                 if (rectCircleColliding(entity, obs)) {
@@ -600,21 +1020,27 @@
                     break;
                 }
             }
+            entity.x = Math.max(ROOM_WALK_BOUNDS.left, Math.min(ROOM_WALK_BOUNDS.right, entity.x));
+            entity.y = Math.max(ROOM_WALK_BOUNDS.top, Math.min(ROOM_WALK_BOUNDS.bottom, entity.y));
         }
 
-        // 获取小吉附近最近的可交互工位
-        function getNearestInteractableStation(maxDist = 85) {
+        // 鑾峰彇灏忓悏闄勮繎鏈€杩戠殑鍙氦浜掑伐浣?
+        function getStationInteractionRadius(st) {
+            if (st.id === 'kettle') return 12;
+            return st.id === 'tea_station' || st.id === 'noodle_counter'
+                ? PRECISE_INTERACTION_RADIUS
+                : INTERACTION_RADIUS;
+        }
+
+        function getNearestInteractableStation(maxDist = INTERACTION_RADIUS) {
             let best = null;
             let bestDist = maxDist;
             for (const key in stations) {
                 const st = stations[key];
                 if (!st.unlocked) continue;
-                const cx = st.x + st.w / 2;
-                const cy = st.y + st.h / 2;
-                const d1 = Math.hypot(xiaoJi.x - cx, xiaoJi.y - cy);
-                const d2 = Math.hypot(xiaoJi.x - st.interactX, xiaoJi.y - st.interactY);
-                const dist = Math.min(d1, d2);
-                if (dist < bestDist) {
+                const dist = Math.hypot(xiaoJi.x - st.interactX, xiaoJi.y - st.interactY);
+                const stationRadius = getStationInteractionRadius(st);
+                if (dist < Math.min(bestDist, stationRadius)) {
                     bestDist = dist;
                     best = st;
                 }
@@ -622,9 +1048,32 @@
             return best;
         }
 
-        // ==================== 5. 任务波次与互动核心逻辑 ====================
+        function startTimedTaskCycle(task) {
+            if (!task || task.ringCount >= task.maxRings) return;
+            task.ringCount += 1;
+            task.done = false;
+            task.expired = false;
+            task.deadline = elapsedPlayTime + task.timeLimit;
+            task.nextRingAt = null;
+
+            if (task.id === 'email') {
+                stations.work_laptop.state = 'unread';
+                stations.work_laptop.progress = 0;
+                audio.playEmailRing();
+                addFloatingText(stations.work_laptop.x + 48, stations.work_laptop.y, '\u65b0\u90ae\u4ef6\u5230\u4e86\uff0c\u9650\u65f615\u79d2\u5185\u56de\u590d', '#f87171');
+            } else if (task.id === 'phone') {
+                stations.phone_bed.state = 'buzzing';
+                stations.phone_bed.progress = 0;
+                stations.phone_bed.buzzTimer = 0;
+                audio.playPhoneBuzz();
+                addFloatingText(stations.phone_bed.x + 30, stations.phone_bed.y, '\u624b\u673a\u53c8\u54cd\u4e86\uff0c\u9650\u65f615\u79d2\u5185\u56de\u590d', '#f87171');
+            }
+            updateTaskHUD();
+        }
+
+        // ==================== 5. 浠诲姟娉㈡涓庝簰鍔ㄦ牳蹇冮€昏緫 ====================
         function unlockWaveIfNeeded() {
-            // 第2波：8秒后或完成桌面整理后，解锁工作邮箱与洗杯子
+            // 绗?娉細8绉掑悗鎴栧畬鎴愭闈㈡暣鐞嗗悗锛岃В閿佸伐浣滈偖绠变笌娲楁澂瀛?
             const deskDone = tasks.find(t => t.id === 'desk')?.done;
             const emailTask = tasks.find(t => t.id === 'email');
             if (!emailTask.unlocked && (elapsedPlayTime > 8 || deskDone)) {
@@ -632,21 +1081,18 @@
                 tasks.find(t => t.id === 'mug_room').unlocked = true;
                 stations.work_laptop.unlocked = true;
                 stations.dirty_mug_spot.unlocked = true;
-                audio.playInteract();
-                addFloatingText(690, 140, '新消息：工作邮箱 & 洗杯子！', '#93c5fd');
-                updateTaskHUD();
+                startTimedTaskCycle(emailTask);
+                addFloatingText(505, 190, '新消息：工作邮件和洗杯任务已加入待办', '#93c5fd');
             }
 
-            // 第3波：18秒后或完成2项任务后，解锁手机提醒与收拾房间
+            // 绗?娉細18绉掑悗鎴栧畬鎴?椤逛换鍔″悗锛岃В閿佹墜鏈烘彁閱掍笌鏀舵嬀鎴块棿
             const doneCount = tasks.filter(t => t.done).length;
             const phoneTask = tasks.find(t => t.id === 'phone');
             if (!phoneTask.unlocked && (elapsedPlayTime > 18 || doneCount >= 2)) {
                 phoneTask.unlocked = true;
                 stations.phone_bed.unlocked = true;
-                stations.floor_clutter.unlocked = true;
-                audio.playPhoneBuzz();
-                addFloatingText(790, 390, '叮咚！手机响个不停...', '#fcd34d');
-                updateTaskHUD();
+                startTimedTaskCycle(phoneTask);
+                addFloatingText(258, 430, '叹气！手机又响了', '#fcd34d');
             }
         }
 
@@ -655,15 +1101,16 @@
 
             switch (st.id) {
                 case 'kettle':
-                    if (st.state === 'empty') {
+                    if (st.state === 'empty' || st.state === 'used') {
                         st.state = 'boiling';
                         st.progress = 0;
+                        st.readyTimer = 0;
                         audio.playInteract();
-                        addFloatingText(st.x + 34, st.y, '开始烧水...', '#bae6fd');
+                        addFloatingText(st.x + 34, st.y, '\u5f00\u59cb\u70e7\u6c34', '#bae6fd');
                     } else if (st.state === 'boiled') {
-                        addFloatingText(st.x + 34, st.y, '水已烧开！快去旁边的泡面台倒水', '#fde047');
+                        addFloatingText(st.x + 34, st.y, '\u6c34\u5df2\u70e7\u5f00\uff0c\u53bb\u8336\u5904\u6ce1\u8336\u6216\u6ce1\u9762\u53f0\u6ce1\u9762', '#fde047');
                     } else if (st.state === 'boiling') {
-                        addFloatingText(st.x + 34, st.y, '水正在烧开，稍等一下~', '#e0f2fe');
+                        addFloatingText(st.x + 34, st.y, '\u6c34\u6b63\u5728\u70e7\u5f00\uff0c\u7a0d\u7b49\u7247\u523b', '#e0f2fe');
                     }
                     break;
 
@@ -671,24 +1118,25 @@
                     if (st.state === 'dry') {
                         if (stations.kettle.state === 'boiled') {
                             stations.kettle.state = 'used';
+                            stations.kettle.readyTimer = 0;
                             st.state = 'steeping';
                             st.progress = 0;
                             audio.playInteract();
                             spawnParticles(st.x + 48, st.y + 30, 'steam', 8);
-                            addFloatingText(st.x + 48, st.y, '倒入开水，焖面中...', '#fed7aa');
+                            addFloatingText(st.x + 48, st.y, '\u5df2\u5012\u5165\u6ce1\u9762\uff0c\u5f00\u59cb\u6d78\u6ce1', '#fed7aa');
                         } else if (stations.kettle.state === 'boiling') {
-                            addFloatingText(st.x + 48, st.y, '水还没烧开呢，再等几秒！', '#fca5a5');
+                            addFloatingText(st.x + 48, st.y, '\u6c34\u8fd8\u6ca1\u70e7\u5f00\uff0c\u7b49\u6c34\u5f00\u4e86\u518d\u6765', '#fca5a5');
                         } else {
-                            addFloatingText(st.x + 48, st.y, '需要先用电水壶烧开水！', '#fca5a5');
+                            addFloatingText(st.x + 48, st.y, '\u6c34\u8fd8\u6ca1\u70e7\u5f00\uff0c\u7b49\u6c34\u5f00\u4e86\u518d\u6765', '#fca5a5');
                         }
                     } else if (st.state === 'ready') {
                         if (!xiaoJi.holding) {
                             st.state = 'taken';
                             xiaoJi.holding = 'cooked_noodles';
                             audio.playInteract();
-                            addFloatingText(xiaoJi.x, xiaoJi.y - 30, '端起热腾腾的泡面！快放到餐桌上', '#fde047');
+                            addFloatingText(xiaoJi.x, xiaoJi.y - 30, '\u7aef\u8d77\u6ce1\u9762\uff0c\u5feb\u653e\u5230\u8336\u51e0\u4e0a', '#fde047');
                         } else {
-                            addFloatingText(xiaoJi.x, xiaoJi.y - 30, '手里正拿着东西呢！', '#fca5a5');
+                            addFloatingText(xiaoJi.x, xiaoJi.y - 30, '\u624b\u4e0a\u62ff\u7740\u4e1c\u897f\uff0c\u5148\u653e\u4e0b\u6765', '#fca5a5');
                         }
                     }
                     break;
@@ -699,16 +1147,66 @@
                         st.hasNoodles = true;
                         audio.playSuccess();
                         spawnParticles(st.x + 60, st.y + 40, 'sparkle', 12);
-                        addFloatingText(st.x + 60, st.y, '晚饭准备好啦！', '#86efac');
+                        addFloatingText(st.x + 60, st.y, '\u665a\u996d\u51c6\u5907\u597d\u4e86', '#86efac');
                         completeTask('dinner');
-                    } else if (xiaoJi.holding === 'clean_mug') {
+                    } else if (xiaoJi.holding === 'tea_ready_mug') {
                         xiaoJi.holding = null;
+                        st.hasTea = true;
                         st.hasCleanMug = true;
+                        teaState = 'served';
+                        audio.playSuccess();
+                        spawnParticles(st.x + 58, st.y + 38, 'steam', 8);
+                        addFloatingText(st.x + 58, st.y, '\u628a\u70ed\u8336\u7aef\u5230\u684c\u4e0a\u4e86', '#86efac');
+                        completeTask('tea');
+                        completeTask('mug_room');
+                    } else if (!xiaoJi.holding && st.hasTea) {
+                        st.hasTea = false;
                         audio.playInteract();
-                        addFloatingText(st.x + 60, st.y, '放好干净的杯子', '#bae6fd');
-                        checkMugAndRoomTask();
-                    } else {
-                        addFloatingText(st.x + 60, st.y, '小餐桌：等泡面做好端来这里吧', '#e5e7eb');
+                        addFloatingText(xiaoJi.x, xiaoJi.y - 30, '\u8336\u5df2\u559d\u5b8c\uff0c\u676f\u5b50\u7559\u5728\u8336\u51e0\u4e0a', '#bae6fd');
+                    } else if (!xiaoJi.holding && st.hasCleanMug) {
+                        st.hasCleanMug = false;
+                        xiaoJi.holding = 'clean_mug';
+                        audio.playInteract();
+                        addFloatingText(xiaoJi.x, xiaoJi.y - 30, '\u62ff\u8d77\u8336\u51e0\u4e0a\u7684\u5e72\u51c0\u676f\u5b50', '#bae6fd');
+                    } else if (['clean_mug', 'tea_water_mug', 'tea_ready_mug'].includes(xiaoJi.holding)) {
+                        addFloatingText(st.x + 30, st.y, '\u5148\u5728\u6ce1\u8336\u5904\u5b8c\u6210\u6ce1\u8336\uff0c\u518d\u628a\u676f\u5b50\u9001\u6765', '#bae6fd');
+                    }
+                    break;
+
+                case 'tea_station':
+                    if (teaState === 'idle' && xiaoJi.holding === 'clean_mug') {
+                        xiaoJi.holding = null;
+                        st.cupSet = true;
+                        st.waterReady = false;
+                        st.teaReady = false;
+                        teaState = 'cup_set';
+                        audio.playInteract();
+                        addFloatingText(st.x + 14, st.y, '\u676f\u5b50\u5df2\u653e\u5728\u6ce1\u8336\u5904\uff0c\u53bb\u70e7\u6c34', '#bae6fd');
+                    } else if (teaState === 'cup_set' && st.cupSet && stations.kettle.state === 'boiled') {
+                        stations.kettle.state = 'used';
+                        stations.kettle.readyTimer = 0;
+                        st.waterReady = true;
+                        st.teaReady = true;
+                        teaState = 'brewed';
+                        audio.playSuccess();
+                        spawnParticles(st.x + 14, st.y + 16, 'steam', 6);
+                        addFloatingText(xiaoJi.x, xiaoJi.y - 30, '\u7528\u70ed\u6c34\u52a0\u8336\u53f6\uff0c\u8336\u6ce1\u597d\u4e86', '#d9d29d');
+                    } else if (teaState === 'brewed' && st.cupSet && st.teaReady && !xiaoJi.holding) {
+                        st.cupSet = false;
+                        st.waterReady = false;
+                        st.teaReady = false;
+                        xiaoJi.holding = 'tea_ready_mug';
+                        teaState = 'carried';
+                        audio.playInteract();
+                        addFloatingText(xiaoJi.x, xiaoJi.y - 30, '\u62ff\u8d77\u6ce1\u597d\u7684\u8336\uff0c\u9001\u5230\u8336\u51e0\u4e0a', '#bae6fd');
+                    } else if (teaState === 'idle') {
+                        addFloatingText(st.x + 14, st.y, '\u5148\u53bb\u6c34\u69fd\u6d17\u597d\u676f\u5b50\u518d\u6ce1\u8336', '#bae6fd');
+                    } else if (teaState === 'cup_set') {
+                        addFloatingText(st.x + 14, st.y, '\u5148\u53bb\u7535\u6c34\u58f6\u70e7\u6c34\uff0c\u6c34\u5f00\u540e\u56de\u5230\u8fd9\u91cc\u6ce1\u8336', '#bae6fd');
+                    } else if (teaState === 'brewed') {
+                        addFloatingText(st.x + 14, st.y, '\u8336\u5df2\u6ce1\u597d\uff0c\u518d\u70b9\u4e00\u6b21\u62ff\u8d77\u676f\u5b50', '#bae6fd');
+                    } else if (teaState === 'carried') {
+                        addFloatingText(st.x + 14, st.y, '\u5e26\u7740\u70ed\u8336\u53bb\u8336\u51e0', '#bae6fd');
                     }
                     break;
 
@@ -727,38 +1225,41 @@
                     break;
 
                 case 'dirty_mug_spot':
-                    if (!st.taken) {
-                        if (!xiaoJi.holding) {
-                            st.taken = true;
-                            xiaoJi.holding = 'dirty_mug';
-                            audio.playInteract();
-                            addFloatingText(xiaoJi.x, xiaoJi.y - 30, '拿起了用过的杯子，去厨房水槽洗洗', '#fde68a');
-                        } else {
-                            addFloatingText(xiaoJi.x, xiaoJi.y - 30, '先把当前拿着的东西放下吧', '#fca5a5');
-                        }
+                    if (!st.taken && !xiaoJi.holding) {
+                        st.taken = true;
+                        xiaoJi.holding = 'dirty_mug';
+                        audio.playInteract();
+                        addFloatingText(xiaoJi.x, xiaoJi.y - 30, '\u62ff\u8d77\u810f\u676f\u5b50\uff0c\u5e26\u53bb\u6c34\u69fd\u6e05\u6d17', '#fde68a');
+                    } else if (xiaoJi.holding) {
+                        addFloatingText(xiaoJi.x, xiaoJi.y - 30, '\u5148\u628a\u624b\u4e0a\u7684\u4e1c\u897f\u653e\u4e0b\u6765', '#fca5a5');
                     }
                     break;
 
                 case 'sink':
-                    if (xiaoJi.holding === 'dirty_mug' && st.state === 'idle') {
+                    if (xiaoJi.holding === 'dirty_mug' && stations.dirty_mug_spot.taken && !stations.dirty_mug_spot.hasCleanMug && st.state === 'idle' && !st.washHasCup) {
+                        st.washHasCup = true;
                         st.state = 'washing';
                         st.progress = 0;
                         audio.playInteract();
                     } else if (st.state === 'done' && !xiaoJi.holding) {
                         st.state = 'collected';
+                        st.washHasCup = false;
                         xiaoJi.holding = 'clean_mug';
                         audio.playInteract();
-                        addFloatingText(xiaoJi.x, xiaoJi.y - 30, '杯子洗干净啦！放回餐桌或书桌吧', '#bae6fd');
+                        addFloatingText(xiaoJi.x, xiaoJi.y - 30, '\u676f\u5b50\u6d17\u5e72\u51c0\u4e86\uff0c\u5148\u653e\u5230\u6ce1\u8336\u5904', '#bae6fd');
                         checkMugAndRoomTask();
                     } else if (st.state === 'idle') {
-                        addFloatingText(st.x + 45, st.y, '这里可以清洗用过的杯子', '#bae6fd');
+                        addFloatingText(st.x + 17, st.y, '\u5148\u4ece\u53f3\u4e0a\u89d2\u53d6\u6765\u810f\u676f\u5b50\u518d\u6e05\u6d17', '#bae6fd');
                     }
                     break;
 
                 case 'floor_clutter':
                     if (st.state === 'messy') {
-                        st.state = 'tidying';
-                        audio.playInteract();
+                        st.state = 'clean';
+                        audio.playSuccess();
+                        spawnParticles(st.interactX, st.interactY, 'sparkle', 10);
+                        addFloatingText(st.interactX, st.interactY - 14, '房间地面收拾干净了', '#86efac');
+                        completeTask('floor');
                     }
                     break;
 
@@ -772,15 +1273,14 @@
                 case 'tv_stand':
                     st.channel = (st.channel + 1) % 3;
                     audio.playInteract();
-                    addFloatingText(st.x + 36, st.y, '切换电视频道', '#93c5fd');
+                    addFloatingText(st.x + 36, st.y, '切换电视节目', '#93c5fd');
                     break;
             }
         }
 
         function checkMugAndRoomTask() {
-            const mugClean = stations.sink.state === 'done' || stations.sink.state === 'collected' || xiaoJi.holding === 'clean_mug' || stations.dining_table.hasCleanMug;
-            const roomClean = stations.floor_clutter.state === 'clean';
-            if (mugClean && roomClean) {
+            const mugOnCoffeeTable = stations.dining_table.hasCleanMug || stations.dining_table.hasTea;
+            if (mugOnCoffeeTable) {
                 completeTask('mug_room');
             }
         }
@@ -789,11 +1289,20 @@
             const t = tasks.find(item => item.id === taskId);
             if (t && !t.done) {
                 t.done = true;
+                runStats.completed += 1;
+                runStats.completedByTask[taskId] = (runStats.completedByTask[taskId] || 0) + 1;
+                if ((t.id === 'email' || t.id === 'phone') && t.ringCount < t.maxRings) {
+                    t.nextRingAt = elapsedPlayTime + 20;
+                }
                 audio.playSuccess();
                 updateTaskHUD();
+                updateRunStatsHUD();
 
-                // 检查是否所有5项任务全部完成
-                if (tasks.every(item => item.done)) {
+                // 妫€鏌ユ槸鍚︽墍鏈?椤逛换鍔″叏閮ㄥ畬鎴?
+                const timedAlertsComplete = tasks
+                    .filter(item => item.id === 'email' || item.id === 'phone')
+                    .every(item => item.ringCount >= item.maxRings && item.done);
+                if (tasks.every(item => item.done) && timedAlertsComplete) {
                     setTimeout(() => {
                         startEndingSequence();
                     }, 900);
@@ -801,69 +1310,190 @@
             }
         }
 
-        // ==================== 6. 更新顶部 HTML HUD ====================
+        // ==================== 6. 鏇存柊椤堕儴 HTML HUD ====================
         function updateTaskHUD() {
             const listEl = document.getElementById('task-list');
             const counterEl = document.getElementById('task-counter');
             const doneCount = tasks.filter(t => t.done).length;
             counterEl.textContent = `${doneCount} / ${tasks.length}`;
-
             listEl.innerHTML = '';
-            tasks.forEach(t => {
-                if (!t.unlocked) return;
+
+            tasks.forEach(task => {
+                if (!task.unlocked) return;
                 const li = document.createElement('li');
                 li.className = `flex items-start gap-2 p-1.5 rounded-xl transition ${
-                    t.done ? 'bg-emerald-500/10 text-emerald-200/60 line-through' : 'bg-white/5 text-amber-50'
+                    task.done ? 'bg-emerald-500/10 text-emerald-200/60 line-through' : 'bg-white/5 text-amber-50'
                 }`;
+                let timerLabel = '';
+                if (!task.done && typeof task.deadline === 'number') {
+                    const secondsLeft = Math.max(0, Math.ceil(task.deadline - elapsedPlayTime));
+                    timerLabel = secondsLeft > 0
+                        ? `\u9650\u65f6 ${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`
+                        : '\u5df2\u8d85\u65f6\uff0c\u5c3d\u5feb\u5904\u7406';
+                }
                 li.innerHTML = `
-                    <span class="mt-0.5 text-xs">${t.done ? '✅' : '🔸'}</span>
+                    <span class="mt-0.5 text-xs">${task.done ? '&#10003;' : '&#9675;'}</span>
                     <div class="flex flex-col leading-tight">
-                        <span class="font-medium">${t.title}</span>
-                        ${!t.done ? `<span class="text-[10px] text-amber-200/65 mt-0.5">${t.sub}</span>` : ''}
+                        <span class="font-medium">${task.title}</span>
+                        <span class="text-[10px] text-amber-200/65 mt-0.5">${task.sub}</span>
+                        ${timerLabel ? `<span class="text-[10px] font-bold mt-0.5 rounded px-1" style="color:#dc2626;background:rgba(220,38,38,.10)">${timerLabel}</span>` : ''}
                     </div>
                 `;
                 listEl.appendChild(li);
             });
         }
 
-        // ==================== 7. 剧情衔接与结局演出控制 ====================
+        function updateRunStatsHUD() {
+            const completedEl = document.getElementById('stat-completed');
+            const missedEl = document.getElementById('stat-missed');
+            const overboiledEl = document.getElementById('stat-overboiled');
+            if (completedEl) completedEl.textContent = String(runStats.completed);
+            if (missedEl) missedEl.textContent = String(runStats.missed);
+            if (overboiledEl) overboiledEl.textContent = String(runStats.overboiled);
+        }
+
+        function finalizeOutstandingMissions() {
+            if (endingStatsFinalized) return;
+            endingStatsFinalized = true;
+            tasks.forEach(task => {
+                if (!task.unlocked || task.done) return;
+                const isTimedTask = task.id === 'email' || task.id === 'phone';
+                if (isTimedTask && task.expired) return;
+                runStats.missed += 1;
+                runStats.missedByTask[task.id] = (runStats.missedByTask[task.id] || 0) + 1;
+            });
+            updateRunStatsHUD();
+        }
+
+        function renderEndingSummary() {
+            const summary = document.getElementById('ending-summary');
+            const list = document.getElementById('ending-summary-list');
+            if (!summary || !list) return;
+            list.innerHTML = '';
+
+            const rows = tasks.map(task => {
+                const completed = runStats.completedByTask[task.id] || 0;
+                const missed = runStats.missedByTask[task.id] || 0;
+                let status;
+                if (endingWasSkipped) status = '\u5df2\u7565\u8fc7';
+                else if (!task.unlocked) status = '\u672a\u89e3\u9501';
+                else if (completed > 0) status = `\u5b8c\u6210 ${completed} \u6b21`;
+                else status = '\u672a\u5b8c\u6210';
+                if (missed > 0) status += ` \u00b7 \u9519\u8fc7 ${missed} \u6b21`;
+                return [task.title, status];
+            });
+            rows.push(['\u6c34\u58f6\u6ea2\u51fa', `${runStats.overboiled} \u6b21`]);
+
+            rows.forEach(([title, status]) => {
+                const row = document.createElement('li');
+                const titleEl = document.createElement('span');
+                const statusEl = document.createElement('span');
+                titleEl.textContent = title;
+                statusEl.textContent = status;
+                row.append(titleEl, statusEl);
+                list.appendChild(row);
+            });
+            summary.classList.remove('hidden');
+        }
+
+        // ==================== 7. 鍓ф儏琛旀帴涓庣粨灞€婕斿嚭鎺у埗 ====================
         function startEndingSequence() {
             if (currentState !== GAME_STATE.PLAYING) return;
+            finalizeOutstandingMissions();
             currentState = GAME_STATE.ENDING_WALK;
+            xiaoJi.endingPath = [];
+            let from = { x: xiaoJi.x, y: xiaoJi.y };
+            for (const target of [
+                // Settle on the carpet in front of the couch, facing the TV.
+                { x: 405, y: 410 }
+            ]) {
+                const segment = findWalkPath(from.x, from.y, target.x, target.y);
+                xiaoJi.endingPath.push(...segment);
+                if (segment.length > 0) from = segment[segment.length - 1];
+            }
 
-            // 如果直接点击跳过日常，也把所有状态置为完成并摆好泡面
+            // 濡傛灉鐩存帴鐐瑰嚮璺宠繃鏃ュ父锛屼篃鎶婃墍鏈夌姸鎬佺疆涓哄畬鎴愬苟鎽嗗ソ娉￠潰
             tasks.forEach(t => { t.unlocked = true; t.done = true; });
             stations.dining_table.hasNoodles = true;
+            stations.dining_table.hasTea = true;
             xiaoJi.holding = null;
             updateTaskHUD();
 
-            document.getElementById('hint-banner').textContent = '所有的事务都处理完了，小吉准备坐下来吃晚饭……';
             audio.playSuccess();
+        }
+
+        function bindEndingActions() {
+            const retryBtn = document.getElementById('ending-retry');
+            if (retryBtn && !retryBtn.__bound) {
+                retryBtn.__bound = true;
+                retryBtn.addEventListener('click', () => location.reload());
+            }
+            const contBtn = document.getElementById('ending-continue');
+            if (contBtn && !contBtn.__bound) {
+                contBtn.__bound = true;
+                contBtn.addEventListener('click', () => {
+                    try {
+                        if (window.parent && window.parent !== window) {
+                            window.parent.postMessage({ source: 'oubujidao-minigame', type: 'advance' }, '*');
+                        }
+                    } catch (e) {}
+                });
+            }
+        }
+
+        function reportStoryResult(title) {
+            if (window.parent === window) return false;
+            window.parent.postMessage({
+                source: 'oubujidao-minigame',
+                type: 'round-result',
+                title,
+                lines: [`完成任务 ${runStats.completed} 次 · 错过 ${runStats.missed} 次 · 水溢出 ${runStats.overboiled} 次`],
+            }, location.origin);
+            return true;
+        }
+
+        function finishTimedOutGame() {
+            if (currentState !== GAME_STATE.PLAYING) return;
+            finalizeOutstandingMissions();
+            currentState = GAME_STATE.ENDING_FINAL;
+            document.getElementById('hud-layer').classList.add('opacity-0');
+            if (reportStoryResult('今晚时间到了')) return;
+            document.getElementById('ending-overlay').classList.remove('hidden', 'opacity-0');
+            document.querySelector('#ending-overlay h2').textContent = '\u4eca\u665a\u65f6\u95f4\u5230\u4e86';
+            document.getElementById('ending-narration').textContent = '\u5148\u6536\u62fe\u597d\u8fd9\u4e00\u665a\uff0c\u6ca1\u6765\u5f97\u53ca\u5b8c\u6210\u7684\u4e8b\u60c5\u7559\u5230\u4e0b\u6b21\u518d\u5904\u7406\u5427\u3002';
+            const stats = document.getElementById('ending-stats');
+            stats.textContent = `\u5b8c\u6210\u4efb\u52a1 ${runStats.completed} \u6b21 \u00b7 \u9519\u8fc7 ${runStats.missed} \u6b21 \u00b7 \u6c34\u6ea2\u51fa ${runStats.overboiled} \u6b21`;
+            stats.classList.remove('hidden');
+            renderEndingSummary();
+            document.getElementById('ending-actions').classList.remove('hidden');
+            bindEndingActions();
         }
 
         function updateEndingCutscene(dt) {
             if (currentState === GAME_STATE.ENDING_WALK) {
-                // 小吉走到餐桌旁的椅子位置 (462, 405)
-                const seatX = 468;
-                const seatY = 408;
-                const dx = seatX - xiaoJi.x;
-                const dy = seatY - xiaoJi.y;
-                const dist = Math.hypot(dx, dy);
-
-                if (dist > 4) {
-                    const step = 150 * dt;
-                    xiaoJi.x += (dx / dist) * step;
-                    xiaoJi.y += (dy / dist) * step;
+                const destination = xiaoJi.endingPath[0];
+                if (destination) {
+                    const dx = destination.x - xiaoJi.x;
+                    const dy = destination.y - xiaoJi.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist > 4) {
+                        const step = Math.min(dist, 150 * dt);
+                        moveEntityWithCollision(xiaoJi, (dx / dist) * step, (dy / dist) * step);
+                    } else {
+                        xiaoJi.x = destination.x;
+                        xiaoJi.y = destination.y;
+                        xiaoJi.endingPath.shift();
+                    }
                     xiaoJi.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
                     xiaoJi.walkCycle += dt * 10;
                 } else {
-                    // 到达座位，面向左侧（餐桌与电视方向）坐下吃泡面
-                    xiaoJi.x = seatX;
-                    xiaoJi.y = seatY;
+                    // 鍒拌揪搴т綅锛岄潰鍚戝乏渚э紙椁愭涓庣數瑙嗘柟鍚戯級鍧愪笅鍚冩场闈?
+                    xiaoJi.x = 405;
+                    xiaoJi.y = 410;
                     xiaoJi.facing = 'left';
                     xiaoJi.isSitting = true;
 
-                    // 切换到玩家脱离身体阶段
+                    // 鍒囨崲鍒扮帺瀹惰劚绂昏韩浣撻樁娈?
                     currentState = GAME_STATE.ENDING_DETACH;
                     playerSpirit.active = true;
                     playerSpirit.x = xiaoJi.x;
@@ -874,50 +1504,38 @@
                 }
             } else if (currentState === GAME_STATE.ENDING_DETACH) {
                 xiaoJi.eatingCycle += dt * 4;
-                // 持续冒热气
+                // 鎸佺画鍐掔儹姘?
                 if (Math.random() < 0.15) {
                     spawnParticles(stations.dining_table.x + 65, stations.dining_table.y + 38, 'steam', 1);
                 }
 
-                // 观察者动画已按需求移除：这里直接进结尾
+                // 瑙傚療鑰呭姩鐢诲凡鎸夐渶姹傜Щ闄わ細杩欓噷鐩存帴杩涚粨灏?
                 {
                     playerSpirit.arrived = true;
                     currentState = GAME_STATE.ENDING_FINAL;
 
-                    // 展示结尾旁白浮层
+                    // 灞曠ず缁撳熬鏃佺櫧娴眰
+                    if (reportStoryResult('今晚忙完了')) return;
                     const endOverlay = document.getElementById('ending-overlay');
                     endOverlay.classList.remove('hidden');
                     setTimeout(() => {
                         endOverlay.classList.remove('opacity-0');
                     }, 100);
-                    // 结算：显示这一晚的成绩，点「继续」直接推进剧情
+                    // 缁撶畻锛氭樉绀鸿繖涓€鏅氱殑鎴愮哗锛岀偣銆岀户缁€嶇洿鎺ユ帹杩涘墽鎯?
                     const statsEl = document.getElementById('ending-stats');
                     const actionsEl = document.getElementById('ending-actions');
                     if (statsEl) {
-                        const doneCount = tasks.filter(function (t) { return t.done; }).length;
                         const secs = Math.max(0, Math.round(elapsedPlayTime));
                         const mm = Math.floor(secs / 60);
                         const ss = String(secs % 60).padStart(2, '0');
-                        statsEl.textContent = '完成 ' + doneCount + ' / ' + tasks.length + ' 项 · 用时 ' + mm + ':' + ss;
+                        statsEl.textContent = `\u5b8c\u6210\u4efb\u52a1 ${runStats.completed} \u6b21 \u00b7 \u9519\u8fc7 ${runStats.missed} \u6b21 \u00b7 \u6c34\u6ea2\u51fa ${runStats.overboiled} \u6b21 \u00b7 \u7528\u65f6 ${mm}:${ss}`;
+                        renderEndingSummary();
                         window.setTimeout(function () { statsEl.classList.remove('hidden'); }, 700);
                     }
                     if (actionsEl) {
                         window.setTimeout(function () { actionsEl.classList.remove('hidden'); }, 1100);
                     }
-                    const retryBtn = document.getElementById('ending-retry');
-                    if (retryBtn && !retryBtn.__bound) {
-                        retryBtn.__bound = true;
-                        retryBtn.addEventListener('click', function () { location.reload(); });
-                    }
-                    const contBtn = document.getElementById('ending-continue');
-                    if (contBtn && !contBtn.__bound) {
-                        contBtn.__bound = true;
-                        contBtn.addEventListener('click', function () {
-                            try {
-                                window.parent && window.parent.postMessage({ source: 'oubujidao-minigame', type: 'advance' }, '*');
-                            } catch (e) {}
-                        });
-                    }
+                    bindEndingActions();
                 }
             } else if (currentState === GAME_STATE.ENDING_FINAL) {
                 xiaoJi.eatingCycle += dt * 3.5;
@@ -927,12 +1545,12 @@
             }
         }
 
-        // ==================== 8. 主循环 Update ====================
+        // ==================== 8. 涓诲惊鐜?Update ====================
         let lastTimestamp = 0;
         let stepSoundCooldown = 0;
 
         function update(dt) {
-            // 更新粒子
+            // 鏇存柊绮掑瓙
             for (let i = particles.length - 1; i >= 0; i--) {
                 const p = particles[i];
                 p.x += p.vx * dt;
@@ -941,7 +1559,7 @@
                 if (p.life <= 0) particles.splice(i, 1);
             }
 
-            // 更新浮动文字
+            // 鏇存柊娴姩鏂囧瓧
             for (let i = floatingTexts.length - 1; i >= 0; i--) {
                 const ft = floatingTexts[i];
                 ft.y -= 22 * dt;
@@ -958,23 +1576,51 @@
 
             if (currentState !== GAME_STATE.PLAYING) return;
 
-            // 更新时间显示
+            // 鏇存柊鏃堕棿鏄剧ず
             elapsedPlayTime += dt;
             const remaining = Math.max(0, TOTAL_TIME_LIMIT - elapsedPlayTime);
+            if (remaining <= 0) {
+                finishTimedOutGame();
+                return;
+            }
             const mins = Math.floor(remaining / 60);
             const secs = Math.floor(remaining % 60);
-            document.getElementById('timer-display').textContent = `剩余 ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            document.getElementById('timer-display').textContent = `\u5269\u4f59 ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 
-            // 模拟房间时钟从 20:15 慢慢走到 21:00
+            // 妯℃嫙鎴块棿鏃堕挓浠?20:15 鎱㈡參璧板埌 21:00
             const totalMinutes = 20 * 60 + 15 + Math.floor((elapsedPlayTime / TOTAL_TIME_LIMIT) * 45);
             const clockH = Math.floor(totalMinutes / 60);
             const clockM = totalMinutes % 60;
             document.getElementById('clock-display').textContent = `${String(clockH).padStart(2, '0')}:${String(clockM).padStart(2, '0')}`;
 
-            // 检查解锁新任务波次
+            // 妫€鏌ヨВ閿佹柊浠诲姟娉㈡
             unlockWaveIfNeeded();
+            for (const task of tasks) {
+                if (!task.unlocked || (task.id !== 'email' && task.id !== 'phone')) continue;
+                if (typeof task.nextRingAt === 'number' && elapsedPlayTime >= task.nextRingAt) {
+                    startTimedTaskCycle(task);
+                    continue;
+                }
+                if (task.done || typeof task.deadline !== 'number' || task.expired || elapsedPlayTime < task.deadline) continue;
+                task.expired = true;
+                const station = task.id === 'email' ? stations.work_laptop : stations.phone_bed;
+                station.state = 'expired';
+                runStats.missed += 1;
+                runStats.missedByTask[task.id] = (runStats.missedByTask[task.id] || 0) + 1;
+                updateRunStatsHUD();
+                if (task.ringCount < task.maxRings) task.nextRingAt = elapsedPlayTime + 12;
+                addFloatingText(task.id === 'phone' ? 258 : 505, task.id === 'phone' ? 430 : 190,
+                    task.id === 'phone' ? '\u624b\u673a\u6d88\u606f\u5feb\u8d85\u65f6\u4e86' : '\u5de5\u4f5c\u90ae\u4ef6\u5df2\u8d85\u65f6\uff0c\u8bf7\u5c3d\u5feb\u56de\u590d', '#fca5a5');
+                if (task.id === 'phone') audio.playPhoneBuzz();
+                else audio.playEmailRing();
+            }
+            const taskHudSecond = Math.floor(elapsedPlayTime);
+            if (taskHudSecond !== lastTaskHudSecond) {
+                lastTaskHudSecond = taskHudSecond;
+                updateTaskHUD();
+            }
 
-            // 1. 玩家移动控制（键盘优先，其次鼠标点击目标点）
+            // Keyboard movement
             let moveX = 0;
             let moveY = 0;
             if (keys['KeyW'] || keys['ArrowUp']) moveY -= 1;
@@ -982,29 +1628,10 @@
             if (keys['KeyA'] || keys['ArrowLeft']) moveX -= 1;
             if (keys['KeyD'] || keys['ArrowRight']) moveX += 1;
 
-            if (moveX !== 0 || moveY !== 0) {
-                xiaoJi.targetX = null;
-                xiaoJi.targetY = null;
-                xiaoJi.pendingInteractId = null;
-                const len = Math.hypot(moveX, moveY);
-                moveX /= len;
-                moveY /= len;
-            } else if (xiaoJi.targetX !== null && xiaoJi.targetY !== null) {
-                const dx = xiaoJi.targetX - xiaoJi.x;
-                const dy = xiaoJi.targetY - xiaoJi.y;
-                const dist = Math.hypot(dx, dy);
-                if (dist > 6) {
-                    moveX = dx / dist;
-                    moveY = dy / dist;
-                } else {
-                    xiaoJi.targetX = null;
-                    xiaoJi.targetY = null;
-                    if (xiaoJi.pendingInteractId) {
-                        const st = stations[xiaoJi.pendingInteractId];
-                        xiaoJi.pendingInteractId = null;
-                        triggerStationInteraction(st);
-                    }
-                }
+            const moveLength = Math.hypot(moveX, moveY);
+            if (moveLength > 0) {
+                moveX /= moveLength;
+                moveY /= moveLength;
             }
 
             if (moveX !== 0 || moveY !== 0) {
@@ -1022,7 +1649,7 @@
                 }
             }
 
-            // 2. 更新自动进度型工位（烧水、焖泡面）
+            // 2. 鏇存柊鑷姩杩涘害鍨嬪伐浣嶏紙鐑ф按銆佺剸娉￠潰锛?
             if (stations.kettle.state === 'boiling') {
                 stations.kettle.progress += dt;
                 if (Math.random() < 0.25) {
@@ -1030,8 +1657,20 @@
                 }
                 if (stations.kettle.progress >= stations.kettle.duration) {
                     stations.kettle.state = 'boiled';
+                    stations.kettle.readyTimer = 0;
                     audio.playKettleWhistle();
-                    addFloatingText(stations.kettle.x + 34, stations.kettle.y, '水烧开啦！快倒进泡面里', '#fde047');
+                    addFloatingText(stations.kettle.x + 34, stations.kettle.y, '\u6c34\u70e7\u5f00\u4e86\uff01\u5feb\u53bb\u716e\u9762\u6216\u6ce1\u8336', '#fde047');
+                }
+            } else if (stations.kettle.state === 'boiled') {
+                stations.kettle.readyTimer += dt;
+                if (stations.kettle.readyTimer >= stations.kettle.overboilDuration) {
+                    stations.kettle.state = 'empty';
+                    stations.kettle.progress = 0;
+                    stations.kettle.readyTimer = 0;
+                    runStats.overboiled += 1;
+                    updateRunStatsHUD();
+                    audio.playInteract();
+                    addFloatingText(stations.kettle.x + 34, stations.kettle.y, '\u6c34\u70e7\u6ea2\u4e86\uff0c\u9700\u8981\u91cd\u65b0\u70e7\u6c34', '#fca5a5');
                 }
             }
 
@@ -1043,14 +1682,14 @@
                 if (stations.noodle_counter.progress >= stations.noodle_counter.duration) {
                     stations.noodle_counter.state = 'ready';
                     audio.playSuccess();
-                    addFloatingText(stations.noodle_counter.x + 48, stations.noodle_counter.y, '泡面好啦！快端到餐桌上', '#86efac');
+                    addFloatingText(stations.noodle_counter.x + 23, stations.noodle_counter.y, '泡面好了！快端到茶几上', '#86efac');
                 }
             }
 
-            // 3. 更新手动处理型工位（只要小吉站在旁边且处于处理状态，自动推进；即使离开再回来也能继续）
-            const nearSt = getNearestInteractableStation(95);
+            // 3. 鏇存柊鎵嬪姩澶勭悊鍨嬪伐浣嶏紙鍙灏忓悏绔欏湪鏃佽竟涓斿浜庡鐞嗙姸鎬侊紝鑷姩鎺ㄨ繘锛涘嵆浣跨寮€鍐嶅洖鏉ヤ篃鑳界户缁級
+            const nearSt = getNearestInteractableStation(INTERACTION_RADIUS);
 
-            // 整理书桌
+            // 鏁寸悊涔︽
             if (stations.messy_desk.state === 'sorting') {
                 if (nearSt && nearSt.id === 'messy_desk') {
                     stations.messy_desk.progress += dt;
@@ -1058,7 +1697,7 @@
                     if (stations.messy_desk.progress >= stations.messy_desk.duration) {
                         stations.messy_desk.state = 'tidy';
                         spawnParticles(stations.messy_desk.x + 60, stations.messy_desk.y + 30, 'sparkle', 10);
-                        addFloatingText(stations.messy_desk.x + 60, stations.messy_desk.y, '文件整理得整整齐齐！', '#86efac');
+                        addFloatingText(stations.messy_desk.x + 60, stations.messy_desk.y, '文件整理好了', '#86efac');
                         completeTask('desk');
                     }
                 } else {
@@ -1066,14 +1705,14 @@
                 }
             }
 
-            // 回复工作邮件
+            // 鍥炲宸ヤ綔閭欢
             if (stations.work_laptop.state === 'replying') {
                 if (nearSt && nearSt.id === 'work_laptop') {
                     stations.work_laptop.progress += dt;
                     if (stations.work_laptop.progress >= stations.work_laptop.duration) {
                         stations.work_laptop.state = 'done';
                         spawnParticles(stations.work_laptop.x + 48, stations.work_laptop.y + 30, 'sparkle', 10);
-                        addFloatingText(stations.work_laptop.x + 48, stations.work_laptop.y, '重要工作邮件已全部回复！', '#86efac');
+                        addFloatingText(stations.work_laptop.x + 48, stations.work_laptop.y, '工作邮件已全部回复', '#86efac');
                         completeTask('email');
                     }
                 } else {
@@ -1081,39 +1720,28 @@
                 }
             }
 
-            // 水槽洗杯子
+            // 姘存Ы娲楁澂瀛?
             if (stations.sink.state === 'washing') {
-                if (nearSt && nearSt.id === 'sink') {
+                if (stations.sink.washHasCup && xiaoJi.holding === 'dirty_mug' && stations.dirty_mug_spot.taken && nearSt && nearSt.id === 'sink') {
                     stations.sink.progress += dt;
                     if (Math.random() < 0.3) spawnParticles(stations.sink.x + 48, stations.sink.y + 30, 'bubble', 1);
                     if (stations.sink.progress >= stations.sink.duration) {
                         stations.sink.state = 'done';
+                        stations.sink.washHasCup = false;
                         xiaoJi.holding = 'clean_mug';
                         spawnParticles(stations.sink.x + 48, stations.sink.y + 30, 'sparkle', 10);
-                        addFloatingText(stations.sink.x + 48, stations.sink.y, '杯子洗得锃亮！', '#86efac');
+                        addFloatingText(stations.sink.x + 48, stations.sink.y, '\u676f\u5b50\u6d17\u5e72\u51c0\u4e86\uff0c\u5148\u653e\u5230\u6ce1\u8336\u5904', '#86efac');
                         checkMugAndRoomTask();
                     }
                 } else {
                     stations.sink.state = 'idle';
+                    stations.sink.washHasCup = false;
+                    stations.sink.progress = 0;
                 }
             }
 
-            // 收拾地面杂物
-            if (stations.floor_clutter.state === 'tidying') {
-                if (nearSt && nearSt.id === 'floor_clutter') {
-                    stations.floor_clutter.progress += dt;
-                    if (stations.floor_clutter.progress >= stations.floor_clutter.duration) {
-                        stations.floor_clutter.state = 'clean';
-                        spawnParticles(stations.floor_clutter.x + 42, stations.floor_clutter.y + 35, 'sparkle', 10);
-                        addFloatingText(stations.floor_clutter.x + 42, stations.floor_clutter.y, '房间地板收拾干净啦！', '#86efac');
-                        checkMugAndRoomTask();
-                    }
-                } else {
-                    stations.floor_clutter.state = 'messy';
-                }
-            }
-
-            // 处理手机消息
+            // 鏀舵嬀鍦伴潰鏉傜墿
+            // 澶勭悊鎵嬫満娑堟伅
             if (stations.phone_bed.unlocked && stations.phone_bed.state === 'buzzing') {
                 stations.phone_bed.buzzTimer += dt;
                 if (stations.phone_bed.buzzTimer > 4.5) {
@@ -1127,7 +1755,7 @@
                     if (stations.phone_bed.progress >= stations.phone_bed.duration) {
                         stations.phone_bed.state = 'cleared';
                         spawnParticles(stations.phone_bed.x + 30, stations.phone_bed.y + 40, 'sparkle', 10);
-                        addFloatingText(stations.phone_bed.x + 30, stations.phone_bed.y, '手机消息与明日闹钟已确认！', '#86efac');
+                        addFloatingText(stations.phone_bed.x + 30, stations.phone_bed.y, '手机消息和明日提醒已确认', '#86efac');
                         completeTask('phone');
                     }
                 } else {
@@ -1136,7 +1764,7 @@
             }
         }
 
-        // ==================== 9. 细腻温馨俯视角场景绘制 ====================
+        // ==================== 9. 缁嗚吇娓╅Θ淇瑙掑満鏅粯鍒?====================
         function drawRoundedRect(x, y, w, h, r, fill, stroke = null, lineWidth = 2) {
             ctx.beginPath();
             ctx.roundRect(x, y, w, h, r);
@@ -1162,11 +1790,11 @@
             const bob = Math.sin(time * 5) * 3.5;
             ctx.save();
             ctx.translate(x, y + bob);
-            // 气泡阴影与底色
+            // 姘旀场闃村奖涓庡簳鑹?
             ctx.shadowColor = 'rgba(0,0,0,0.4)';
             ctx.shadowBlur = 8;
             drawRoundedRect(-16, -18, 32, 26, 10, '#1f1b29', pulseColor, 2);
-            // 小三角
+            // 灏忎笁瑙?
             ctx.beginPath();
             ctx.moveTo(-5, 8);
             ctx.lineTo(5, 8);
@@ -1183,249 +1811,148 @@
             ctx.restore();
         }
 
+        function drawFurnitureForeground() {
+            if (!roomArt.complete || roomArt.naturalWidth === 0) return;
+
+            const foregroundEdges = [
+                { x: 190, y: 130, w: 230, h: 25 },
+                { x: 538, y: 125, w: 252, h: 23 },
+                { x: 330, y: 306, w: 70, h: 24 },
+                { x: 423, y: 320, w: 112, h: 20 },
+                { x: 210, y: 300, w: 42, h: 26 },
+                { x: 656, y: 360, w: 134, h: 26 }
+            ];
+
+            for (const edge of foregroundEdges) {
+                if (xiaoJi.x + xiaoJi.radius < edge.x ||
+                    xiaoJi.x - xiaoJi.radius > edge.x + edge.w ||
+                    xiaoJi.y > edge.y + edge.h) continue;
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(edge.x, edge.y, edge.w, edge.h);
+                ctx.clip();
+                ctx.drawImage(roomArt, 0, 0, ROOM_W, ROOM_H);
+                ctx.restore();
+            }
+        }
+
+        function drawTaskSprite(image, centerX, baselineY, width) {
+            if (!image.complete || image.naturalWidth === 0) return;
+            const height = width * image.naturalHeight / image.naturalWidth;
+            ctx.drawImage(image, centerX - width / 2, baselineY - height, width, height);
+        }
+
+        function drawTaskObjects() {
+            drawTaskSprite(taskArt.kettle, stations.kettle.x + stations.kettle.w / 2, 98, 34);
+            if (stations.noodle_counter.state !== 'taken') {
+                const noodles = stations.noodle_counter.state === 'ready'
+                    ? taskArt.noodlesReady
+                    : taskArt.noodlesUncooked;
+                drawTaskSprite(noodles, stations.noodle_counter.x + stations.noodle_counter.w / 2, 100, 34);
+            }
+            ctx.save();
+            drawRoundedRect(stations.tea_station.x + 1, 85, 14, 21, 4, '#65704d', '#d7c89d', 1);
+            ctx.fillStyle = '#f3e7c9';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('\u8336', stations.tea_station.x + 8, 95);
+            ctx.restore();
+            if (stations.tea_station.cupSet) {
+                const cupX = stations.tea_station.x + 24;
+                drawTaskSprite(taskArt.mugClean, cupX, 104, 16);
+                if (stations.tea_station.waterReady || stations.tea_station.teaReady) {
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(255, 244, 214, 0.9)';
+                    ctx.lineWidth = 1.3;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(cupX - 2, 89);
+                    ctx.quadraticCurveTo(cupX - 5, 85, cupX - 2, 82);
+                    ctx.moveTo(cupX + 3, 89);
+                    ctx.quadraticCurveTo(cupX, 85, cupX + 3, 82);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            if (!stations.dirty_mug_spot.taken) {
+                const mugImage = stations.dirty_mug_spot.hasCleanMug ? taskArt.mugClean : taskArt.mugDirty;
+                drawTaskSprite(mugImage, stations.dirty_mug_spot.x + stations.dirty_mug_spot.w / 2, 116, 27);
+            }
+            if (stations.sink.state === 'done' && !['clean_mug', 'tea_water_mug', 'tea_ready_mug'].includes(xiaoJi.holding)) {
+                drawTaskSprite(taskArt.mugClean, stations.sink.x + stations.sink.w / 2, 116, 22);
+            }
+
+            drawTaskSprite(
+                stations.work_laptop.state === 'done' ? taskArt.computerOff : taskArt.computerOn,
+                stations.work_laptop.x + stations.work_laptop.w / 2,
+                120,
+                60
+            );
+            drawTaskSprite(
+                stations.messy_desk.state === 'tidy' ? taskArt.papersTidy : taskArt.papersMessy,
+                stations.messy_desk.x + stations.messy_desk.w / 2,
+                124,
+                62
+            );
+            drawTaskSprite(
+                stations.phone_bed.state === 'reading' ? taskArt.phoneOn : taskArt.phoneOff,
+                stations.phone_bed.x + stations.phone_bed.w / 2,
+                stations.phone_bed.y + stations.phone_bed.h,
+                20
+            );
+            // Keep the noodles and cup side by side on the coffee table.
+            if (stations.dining_table.hasNoodles) {
+                drawTaskSprite(taskArt.noodlesReady, stations.dining_table.x + 20, 312, 28);
+            }
+            if (stations.dining_table.hasTea || stations.dining_table.hasCleanMug) {
+                const mugX = stations.dining_table.x + 47;
+                drawTaskSprite(taskArt.mugClean, mugX, 312, 20);
+                if (stations.dining_table.hasTea) {
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(255, 244, 214, 0.9)';
+                    ctx.lineWidth = 1.5;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(mugX - 3, 293);
+                    ctx.quadraticCurveTo(mugX - 7, 289, mugX - 3, 285);
+                    ctx.moveTo(mugX + 3, 293);
+                    ctx.quadraticCurveTo(mugX - 1, 289, mugX + 3, 285);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+        }
+
         function render(timestamp) {
             const time = timestamp / 1000;
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
             ctx.save();
-            ctx.scale(scale, scale);
+            ctx.scale(scaleX, scaleY);
 
-            // 1. 出租屋木地板底色
-            drawRoundedRect(60, 60, 880, 530, 18, '#3b2d26');
-
-            // 木地板纹理线条
-            ctx.strokeStyle = 'rgba(26, 18, 14, 0.35)';
-            ctx.lineWidth = 1.5;
-            for (let y = 95; y < 560; y += 32) {
-                ctx.beginPath();
-                ctx.moveTo(95, y);
-                ctx.lineTo(905, y);
-                ctx.stroke();
-            }
-            for (let x = 160; x < 900; x += 110) {
-                ctx.beginPath();
-                ctx.moveTo(x, 95);
-                ctx.lineTo(x, 555);
-                ctx.stroke();
-            }
-
-            // 厨房区域地砖区分（左上角瓷砖地面）
-            drawRoundedRect(95, 95, 355, 145, 8, '#343642');
-            ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-            for (let gx = 95; gx <= 450; gx += 35.5) {
-                ctx.beginPath(); ctx.moveTo(gx, 95); ctx.lineTo(gx, 240); ctx.stroke();
-            }
-            for (let gy = 95; gy <= 240; gy += 36) {
-                ctx.beginPath(); ctx.moveTo(95, gy); ctx.lineTo(450, gy); ctx.stroke();
-            }
-
-            // 客厅温暖小地毯（电视与餐桌之间）
-            drawRoundedRect(205, 330, 275, 175, 24, '#5c3a38', 'rgba(251, 191, 36, 0.15)', 2);
-            drawRoundedRect(217, 342, 251, 151, 18, null, 'rgba(251, 191, 36, 0.12)', 1.5);
-
-            // 2. 出租屋四周墙壁
-            ctx.fillStyle = '#221d28';
-            ctx.fillRect(60, 60, 880, 35);   // 上墙
-            ctx.fillRect(60, 555, 880, 35);  // 下墙
-            ctx.fillRect(60, 60, 35, 530);   // 左墙
-            ctx.fillRect(905, 60, 35, 530);  // 右墙
-
-            // 窗户（上墙中间偏左，夜晚微蓝月光）
-            drawRoundedRect(465, 64, 75, 26, 6, '#1e293b', '#64748b', 2);
-            ctx.fillStyle = 'rgba(147, 197, 253, 0.25)';
-            ctx.fillRect(470, 68, 30, 18);
-            ctx.fillRect(505, 68, 30, 18);
-
-            // 入户门（下墙中间）
-            drawRoundedRect(460, 555, 80, 32, 4, '#4a3525', '#291d14', 2);
-
-            // 3. 左上角：厨房流理台
-            drawRoundedRect(95, 95, 340, 85, 10, '#4b5563', '#6b7280', 2);
-
-            // 电水壶
-            const kt = stations.kettle;
-            drawRoundedRect(kt.x + 12, kt.y + 12, 44, 44, 14, '#e5e7eb', '#9ca3af', 2);
-            ctx.fillStyle = kt.state === 'boiling' ? '#ef4444' : (kt.state === 'boiled' ? '#22c55e' : '#3b82f6');
-            ctx.beginPath();
-            ctx.arc(kt.x + 34, kt.y + 34, 6, 0, Math.PI * 2);
-            ctx.fill();
-
-            // 料理台与泡面碗
-            const nc = stations.noodle_counter;
-            drawRoundedRect(nc.x + 10, nc.y + 10, 76, 52, 8, '#374151');
-            if (nc.state !== 'taken') {
-                // 泡面杯/碗
-                ctx.beginPath();
-                ctx.arc(nc.x + 48, nc.y + 36, 17, 0, Math.PI * 2);
-                ctx.fillStyle = nc.state === 'ready' ? '#f97316' : '#fef3c7';
-                ctx.fill();
-                ctx.strokeStyle = '#d97706';
-                ctx.lineWidth = 2.5;
-                ctx.stroke();
-
-                // 面条纹理
-                ctx.strokeStyle = '#fbbf24';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.arc(nc.x + 48, nc.y + 36, 9, 0.2, 2.7);
-                ctx.stroke();
-            }
-
-            // 厨房水槽
-            const sk = stations.sink;
-            drawRoundedRect(sk.x + 12, sk.y + 10, 72, 52, 8, '#9ca3af', '#d1d5db', 2);
-            drawRoundedRect(sk.x + 20, sk.y + 16, 56, 40, 6, '#38bdf8', '#0284c7', 1.5);
-            // 水龙头
-            drawRoundedRect(sk.x + 44, sk.y + 4, 8, 18, 4, '#e5e7eb');
-
-            // 4. 右上角：书桌与工作区
-            drawRoundedRect(555, 95, 345, 85, 10, '#6b4c35', '#855e42', 2);
-
-            // 脏马克杯位置
-            const dm = stations.dirty_mug_spot;
-            if (!dm.taken && dm.unlocked) {
-                ctx.beginPath();
-                ctx.arc(dm.x + 25, dm.y + 25, 11, 0, Math.PI * 2);
-                ctx.fillStyle = '#fef3c7';
-                ctx.fill();
-                ctx.strokeStyle = '#92400e';
-                ctx.lineWidth = 2;
-                ctx.stroke();
-                // 咖啡渍
-                ctx.beginPath();
-                ctx.arc(dm.x + 25, dm.y + 25, 6, 0, Math.PI * 2);
-                ctx.fillStyle = '#78350f';
-                ctx.fill();
-            }
-
-            // 笔记本电脑（工作邮箱）
-            const lp = stations.work_laptop;
-            drawRoundedRect(lp.x + 18, lp.y + 18, 58, 38, 6, '#1e293b', '#94a3b8', 2);
-            // 屏幕发光
-            const screenColor = lp.state === 'done' ? '#10b981' : (lp.unlocked ? '#38bdf8' : '#334155');
-            drawRoundedRect(lp.x + 22, lp.y + 21, 50, 22, 3, screenColor);
-
-            // 杂乱桌面文件
-            const md = stations.messy_desk;
-            if (md.state !== 'tidy') {
-                // 散乱纸张
-                ctx.save();
-                ctx.translate(md.x + 45, md.y + 38);
-                ctx.rotate(-0.22);
-                drawRoundedRect(-18, -14, 36, 28, 3, '#f8fafc', '#cbd5e1', 1);
-                ctx.rotate(0.45);
-                drawRoundedRect(-14, -12, 34, 26, 3, '#fef9c3', '#fde047', 1);
-                ctx.restore();
+            if (roomArt.complete && roomArt.naturalWidth > 0) {
+                ctx.drawImage(roomArt, 0, 0, ROOM_W, ROOM_H);
             } else {
-                // 整齐叠放的文件夹
-                drawRoundedRect(md.x + 35, md.y + 24, 38, 28, 4, '#60a5fa', '#2563eb', 1.5);
-                drawRoundedRect(md.x + 38, md.y + 27, 32, 22, 3, '#f8fafc');
+                ctx.fillStyle = '#302b28';
+                ctx.fillRect(0, 0, ROOM_W, ROOM_H);
             }
+            drawTaskObjects();
+            drawFloorClutter();
+            stationPrompt = null;
 
-            // 暖光台灯（书桌右上角）
-            ctx.beginPath();
-            ctx.arc(872, 125, 14, 0, Math.PI * 2);
-            ctx.fillStyle = '#fef08a';
-            ctx.fill();
-
-            // 5. 左中/左下：电视柜与电视机（晚间新闻画面）
-            const tv = stations.tv_stand;
-            drawRoundedRect(tv.x, tv.y, tv.w, tv.h, 10, '#3f2e26', '#5c4338', 2);
-            // 电视机机身（朝向右方餐桌）
-            drawRoundedRect(tv.x + 38, tv.y + 18, 16, 88, 4, '#0f172a', '#334155', 2);
-            // 电视屏幕发光面（朝右）
-            const tvFlicker = 0.85 + Math.sin(time * 12) * 0.08;
-            const tvColors = ['#0284c7', '#2563eb', '#0d9488'];
-            const activeTvColor = (currentState !== GAME_STATE.PLAYING) ? '#1d4ed8' : tvColors[tv.channel];
-            ctx.fillStyle = activeTvColor;
-            ctx.fillRect(tv.x + 52, tv.y + 22, 6, 80);
-
-            // 6. 客厅中央偏左：小餐桌与椅子
-            const dtbl = stations.dining_table;
-            // 餐椅（位于餐桌右侧 x: 468, y: 408）
-            drawRoundedRect(455, 388, 32, 40, 8, '#78350f', '#92400e', 2);
-            // 餐桌桌面
-            drawRoundedRect(dtbl.x, dtbl.y, dtbl.w, dtbl.h, 14, '#85583f', '#a16e51', 2.5);
-            // 桌布纹理
-            drawRoundedRect(dtbl.x + 16, dtbl.y + 12, dtbl.w - 32, dtbl.h - 24, 8, 'rgba(254, 243, 199, 0.15)');
-
-            // 餐桌上的泡面碗
-            if (dtbl.hasNoodles) {
-                ctx.beginPath();
-                ctx.arc(dtbl.x + 78, dtbl.y + 42, 18, 0, Math.PI * 2);
-                ctx.fillStyle = '#fb923c';
-                ctx.fill();
-                ctx.strokeStyle = '#fff7ed';
-                ctx.lineWidth = 2.5;
-                ctx.stroke();
-                // 筷子
-                ctx.strokeStyle = '#fde68a';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(dtbl.x + 62, dtbl.y + 28);
-                ctx.lineTo(dtbl.x + 96, dtbl.y + 34);
-                ctx.stroke();
-            }
-
-            // 餐桌上的干净马克杯
-            if (dtbl.hasCleanMug) {
-                ctx.beginPath();
-                ctx.arc(dtbl.x + 42, dtbl.y + 52, 10, 0, Math.PI * 2);
-                ctx.fillStyle = '#e0f2fe';
-                ctx.fill();
-                ctx.strokeStyle = '#38bdf8';
-                ctx.lineWidth = 2;
-                ctx.stroke();
-            }
-
-            // 7. 右下角：单人床与手机
-            const bed = stations.phone_bed;
-            drawRoundedRect(bed.x, bed.y, 155, 185, 14, '#334155', '#475569', 2);
-            // 枕头
-            drawRoundedRect(bed.x + 25, bed.y + 14, 105, 36, 10, '#f1f5f9', '#cbd5e1', 1.5);
-            // 温暖被子
-            drawRoundedRect(bed.x + 8, bed.y + 62, 139, 115, 12, '#4f46e5', '#6366f1', 2);
-            drawRoundedRect(bed.x + 8, bed.y + 62, 139, 24, 8, '#818cf8');
-
-            // 床上的手机
-            const phoneShake = (bed.unlocked && bed.state === 'buzzing') ? Math.sin(time * 40) * 2.5 : 0;
-            drawRoundedRect(bed.x + 18 + phoneShake, bed.y + 35, 16, 26, 4, '#0f172a', '#94a3b8', 1.5);
-            if (bed.unlocked && bed.state !== 'cleared') {
-                ctx.fillStyle = '#38bdf8';
-                ctx.fillRect(bed.x + 20 + phoneShake, bed.y + 38, 12, 20);
-            }
-
-            // 8. 地面杂物（收拾房间任务）
-            const fc = stations.floor_clutter;
-            if (fc.unlocked && fc.state !== 'clean') {
-                // 快递纸箱
-                drawRoundedRect(fc.x + 12, fc.y + 16, 36, 30, 5, '#b45309', '#d97706', 2);
-                // 散落抱枕/衣物
-                drawRoundedRect(fc.x + 42, fc.y + 28, 32, 24, 10, '#ec4899', '#f472b6', 1.5);
-            }
-
-            // 9. 点击地面移动目标指示圈
-            if (xiaoJi.targetX !== null && xiaoJi.targetY !== null && currentState === GAME_STATE.PLAYING) {
-                ctx.beginPath();
-                ctx.arc(xiaoJi.targetX, xiaoJi.targetY, 10 + Math.sin(time * 8) * 3, 0, Math.PI * 2);
-                ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
-                ctx.lineWidth = 2;
-                ctx.stroke();
-            }
-
-            // 10. 绘制小吉角色
+            // 10. 缁樺埗灏忓悏瑙掕壊
             drawXiaoJi(time);
+            drawFurnitureForeground();
 
 
-            // 12. 房间温馨光影氛围罩（台灯光晕 + 电视机投影扇形光束）
-            renderCozyLighting(time);
-
-            // 13. 绘制工位进度条与任务感叹号提示气泡（仅在正常游玩阶段显示）
+            // 13. 缁樺埗宸ヤ綅杩涘害鏉′笌浠诲姟鎰熷徆鍙锋彁绀烘皵娉★紙浠呭湪姝ｅ父娓哥帺闃舵鏄剧ず锛?
             if (currentState === GAME_STATE.PLAYING) {
                 renderStationIndicators(time);
             }
 
-            // 14. 绘制粒子与浮动提示文字
+            // 14. 缁樺埗绮掑瓙涓庢诞鍔ㄦ彁绀烘枃瀛?
             renderParticlesAndTexts();
 
             ctx.restore();
@@ -1439,81 +1966,56 @@
 
         function drawXiaoJi(time) {
             ctx.save();
-            const bob = xiaoJi.isSitting ? Math.sin(xiaoJi.eatingCycle) * 1.5 : Math.abs(Math.sin(xiaoJi.walkCycle)) * 3.5;
+            const bob = xiaoJi.isSitting ? Math.sin(xiaoJi.eatingCycle) * 1.5 : Math.abs(Math.sin(xiaoJi.walkCycle)) * 1.5;
+            const spriteWidth = xiaoJi.isSitting ? 42 : 48;
+            const spriteHeight = playerArt.naturalWidth > 0
+                ? spriteWidth * playerArt.naturalHeight / playerArt.naturalWidth
+                : 100;
             ctx.translate(xiaoJi.x, xiaoJi.y - bob);
 
-            // 脚底阴影
             ctx.beginPath();
-            ctx.ellipse(0, 16 + bob, 16, 8, 0, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+            ctx.ellipse(0, -2, 14, 4, 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(34, 29, 40, 0.3)';
             ctx.fill();
 
-            // 身体（居家宽松卫衣）
-            drawRoundedRect(-14, -6, 28, 24, 10, '#f59e0b', '#d97706', 2);
-
-            // 头部
-            ctx.beginPath();
-            ctx.arc(0, -14, 14, 0, Math.PI * 2);
-            ctx.fillStyle = '#ffedd5';
-            ctx.fill();
-            ctx.strokeStyle = '#fdba74';
-            ctx.lineWidth = 1.5;
-            ctx.stroke();
-
-            // 头发（柔和深棕色短发）
-            ctx.beginPath();
-            ctx.arc(0, -16, 14.5, Math.PI, Math.PI * 2);
-            ctx.fillStyle = '#292524';
-            ctx.fill();
-
-            // 眼睛（根据朝向偏移）
-            let eyeOffsetX = 0;
-            let eyeOffsetY = 0;
-            if (xiaoJi.facing === 'left') eyeOffsetX = -4;
-            if (xiaoJi.facing === 'right') eyeOffsetX = 4;
-            if (xiaoJi.facing === 'up') eyeOffsetY = -4;
-            if (xiaoJi.facing === 'down') eyeOffsetY = 2;
-
-            if (xiaoJi.facing !== 'up') {
-                ctx.fillStyle = '#1c1917';
-                ctx.beginPath();
-                ctx.arc(-4.5 + eyeOffsetX, -13 + eyeOffsetY, 2, 0, Math.PI * 2);
-                ctx.arc(4.5 + eyeOffsetX, -13 + eyeOffsetY, 2, 0, Math.PI * 2);
-                ctx.fill();
+            if (playerArt.complete && playerArt.naturalWidth > 0) {
+                ctx.drawImage(playerArt, -spriteWidth / 2, -spriteHeight, spriteWidth, spriteHeight);
+            } else {
+                drawRoundedRect(-15, -54, 30, 52, 12, '#f3e7c9', '#8a6743', 1.5);
             }
 
-            // 如果小吉正端着物品
             if (xiaoJi.holding === 'cooked_noodles') {
                 ctx.beginPath();
-                ctx.arc(0, -34, 12, 0, Math.PI * 2);
-                ctx.fillStyle = '#fb923c';
+                ctx.arc(14, -spriteHeight * 0.48, 8, 0, Math.PI * 2);
+                ctx.fillStyle = '#d99058';
                 ctx.fill();
-                ctx.strokeStyle = '#fff';
-                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#f3e7c9';
+                ctx.lineWidth = 1.5;
                 ctx.stroke();
             } else if (xiaoJi.holding === 'dirty_mug') {
                 ctx.beginPath();
-                ctx.arc(0, -34, 9, 0, Math.PI * 2);
-                ctx.fillStyle = '#78350f';
+                ctx.arc(14, -spriteHeight * 0.48, 6, 0, Math.PI * 2);
+                ctx.fillStyle = '#80644b';
                 ctx.fill();
-                ctx.strokeStyle = '#fef3c7';
-                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#f3e7c9';
+                ctx.lineWidth = 1.5;
                 ctx.stroke();
             } else if (xiaoJi.holding === 'clean_mug') {
                 ctx.beginPath();
-                ctx.arc(0, -34, 9, 0, Math.PI * 2);
-                ctx.fillStyle = '#38bdf8';
+                ctx.arc(14, -spriteHeight * 0.48, 6, 0, Math.PI * 2);
+                ctx.fillStyle = '#a8bec1';
                 ctx.fill();
-                ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#f3e7c9';
+                ctx.lineWidth = 1.5;
                 ctx.stroke();
             }
 
-            // 头顶小标签
             ctx.font = 'bold 11px "Noto Sans SC", sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillStyle = 'rgba(254, 243, 199, 0.85)';
-            ctx.fillText('小吉', 0, -34 - (xiaoJi.holding ? 14 : 0));
+            ctx.fillStyle = 'rgba(255, 250, 232, 0.92)';
+            ctx.shadowColor = 'rgba(48, 36, 23, 0.5)';
+            ctx.shadowBlur = 4;
+            ctx.fillText('\u5c0f\u5409', 0, -spriteHeight - 8);
 
             ctx.restore();
         }
@@ -1524,7 +2026,7 @@
             ctx.globalAlpha = playerSpirit.alpha;
             ctx.translate(playerSpirit.x, playerSpirit.y + floatY);
 
-            // 柔和的半透明观察者光晕
+            // 鏌斿拰鐨勫崐閫忔槑瑙傚療鑰呭厜鏅?
             const grad = ctx.createRadialGradient(0, -5, 4, 0, -5, 32);
             grad.addColorStop(0, 'rgba(186, 230, 253, 0.75)');
             grad.addColorStop(1, 'rgba(186, 230, 253, 0)');
@@ -1533,14 +2035,14 @@
             ctx.arc(0, -5, 32, 0, Math.PI * 2);
             ctx.fill();
 
-            // 玩家剪影（站立在餐桌旁、电视机侧后方）
+            // 鐜╁鍓奖锛堢珯绔嬪湪椁愭鏃併€佺數瑙嗘満渚у悗鏂癸級
             drawRoundedRect(-12, -4, 24, 22, 10, 'rgba(224, 242, 254, 0.75)', '#7dd3fc', 1.5);
             ctx.beginPath();
             ctx.arc(0, -14, 12, 0, Math.PI * 2);
             ctx.fillStyle = 'rgba(240, 249, 255, 0.88)';
             ctx.fill();
 
-            // 望向小吉的眼睛（右上方向）
+            // 鏈涘悜灏忓悏鐨勭溂鐫涳紙鍙充笂鏂瑰悜锛?
             ctx.fillStyle = '#0369a1';
             ctx.beginPath();
             ctx.arc(1, -15, 1.8, 0, Math.PI * 2);
@@ -1550,7 +2052,7 @@
             ctx.font = 'bold 11px "Noto Sans SC", sans-serif';
             ctx.textAlign = 'center';
             ctx.fillStyle = '#bae6fd';
-            ctx.fillText('你（观察者）', 0, -33);
+            ctx.fillText('浣狅紙瑙傚療鑰咃級', 0, -33);
 
             ctx.restore();
         }
@@ -1559,7 +2061,7 @@
             ctx.save();
             ctx.globalCompositeOperation = 'screen';
 
-            // 书桌暖黄台灯光晕
+            // 涔︽鏆栭粍鍙扮伅鍏夋檿
             const lampGrad = ctx.createRadialGradient(872, 125, 10, 820, 175, 220);
             lampGrad.addColorStop(0, 'rgba(254, 240, 138, 0.24)');
             lampGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
@@ -1568,7 +2070,7 @@
             ctx.arc(820, 175, 220, 0, Math.PI * 2);
             ctx.fill();
 
-            // 厨房暖白顶灯光晕
+            // 鍘ㄦ埧鏆栫櫧椤剁伅鍏夋檿
             const kitGrad = ctx.createRadialGradient(250, 160, 10, 250, 180, 230);
             kitGrad.addColorStop(0, 'rgba(253, 230, 138, 0.16)');
             kitGrad.addColorStop(1, 'rgba(253, 230, 138, 0)');
@@ -1577,7 +2079,7 @@
             ctx.arc(250, 180, 230, 0, Math.PI * 2);
             ctx.fill();
 
-            // 电视机投射向餐桌的晚间新闻冷蓝光锥
+            // 鐢佃鏈烘姇灏勫悜椁愭鐨勬櫄闂存柊闂诲喎钃濆厜閿?
             const tvGlow = 0.18 + Math.sin(time * 9) * 0.03;
             const tvGrad = ctx.createLinearGradient(162, 435, 420, 435);
             tvGrad.addColorStop(0, `rgba(56, 189, 248, ${tvGlow})`);
@@ -1594,73 +2096,104 @@
             ctx.restore();
         }
 
+        function drawStationCountdown(x, y, remaining) {
+            ctx.save();
+            ctx.font = 'bold 11px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            drawRoundedRect(x - 15, y - 8, 30, 16, 6, '#fff0df', '#b34034', 1);
+            ctx.fillStyle = '#a82927';
+            ctx.fillText(Math.max(0, Math.ceil(remaining)) + 's', x, y);
+            ctx.restore();
+        }
+
+        function drawFloorClutter() {
+            const floor = stations.floor_clutter;
+            if (!floor.unlocked || floor.state !== 'messy') return;
+            ctx.save();
+            ctx.translate(floor.interactX, floor.interactY);
+            ctx.fillStyle = 'rgba(50, 34, 25, .42)';
+            ctx.beginPath();
+            ctx.ellipse(0, 3, 16, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+            for (const [x, y, angle, color] of [
+                [-8, 1, -.4, '#a18b73'],
+                [0, -2, .35, '#d4c4a3'],
+                [8, 2, -.5, '#83735e'],
+            ]) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(angle);
+                drawRoundedRect(-4, -3, 8, 6, 1, color, '#645141', 1);
+                ctx.restore();
+            }
+            ctx.restore();
+        }
+
+        let stationPrompt = null;
+
         function renderStationIndicators(time) {
-            // 电水壶提示
-            if (stations.kettle.state === 'empty') {
-                drawAlertBubble(stations.kettle.x + 34, stations.kettle.y - 6, '💧', '#38bdf8', time);
-            } else if (stations.kettle.state === 'boiling') {
-                drawProgressBar(stations.kettle.x + 34, stations.kettle.y - 14, 54, stations.kettle.progress / stations.kettle.duration, '#38bdf8');
-            } else if (stations.kettle.state === 'boiled') {
-                drawAlertBubble(stations.kettle.x + 34, stations.kettle.y - 6, '♨️', '#fde047', time);
-            }
+            const near = getNearestInteractableStation();
+            const kettle = stations.kettle;
+            const tea = stations.tea_station;
+            const noodles = stations.noodle_counter;
+            const table = stations.dining_table;
+            const desk = stations.messy_desk;
+            const laptop = stations.work_laptop;
+            const mug = stations.dirty_mug_spot;
+            const sink = stations.sink;
+            const floor = stations.floor_clutter;
+            const phone = stations.phone_bed;
+            const held = xiaoJi.holding;
+            const waterNeeded = noodles.state === 'dry' || teaState === 'idle' || teaState === 'cup_set';
+            const prompt = (station, available, icon, color) => {
+                if (near !== station || !available) return;
+                const x = station.interactX;
+                const y = station.interactY - 36;
+                stationPrompt = { station, x, y: y + Math.sin(time * 5) * 3.5 };
+                drawAlertBubble(x, y, icon, color, time);
+            };
 
-            // 泡面料理台提示
-            if (stations.noodle_counter.state === 'dry' && stations.kettle.state === 'boiled') {
-                drawAlertBubble(stations.noodle_counter.x + 48, stations.noodle_counter.y - 6, '🍜', '#fb923c', time);
-            } else if (stations.noodle_counter.state === 'steeping') {
-                drawProgressBar(stations.noodle_counter.x + 48, stations.noodle_counter.y - 14, 60, stations.noodle_counter.progress / stations.noodle_counter.duration, '#fb923c');
-            } else if (stations.noodle_counter.state === 'ready') {
-                drawAlertBubble(stations.noodle_counter.x + 48, stations.noodle_counter.y - 6, '✨', '#4ade80', time);
-            }
+            prompt(kettle, waterNeeded && (kettle.state === 'empty' || kettle.state === 'used'), '💧', '#38bdf8');
+            prompt(tea, (teaState === 'idle' && held === 'clean_mug') ||
+                (teaState === 'cup_set' && kettle.state === 'boiled') ||
+                (teaState === 'brewed' && !held), '🍵', '#d9d29d');
+            prompt(noodles, (noodles.state === 'dry' && kettle.state === 'boiled') ||
+                (noodles.state === 'ready' && !held), '🍜', '#fb923c');
+            prompt(table, held === 'cooked_noodles' || held === 'tea_ready_mug' || (!held && table.hasCleanMug),
+                held === 'cooked_noodles' ? '🍽️' : '🍵', '#86efac');
+            prompt(desk, desk.state === 'messy', '📄', '#fbbf24');
+            prompt(laptop, laptop.state === 'unread', '💻', '#60a5fa');
+            prompt(mug, !mug.taken && !mug.hasCleanMug && !held, '🧋', '#f59e0b');
+            prompt(sink, (held === 'dirty_mug' && sink.state === 'idle') ||
+                (sink.state === 'done' && !held), '🧽', '#38bdf8');
+            prompt(floor, floor.state === 'messy', '🧹', '#f472b6');
+            prompt(phone, phone.state === 'buzzing', '📱', '#38bdf8');
 
-            // 餐桌提示（手里端着泡面时）
-            if (xiaoJi.holding === 'cooked_noodles') {
-                drawAlertBubble(stations.dining_table.x + 60, stations.dining_table.y - 10, '🍽️', '#4ade80', time);
+            if (kettle.state === 'boiling') {
+                drawProgressBar(kettle.x + kettle.w / 2, kettle.y - 14, 42, kettle.progress / kettle.duration, '#38bdf8');
+                drawStationCountdown(kettle.x + kettle.w / 2, kettle.y - 28, kettle.duration - kettle.progress);
+            } else if (kettle.state === 'boiled') {
+                drawStationCountdown(kettle.x + kettle.w / 2, kettle.y - 22, kettle.overboilDuration - kettle.readyTimer);
             }
-
-            // 杂乱书桌提示
-            if (stations.messy_desk.state === 'messy') {
-                drawAlertBubble(stations.messy_desk.x + 62, stations.messy_desk.y - 6, '📄', '#fbbf24', time);
-            } else if (stations.messy_desk.state === 'sorting') {
-                drawProgressBar(stations.messy_desk.x + 62, stations.messy_desk.y - 14, 64, stations.messy_desk.progress / stations.messy_desk.duration, '#fbbf24');
-            }
-
-            // 工作邮箱提示
-            if (stations.work_laptop.unlocked) {
-                if (stations.work_laptop.state === 'unread') {
-                    drawAlertBubble(stations.work_laptop.x + 48, stations.work_laptop.y - 6, '📧', '#60a5fa', time);
-                } else if (stations.work_laptop.state === 'replying') {
-                    drawProgressBar(stations.work_laptop.x + 48, stations.work_laptop.y - 14, 60, stations.work_laptop.progress / stations.work_laptop.duration, '#60a5fa');
+            for (const [station, state, x, y, color] of [
+                [noodles, 'steeping', noodles.x + 48, noodles.y - 14, '#fb923c'],
+                [desk, 'sorting', desk.x + 62, desk.y - 14, '#fbbf24'],
+                [laptop, 'replying', laptop.x + 48, laptop.y - 14, '#60a5fa'],
+                [sink, 'washing', sink.x + 48, sink.y - 14, '#38bdf8'],
+                [phone, 'reading', phone.x + 26, phone.y + 2, '#38bdf8'],
+            ]) {
+                if (station.unlocked && station.state === state) {
+                    drawProgressBar(x, y, 60, station.progress / station.duration, color);
                 }
             }
-
-            // 脏杯子提示
-            if (stations.dirty_mug_spot.unlocked && !stations.dirty_mug_spot.taken) {
-                drawAlertBubble(stations.dirty_mug_spot.x + 25, stations.dirty_mug_spot.y - 6, '☕', '#f59e0b', time);
-            }
-
-            // 水槽提示
-            if (xiaoJi.holding === 'dirty_mug' && stations.sink.state === 'idle') {
-                drawAlertBubble(stations.sink.x + 48, stations.sink.y - 6, '🧼', '#38bdf8', time);
-            } else if (stations.sink.state === 'washing') {
-                drawProgressBar(stations.sink.x + 48, stations.sink.y - 14, 60, stations.sink.progress / stations.sink.duration, '#38bdf8');
-            }
-
-            // 地面杂物提示
-            if (stations.floor_clutter.unlocked) {
-                if (stations.floor_clutter.state === 'messy') {
-                    drawAlertBubble(stations.floor_clutter.x + 42, stations.floor_clutter.y - 8, '📦', '#f472b6', time);
-                } else if (stations.floor_clutter.state === 'tidying') {
-                    drawProgressBar(stations.floor_clutter.x + 42, stations.floor_clutter.y - 14, 60, stations.floor_clutter.progress / stations.floor_clutter.duration, '#f472b6');
-                }
-            }
-
-            // 手机消息提示
-            if (stations.phone_bed.unlocked) {
-                if (stations.phone_bed.state === 'buzzing') {
-                    drawAlertBubble(stations.phone_bed.x + 26, stations.phone_bed.y + 10, '📱', '#38bdf8', time);
-                } else if (stations.phone_bed.state === 'reading') {
-                    drawProgressBar(stations.phone_bed.x + 26, stations.phone_bed.y + 2, 60, stations.phone_bed.progress / stations.phone_bed.duration, '#38bdf8');
+            for (const [id, station, x, y] of [
+                ['email', stations.work_laptop, stations.work_laptop.x + 48, stations.work_laptop.y - 37],
+                ['phone', stations.phone_bed, stations.phone_bed.x + 26, stations.phone_bed.y - 19]
+            ]) {
+                const task = tasks.find(item => item.id === id);
+                if (station.unlocked && !task.done && !task.expired && typeof task.deadline === 'number') {
+                    drawStationCountdown(x, y, task.deadline - elapsedPlayTime);
                 }
             }
         }
@@ -1705,20 +2238,13 @@
             });
         }
 
-        // ==================== 10. 自适应画布与输入事件绑定 ====================
+        // ==================== 10. 鑷€傚簲鐢诲竷涓庤緭鍏ヤ簨浠剁粦瀹?====================
         function resizeCanvas() {
-            const maxW = window.innerWidth - 24;
-            const maxH = window.innerHeight - 24;
-            const aspect = ROOM_W / ROOM_H;
-            let w = maxW;
-            let h = w / aspect;
-            if (h > maxH) {
-                h = maxH;
-                w = h * aspect;
-            }
-            canvas.width = Math.floor(w);
-            canvas.height = Math.floor(h);
-            scale = canvas.width / ROOM_W;
+            canvas.width = Math.floor(window.innerWidth);
+            canvas.height = Math.floor(window.innerHeight);
+            scaleX = canvas.width / ROOM_W;
+            scaleY = canvas.height / ROOM_H;
+            canvas.style.marginLeft = '0';
         }
 
         window.addEventListener('resize', resizeCanvas);
@@ -1727,7 +2253,7 @@
             keys[e.code] = true;
             if ((e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter') && currentState === GAME_STATE.PLAYING) {
                 e.preventDefault();
-                const st = getNearestInteractableStation(95);
+                const st = getNearestInteractableStation(INTERACTION_RADIUS);
                 if (st) triggerStationInteraction(st);
             }
         });
@@ -1739,36 +2265,20 @@
         function handleCanvasPointer(clientX, clientY) {
             if (currentState !== GAME_STATE.PLAYING) return;
             const rect = canvas.getBoundingClientRect();
-            const logicX = (clientX - rect.left) / scale;
-            const logicY = (clientY - rect.top) / scale;
+            const logicX = (clientX - rect.left) / scaleX;
+            const logicY = (clientY - rect.top) / scaleY;
 
-            // 检查是否点击了某个家具工位
-            let clickedStation = null;
-            for (const key in stations) {
-                const st = stations[key];
-                if (!st.unlocked) continue;
-                if (logicX >= st.x - 10 && logicX <= st.x + st.w + 10 &&
-                    logicY >= st.y - 10 && logicY <= st.y + st.h + 10) {
-                    clickedStation = st;
-                    break;
-                }
-            }
-
-            if (clickedStation) {
-                const dist = Math.hypot(xiaoJi.x - clickedStation.interactX, xiaoJi.y - clickedStation.interactY);
-                if (dist < 45) {
-                    triggerStationInteraction(clickedStation);
-                } else {
-                    xiaoJi.targetX = clickedStation.interactX;
-                    xiaoJi.targetY = clickedStation.interactY;
-                    xiaoJi.pendingInteractId = clickedStation.id;
-                }
-            } else {
-                // 限制在可走动的室内范围
-                xiaoJi.targetX = Math.max(115, Math.min(885, logicX));
-                xiaoJi.targetY = Math.max(195, Math.min(535, logicY));
-                xiaoJi.pendingInteractId = null;
-            }
+            // 妫€鏌ユ槸鍚︾偣鍑讳簡鏌愪釜瀹跺叿宸ヤ綅
+            const station = getNearestInteractableStation();
+            if (!station) return;
+            const onObject = logicX >= station.x - STATION_HIT_PADDING &&
+                logicX <= station.x + station.w + STATION_HIT_PADDING &&
+                logicY >= station.y - STATION_HIT_PADDING &&
+                logicY <= station.y + station.h + STATION_HIT_PADDING;
+            const onPrompt = stationPrompt?.station === station &&
+                Math.abs(logicX - stationPrompt.x) <= 16 &&
+                logicY >= stationPrompt.y - 18 && logicY <= stationPrompt.y + 14;
+            if (onObject || onPrompt) triggerStationInteraction(station);
         }
 
         canvas.addEventListener('mousedown', (e) => {
@@ -1781,7 +2291,7 @@
             }
         }, { passive: true });
 
-        // 按钮事件
+        // 鎸夐挳浜嬩欢
         document.getElementById('btn-start-game').addEventListener('click', () => {
             document.getElementById('start-overlay').classList.add('hidden');
             audio.init();
@@ -1791,39 +2301,42 @@
 
         document.getElementById('btn-sound').addEventListener('click', (e) => {
             const on = audio.toggle();
-            e.target.textContent = on ? '🔊' : '🔇';
+            e.target.textContent = on ? '\u{1f50a}' : '\u{1f507}';
         });
 
         document.getElementById('btn-fast-ending').addEventListener('click', () => {
             if (currentState === GAME_STATE.PLAYING) {
+                endingWasSkipped = true;
                 startEndingSequence();
             }
         });
 
         document.getElementById('mobile-action-btn').addEventListener('click', () => {
             if (currentState === GAME_STATE.PLAYING) {
-                const st = getNearestInteractableStation(105);
+                const st = getNearestInteractableStation(INTERACTION_RADIUS);
                 if (st) triggerStationInteraction(st);
             }
         });
 
-        // 「再体验一次夜晚」按钮已移除：重玩交给外层的统一弹窗
+        // 銆屽啀浣撻獙涓€娆″鏅氥€嶆寜閽凡绉婚櫎锛氶噸鐜╀氦缁欏灞傜殑缁熶竴寮圭獥
 
-        // 晚间新闻字幕条与轮播已按需求移除
+        // 鏅氶棿鏂伴椈瀛楀箷鏉′笌杞挱宸叉寜闇€姹傜Щ闄?
 
-        // 启动初始化
-        window.onload = function () {
+        // 鍚姩鍒濆鍖?
+        window.addEventListener('DOMContentLoaded', function () {
             resizeCanvas();
             resetGameData();
+            const start = () => document.getElementById('btn-start-game').click();
+            if (!waitForStoryStart(start) && window.parent !== window) start();
             requestAnimationFrame((ts) => {
                 lastTimestamp = ts;
                 render(ts);
             });
-        };
+        });
     </script>
 
 <script>
-/* 这一段「看到结算面板就通知」的轮询已移除：结束时机由上面自己控制（坐下后 1 秒） */
+/* 杩欎竴娈点€岀湅鍒扮粨绠楅潰鏉垮氨閫氱煡銆嶇殑杞宸茬Щ闄わ細缁撴潫鏃舵満鐢变笂闈㈣嚜宸辨帶鍒讹紙鍧愪笅鍚?1 绉掞級 */
 </script>
 </body>
 </html>

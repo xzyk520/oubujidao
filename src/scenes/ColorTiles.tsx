@@ -1,17 +1,12 @@
+import { MiniResult } from './MiniResult'
 import { useEffect, useRef, useState } from 'react'
 import { sound } from '../audio'
 
-/* 1.5 Color Tiles —— 按开源实现 weizixiao/color-tiles 的规则重写：
-   1. 方块每次只移动一格（不是滑到底）
-   2. 每种颜色恰好 4 块，所以整盘一定可以消干净
-   3. 关卡倒推生成：先摆 2×2，再随机打散，保证开局无解、但下一步就有解
-   4. 只有真的推动了才扣步数；每消一组返还 1 步 */
+/* Each arrow moves every movable tile at most one cell; groups of four clear together. */
 
 const N = 4
 const COLORS = 3
-/** 起始步数；清完一关会补回这个数 */
 const START_MOVES = 8
-
 
 type Dir = 'up' | 'down' | 'left' | 'right'
 
@@ -27,7 +22,6 @@ interface Tile {
 let nextId = 1
 const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms))
 const DIRS: Dir[] = ['up', 'down', 'left', 'right']
-const OPPOSITE: Record<Dir, Dir> = { up: 'down', down: 'up', left: 'right', right: 'left' }
 
 const idx = (r: number, c: number) => r * N + c
 const at = (tiles: Tile[]) => {
@@ -96,11 +90,6 @@ function groupsOf(tiles: Tile[]): Tile[][] {
     if (found.length >= 4) out.push(found)
   }
   return out
-}
-
-/** 走一步之后能不能消 */
-function moveResolves(tiles: Tile[], dir: Dir): boolean {
-  return groupsOf(slideOnce(tiles, dir).tiles).length > 0
 }
 
 /** 从一个摆好的盘面开始，随机滑到「开局没有任何四连」为止 */
@@ -185,7 +174,7 @@ function generateLevel(level: number): Tile[] {
 
 interface Props {
   onDone: () => void
-  onRestart?: () => void
+  onRestart: () => void
 }
 
 export function ColorTiles({ onDone, onRestart }: Props) {
@@ -217,10 +206,8 @@ export function ColorTiles({ onDone, onRestart }: Props) {
     setTiles([...current])
     await wait(200)
 
-    for (let round = 0; round < 6; round += 1) {
-      const groups = groupsOf(current)
-      if (groups.length === 0) break
-
+    const groups = groupsOf(current)
+    if (groups.length > 0) {
       setPhase('clear')
       const ids = new Set(groups.flat().map((t) => t.id))
       current = current.map((t) => (ids.has(t.id) ? { ...t, clearing: true } : t))
@@ -233,30 +220,25 @@ export function ColorTiles({ onDone, onRestart }: Props) {
       current = current.filter((t) => !t.clearing)
       setTiles([...current])
       await wait(80)
-
-      // 消完之后继续滑一格，看有没有连锁
-      const again = slideOnce(current, dir)
-      if (again.moved) {
-        current = again.tiles
-        setPhase('slide')
-        setTiles([...current])
-        await wait(170)
-      } else break
     }
 
     setPhase('idle')
     const nextMoves = movesRef.current - 1 + gained
+    movesRef.current = nextMoves
     setMoves(nextMoves)
     setScore((s) => s + removed * 10)
     busy.current = false
 
-    // 清空就换下一关，没有上限；换关把步数补回起始值
     const left = current.filter((t) => !t.blocker).length
     if (left === 0) {
       sound.play('chime')
       setLevel((v) => v + 1)
+      if (nextMoves <= 0) {
+        overRef.current = true
+        setOver(true)
+        return
+      }
       setTiles(generateLevel(level + 1))
-      setMoves(START_MOVES)
       return
     }
     if (nextMoves <= 0) {
@@ -287,27 +269,26 @@ export function ColorTiles({ onDone, onRestart }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  void OPPOSITE
   const left = tiles.filter((t) => !t.blocker).length
 
   return (
-    <div className="tiles" onClick={(e) => e.stopPropagation()}>
+    <div className="tiles tiles--bike" onClick={(e) => e.stopPropagation()}>
       <div className="tiles__phone">
-        <div className="tiles__status">
-          <span>22:47</span>
-          <span className="tiles__battery">▮▮▮</span>
+        <div className="tiles__status" data-paper-hud="pill">
+          <span>COLOR TILES</span>
+          <span className="tiles__battery">四向移动</span>
         </div>
 
         <div className="tiles__hud">
-          <div>
+          <div data-paper-hud="">
             <b>{moves}</b>
             <span>步数</span>
           </div>
-          <div>
+          <div data-paper-hud="">
             <b>{score}</b>
             <span>得分</span>
           </div>
-          <div>
+          <div data-paper-hud="">
             <b>{level + 1}</b>
             <span>关卡</span>
           </div>
@@ -335,34 +316,20 @@ export function ColorTiles({ onDone, onRestart }: Props) {
           ))}
         </div>
 
-        <div className="tiles__foot">
-          <span className="tiles__foot-tag">每日挑战</span>
+        <div className="tiles__foot" data-paper-hud="">
+          <span className="tiles__foot-tag">移动与消除</span>
           <span className="tiles__foot-tip">
-            按 W A S D 或方向键移动 · 方块每次走一格 · 四个同色相邻即消
+            方向键或 W A S D 移动 · 每块每次一格 · 四个同色相连即消失
           </span>
         </div>
 
-        <p className="tiles__hint">用 W A S D（或方向键）朝四个方向划 · 还剩 {left} 块</p>
+        <p className="tiles__hint" data-paper-hud="hint">还剩 {left} 块</p>
 
-      {/* 自带结算卡：分数 + 通关数 */}
-      {over && (
-        <div className="tiles__result">
-          <p className="tiles__result-label">本局结束</p>
-          <p className="tiles__result-score">{score}</p>
-          <p className="tiles__result-sub">清完了 {level} 关</p>
-          <div className="ow__actions">
-            {onRestart && (
-              <button type="button" className="btn" onClick={onRestart}>
-                再来一次
-              </button>
-            )}
-            <button type="button" className="btn btn--primary" onClick={() => onDone()}>
-              继续
-            </button>
-          </div>
-        </div>
-      )}
-
+        {over && (
+          <MiniResult game="tiles" stats={[`得分 ${score}`, `清完 ${level} 关`]}
+            onReplay={onRestart} onContinue={onDone}
+          />
+        )}
       </div>
     </div>
   )

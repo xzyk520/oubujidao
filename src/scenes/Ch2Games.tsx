@@ -1,3 +1,4 @@
+import { MiniResult } from './MiniResult'
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { sound } from '../audio'
 import { sfx, type AmbName } from '../sfx'
@@ -195,7 +196,7 @@ export function BoatRace({ onDone }: BoatProps) {
           }}>D</button>
         </div>
 
-        <p className="game__hint">A / D 交替划桨 · 别撞上水里的石子</p>
+        <p className="game__hint" data-paper-hud="hint">A / D 交替划桨 · 别撞上水里的石子</p>
       </div>
 
       {st.done && (
@@ -308,7 +309,7 @@ export function RainRun({ onDone }: BoatProps) {
           <i style={{ width: `${clamp(st.pos, 0, 100)}%` }} />
         </div>
       </div>
-      <p className="game__hint">空格或点击 跳过水洼 · 踩到会慢下来</p>
+      <p className="game__hint" data-paper-hud="hint">空格或点击 跳过水洼 · 踩到会慢下来</p>
       {st.done && <div className="game__done">到了</div>}
     </div>
   )
@@ -349,7 +350,7 @@ const ITEMS = [
     y: 86,
     lines: [
       ['', '音乐学院的报名页面。'],
-      ['', '收到转账提醒，小布默默退出了报名界面。', 'msg'],
+      ['', '收到家里的转账提醒，小布默默退出了报名界面。', 'msg'],
     ],
   },
   {
@@ -367,7 +368,7 @@ const ITEMS = [
   },
 ]
 
-export function Packing({ onDone }: BoatProps) {
+export function Packing({ onDone, onRestart }: BoatProps & { onRestart: () => void }) {
   const [opened, setOpened] = useState<string[]>([])
   const [viewing, setViewing] = useState<string | null>(null)
   const [lineIdx, setLineIdx] = useState(0)
@@ -381,6 +382,29 @@ export function Packing({ onDone }: BoatProps) {
   const current = ITEMS.find((i) => i.id === viewing)
   const curLine = current ? current.lines[Math.min(lineIdx, current.lines.length - 1)] : ['', '']
   const { shown: typedLine, done: lineDone, skip: skipLine } = useTypewriter(curLine[1])
+
+  function advanceMemory() {
+    if (!current) return
+    if (!lineDone) {
+      skipLine()
+    } else if (lineIdx + 1 < current.lines.length) {
+      setLineIdx(lineIdx + 1)
+    } else {
+      setViewing(null)
+      setLineIdx(0)
+    }
+  }
+
+  useEffect(() => {
+    if (!current) return
+    function onKey(event: KeyboardEvent) {
+      if (event.code !== 'Space') return
+      event.preventDefault()
+      if (!event.repeat) advanceMemory()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
 
   // 每一句都配一次音（旧物的回忆对白）
   useEffect(() => {
@@ -451,17 +475,7 @@ export function Packing({ onDone }: BoatProps) {
       {current && (
         <div
           className="pack__card"
-          onClick={() => {
-            if (!lineDone) {
-              skipLine()
-              return
-            }
-            if (lineIdx + 1 < current.lines.length) setLineIdx(lineIdx + 1)
-            else {
-              setViewing(null)
-              setLineIdx(0)
-            }
-          }}
+          onClick={advanceMemory}
         >
           {(() => {
             const who = curLine[0]
@@ -476,7 +490,7 @@ export function Packing({ onDone }: BoatProps) {
                   )}
                   <p className="dialogue__text">{typedLine}{!lineDone && <span className="caret" />}</p>
                   <span className="dialogue__more">
-                    {lineIdx + 1 < current.lines.length ? '点击继续' : '点击收起'}
+                    {lineIdx + 1 < current.lines.length ? '点击或按空格继续' : '点击或按空格收起'}
                   </span>
                 </div>
               </div>
@@ -486,20 +500,13 @@ export function Packing({ onDone }: BoatProps) {
       )}
 
       {!viewing && opened.length === ITEMS.length && (
-        <button
-          type="button"
-          className="game__next"
-          onClick={() => {
-            sound.play('chime')
-            onDone(true)
-          }}
-        >
-          收起这些东西
-        </button>
+        <MiniResult game="packing" stats={[`看完 ${opened.length} / ${ITEMS.length} 件旧物`]}
+          onReplay={onRestart} onContinue={() => onDone(true)}
+        />
       )}
 
       {!viewing && opened.length < ITEMS.length && (
-        <p className="game__hint">点开四件旧物，看看它们背后的事</p>
+        <p className="game__hint" data-paper-hud="hint">点开四件旧物，看看它们背后的事</p>
       )}
     </div>
   )

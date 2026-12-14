@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>小吉的篝火露营小铺 | Xiao Ji's Campfire Counter</title>
+  <link rel="preload" as="image" href="/assets/ch5/smores-marshmallow-golden.webp">
+  <link rel="preload" as="image" href="/assets/ch5/smores-marshmallow-burnt.webp">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,11 +57,10 @@
       box-shadow: 0 1px 0 var(--outline);
     }
 
-    /* Active Plate / Selected Item Highlight */
-    .active-plate-ring {
-      outline: 4px solid #38bdf8;
-      outline-offset: 2px;
-      box-shadow: 0 0 0 2px #2b1810, 0 5px 0 #2b1810;
+    .workstation-plate.active-plate-glow {
+      border-radius: clamp(18px, 1.2vw, 28px);
+      background: radial-gradient(ellipse at center, #fff7c79c, transparent 80%);
+      box-shadow: inset 0 0 14px 3px #fff2b7d9, 0 0 12px 3px #ffe3a2e6, 0 0 27px #ffab39b3;
     }
 
     .selected-ring {
@@ -163,6 +164,229 @@
       background: linear-gradient(180deg, #5d351a 0%, #3d210f 100%);
     }
   </style>
+  <script>
+    // The outer game provides its own start card. Hide the standalone story
+    // intro before first paint when this page is running inside that wrapper.
+    if (window.parent !== window) document.documentElement.classList.add('embedded-host');
+  </script>
+  <style>
+    html.embedded-host #narrativeScene { display: none !important; }
+    #workstation {
+      background-size: 100% 121%;
+      background-position: center bottom;
+    }
+    #roastSlotsContainer > div,
+    #platesContainer > div,
+    #cocoaSlotsContainer > div {
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 0;
+    }
+    #roastSlotsContainer > div,
+    #cocoaSlotsContainer > div { padding: clamp(2px, 0.5vw, 8px) !important; }
+    #platesContainer > div { padding: clamp(3px, 0.6vw, 10px) !important; }
+    .workstation-cocoa-slot { position: relative; }
+    .cocoa-action-label {
+      position: absolute;
+      left: 15%;
+      bottom: 8%;
+      width: 70%;
+      min-height: 20%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      padding: 2px 4px;
+      border: 2px solid #87461e;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #e59a4a, #c9792e);
+      box-shadow: 0 2px 0 #773d1d;
+      color: #fff5dc;
+      font-size: clamp(9px, 0.85vw, 16px);
+      font-weight: 900;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .plate-layer-stack { position: relative; z-index: 2; }
+    .graham-cracker {
+      position: relative;
+      width: clamp(46px, 5.4vw, 92px);
+      height: clamp(13px, 1.35vw, 23px);
+      flex: 0 0 auto;
+      border: 2px solid #805020;
+      border-radius: 6px;
+      background-color: #dfa24e;
+      background-image:
+        radial-gradient(circle, rgba(117, 65, 29, 0.62) 1px, transparent 1.7px),
+        linear-gradient(180deg, #f2c775 0%, #d58c3d 100%);
+      background-size: 11px 8px, 100% 100%;
+      box-shadow: inset 0 2px 0 rgba(255, 239, 187, 0.85), 0 2px 0 #70421f;
+      transform: rotate(-2deg);
+    }
+    .mini-graham-cracker {
+      display: inline-block;
+      width: 28px;
+      height: 7px;
+      border: 1px solid #805020;
+      border-radius: 3px;
+      background-image:
+        radial-gradient(circle, rgba(117, 65, 29, 0.62) 0.7px, transparent 1px),
+        linear-gradient(180deg, #f2c775, #d58c3d);
+      background-size: 6px 5px, 100% 100%;
+    }
+    .ing-tool {
+      appearance: none;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .ing-tool:focus-visible { outline: 3px solid #fff2bf; outline-offset: 2px; border-radius: 14px; }
+    .camp-hud {
+      position: absolute;
+      z-index: 30;
+      top: clamp(10px, 3vh, 28px);
+      inset-inline: clamp(10px, 3vw, 38px);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      pointer-events: none;
+      font: 600 12px/1.2 system-ui, 'Noto Sans SC', sans-serif;
+      color: #66543d;
+    }
+    .camp-hud-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid rgba(111, 84, 55, .42);
+      border-radius: 13px;
+      background: repeating-linear-gradient(0deg, #684e3106 0 1px, transparent 1px 5px), #f3e7c9;
+      box-shadow: 0 4px 14px #4a36211f, inset 0 1px #fffae5d1;
+      white-space: nowrap;
+    }
+    .camp-hud-brand {
+      min-height: 48px;
+      padding: 5px 16px 5px 6px;
+      gap: 11px;
+      background: linear-gradient(145deg, #f3e7c9, #e8d7b4);
+    }
+    .camp-hud-stamp {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #ffe0a9, #e9a75e 66%, #c87a3c);
+      box-shadow: inset 0 1px #ffffff80;
+      color: #281b0e;
+      font: 800 19px/1 'Songti SC', SimSun, serif;
+    }
+    .camp-hud-brand b { display: block; color: #4d3e2d; font-size: 13px; letter-spacing: .08em; }
+    .camp-hud-brand small { color: #77664d; font-size: 9px; letter-spacing: .18em; }
+    .camp-hud-stats { gap: clamp(7px, 1.1vw, 16px); font-variant-numeric: tabular-nums; }
+    .camp-hud-stats b { color: #55432e; font-size: 15px; }
+    .camp-hud-combo { color: #914b2c; }
+    .camp-customer-area { padding-top: calc(clamp(10px, 3vh, 28px) + 48px); }
+    #customerSlotsRow { container-type: size; }
+    .customer-portrait {
+      width: min(48%, 36vh, 100cqh);
+      aspect-ratio: 1;
+      flex: none;
+      translate: 0 8px;
+    }
+    .customer-enter .order-bubble-card { min-width: 0; }
+    @media (max-width: 760px) {
+      .camp-hud { gap: 5px; }
+      .camp-hud-stats { order: 1; min-height: 32px; padding-inline: 8px; }
+      #focusIndicator { margin-inline-start: auto; }
+      #focusIndicator .camp-hud-card { min-height: 36px; padding-inline: 8px; }
+      .camp-customer-area { padding-top: calc(clamp(10px, 3vh, 28px) + 85px); }
+    }
+    @media (max-width: 600px) {
+      .customer-enter { position: relative; height: 100%; }
+      .customer-portrait { width: min(100%, 36vh, 100cqh); }
+      .customer-enter .order-bubble-card { position: absolute; bottom: 0; width: 100%; margin-bottom: 8px; }
+    }
+
+    .chocolate-milk_choc {
+      --choc-top: #c38556;
+      --choc-base: #98532e;
+      --choc-edge: #5e2e1a;
+      --choc-cells: 3;
+    }
+    .chocolate-dark_choc {
+      --choc-top: #69505b;
+      --choc-base: #39232b;
+      --choc-edge: #211319;
+      --choc-cells: 4;
+    }
+    .chocolate-white_choc {
+      --choc-top: #fff8e5;
+      --choc-base: #ecd49e;
+      --choc-edge: #ab8247;
+      --choc-cells: 2;
+    }
+    .chocolate-bar {
+      display: inline-block;
+      flex: none;
+      width: clamp(32px, 5.4vw, 92px);
+      height: clamp(9px, 1.2vw, 18px);
+      border: 1px solid var(--choc-edge);
+      border-radius: 4px;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 calc(100% - 2px), var(--choc-edge) 100%) 0 0 / calc(100% / var(--choc-cells)) 100%,
+        linear-gradient(var(--choc-top), var(--choc-base) 70%);
+      box-shadow: inset 0 1px 1px #ffeed978, 0 2px 0 var(--choc-edge);
+    }
+    .chocolate-tools {
+      position: absolute;
+      left: 41.6%;
+      top: 5.9%;
+      width: 28.8%;
+      height: 10.6%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5%;
+    }
+    .chocolate-tools .ing-tool {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6%;
+      border: 1px solid var(--choc-edge);
+      border-radius: 999px;
+      background: linear-gradient(var(--choc-top), var(--choc-base));
+      box-shadow: 0 2px 0 var(--choc-edge);
+      color: #fff8ea;
+      font-size: clamp(9px, 1vw, 18px);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .chocolate-tools .chocolate-white_choc { color: #4c3019; }
+    .chocolate-tools .chocolate-bar { width: 29%; height: 45%; transform: rotate(-12deg); }
+    .chocolate-tools .ing-tool:hover { filter: brightness(1.12); }
+
+    .mallow {
+      display: inline-block;
+      flex: none;
+      background: url('/assets/ch5/smores-marshmallow.webp') center / contain no-repeat;
+      transform: scaleX(-1);
+      filter: saturate(var(--mallow-saturation, 1)) brightness(var(--mallow-brightness, 1))
+        drop-shadow(0 2px 2px #25120966);
+    }
+    .mallow-raw { --mallow-saturation: .25; --mallow-brightness: 1.12; }
+    .mallow-golden { background-image: url('/assets/ch5/smores-marshmallow-golden.webp'); }
+    .mallow-burnt { background-image: url('/assets/ch5/smores-marshmallow-burnt.webp'); }
+    .roast-mallow { width: min(58%, 58px, 8vh); aspect-ratio: 234 / 256; }
+    .mallow-layer { width: clamp(34px, 5vw, 84px); height: clamp(13px, 1.6vw, 25px); }
+    .mallow-layer, .mallow.mini-filling { background-size: 100% 100%; }
+    .mini-filling { width: 24px; height: 7px; box-shadow: none; }
+  </style>
+<script src="/minigames/story-start.js"></script>
+<link rel="stylesheet" href="/minigames/paper-hud.css">
 </head>
 <body class="w-screen h-screen overflow-hidden select-none">
 
@@ -260,224 +484,65 @@
   <!-- ==================== 2. HORIZONTAL SINGLE-SCREEN COUNTER GAME ==================== -->
   <div id="gameContainer" class="hidden flex-col w-screen h-screen overflow-hidden relative">
 
-    <!-- TOP COMPACT HUD BAR -->
-    <header class="h-11 bg-[#2b1810] border-b-3 border-[#1a0d08] px-3 flex items-center justify-between text-white z-30 shrink-0">
-      <div class="flex items-center gap-2.5">
-        <div class="bg-amber-400 text-[#2b1810] px-2.5 py-0.5 rounded-lg font-black text-xs sm:text-sm flex items-center gap-1 border border-[#1a0d08]">
-          <span>🔥</span>
-          <span>小吉篝火小铺</span>
-        </div>
-
-        <div class="flex items-center gap-2 sm:gap-4 text-xs font-bold bg-black/35 px-3 py-1 rounded-lg border border-amber-500/30">
-          <div>⏱️ <span id="hudTimer" class="text-amber-300 font-black">02:00</span></div>
-          <div>⭐ <span id="hudScore" class="text-yellow-300 font-black">0</span></div>
-          <div>💵 <span id="hudTips" class="text-emerald-300 font-black">$0.00</span></div>
-          <div class="hidden sm:block">👥 已服务: <span id="hudServed" class="text-sky-300 font-black">0</span></div>
-          <div id="hudComboBadge" class="hidden px-1.5 py-0.2 bg-rose-500 rounded text-[11px] font-black">🔥 x2 COMBO</div>
-        </div>
+    <header class="camp-hud">
+      <div data-paper-hud="" class="camp-hud-card camp-hud-brand">
+        <span class="camp-hud-stamp" aria-hidden="true">吉</span>
+        <span><b>小吉篝火小铺</b><small>营地 · 篝火</small></span>
       </div>
 
-      <div class="flex items-center gap-2">
-        <div id="focusIndicator" class="hidden md:flex items-center gap-1.5 bg-sky-100 text-[#2b1810] px-2.5 py-0.5 rounded-lg text-xs font-black border border-sky-400">
-          <span>🍽️ 当前餐盘:</span>
-          <span id="focusPlateName">#1</span>
-        </div>
-        <button id="muteBtn" title="开关音效" class="papa-btn bg-amber-100 text-[#2b1810] px-2 py-0.5 text-xs font-black">🔊</button>
-        <button id="exitMemoryBtn" class="papa-btn bg-rose-500 text-white px-2.5 py-0.5 text-xs font-black">退出视角</button>
+      <div data-paper-hud="" class="camp-hud-card camp-hud-stats">
+        <div>时间 <b id="hudTimer">02:00</b></div>
+        <div>得分 <b id="hudScore">0</b></div>
+        <div>小费 <b id="hudTips">$0.00</b></div>
+        <div>已服务 <b id="hudServed">0</b></div>
+        <div id="hudComboBadge" class="hidden camp-hud-combo">连击 ×2</div>
+      </div>
+
+      <div id="focusIndicator" class="hidden">
+        <div data-paper-hud="" class="camp-hud-card">餐盘 <b id="focusPlateName">#1</b></div>
       </div>
     </header>
 
-    <!-- UPPER HALF (46% HEIGHT): SCENIC CAMPING BACKGROUND + 3 SILHOUETTE CUSTOMERS & ORDER BUBBLES -->
-    <section class="relative w-full h-[46%] overflow-hidden flex flex-col justify-end">
-      <svg viewBox="0 0 1440 420" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full pointer-events-none">
-        <defs>
-          <linearGradient id="campSky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#141838"/>
-            <stop offset="48%" stop-color="#2b2654"/>
-            <stop offset="82%" stop-color="#5a3858"/>
-            <stop offset="100%" stop-color="#9e5446"/>
-          </linearGradient>
-          <radialGradient id="tentGlow" cx="50%" cy="65%" r="55%">
-            <stop offset="0%" stop-color="#fde047" stop-opacity="0.95"/>
-            <stop offset="55%" stop-color="#f97316" stop-opacity="0.65"/>
-            <stop offset="100%" stop-color="#ea580c" stop-opacity="0"/>
-          </radialGradient>
-          <radialGradient id="moonHalo" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#fef9c3" stop-opacity="0.5"/>
-            <stop offset="100%" stop-color="#fef9c3" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-
-        <rect width="1440" height="420" fill="url(#campSky)"/>
-
-        <circle cx="1220" cy="78" r="75" fill="url(#moonHalo)"/>
-        <circle cx="1220" cy="78" r="24" fill="#fef08a"/>
-        <circle cx="1210" cy="72" r="21" fill="#1d2045"/>
-
-        <g fill="#fffbeb" opacity="0.85">
-          <circle cx="140" cy="45" r="2"/><circle cx="290" cy="72" r="1.6"/><circle cx="440" cy="35" r="2.2"/>
-          <circle cx="620" cy="58" r="1.5"/><circle cx="790" cy="32" r="2"/><circle cx="960" cy="65" r="1.8"/>
-          <circle cx="1090" cy="42" r="2.1"/><circle cx="1350" cy="95" r="1.7"/><circle cx="80" cy="110" r="1.5"/>
-        </g>
-
-        <polygon points="0,310 180,165 370,310" fill="#231f42"/>
-        <polygon points="260,310 490,140 730,310" fill="#1d1a38"/>
-        <polygon points="640,310 890,155 1140,310" fill="#252045"/>
-        <polygon points="1020,310 1260,145 1480,310" fill="#1c1936"/>
-
-        <g fill="#16212c">
-          <polygon points="30,330 75,180 120,330"/>
-          <polygon points="95,330 145,155 195,330"/>
-          <polygon points="270,330 315,195 360,330"/>
-          <polygon points="560,330 605,175 650,330"/>
-          <polygon points="840,330 885,185 930,330"/>
-          <polygon points="1130,330 1180,160 1230,330"/>
-          <polygon points="1290,330 1340,185 1390,330"/>
-        </g>
-
-        <circle cx="215" cy="275" r="95" fill="url(#tentGlow)"/>
-        <polygon points="145,320 215,215 285,320" fill="#fb923c" stroke="#2b1810" stroke-width="3"/>
-        <polygon points="188,320 215,248 242,320" fill="#fef08a"/>
-        <line x1="215" y1="215" x2="215" y2="320" stroke="#7c2d12" stroke-width="3"/>
-
-        <circle cx="1065" cy="280" r="85" fill="url(#tentGlow)"/>
-        <polygon points="1005,320 1065,228 1125,320" fill="#f59e0b" stroke="#2b1810" stroke-width="3"/>
-        <polygon points="1044,320 1065,256 1086,320" fill="#fef9c3"/>
-
-        <path d="M 0,42 Q 360,115 720,58 Q 1080,115 1440,38" fill="none" stroke="#2b1810" stroke-width="2.5"/>
-        <g fill="#fde047">
-          <circle cx="120" cy="64" r="5"/><circle cx="240" cy="82" r="5"/><circle cx="360" cy="88" r="5"/>
-          <circle cx="480" cy="82" r="5"/><circle cx="600" cy="68" r="5"/><circle cx="720" cy="58" r="5"/>
-          <circle cx="840" cy="70" r="5"/><circle cx="960" cy="84" r="5"/><circle cx="1080" cy="88" r="5"/>
-          <circle cx="1200" cy="78" r="5"/><circle cx="1320" cy="58" r="5"/>
-        </g>
-
-        <rect x="0" y="315" width="1440" height="105" fill="#1e2923"/>
-        <ellipse cx="720" cy="350" rx="680" ry="45" fill="#29382f"/>
-
-        <g fill="#fef08a" opacity="0.8">
-          <circle cx="320" cy="240" r="3"/><circle cx="510" cy="210" r="2.5"/><circle cx="760" cy="230" r="3"/>
-          <circle cx="940" cy="200" r="2.5"/><circle cx="1260" cy="245" r="3"/>
-        </g>
-      </svg>
+    <!-- Campsite, customers, and orders -->
+    <section class="camp-customer-area relative w-full flex-1 min-h-0 overflow-hidden flex flex-col justify-end">
+      <img
+        src="/assets/ch5/5.4-camp-upper.webp"
+        alt=""
+        class="absolute inset-0 w-full h-full object-cover pointer-events-none"
+        style="object-position: center 68%"
+      />
 
       <!-- 3 PERSISTENT CUSTOMER SLOTS (NO FLICKERING!) -->
-      <div id="customerSlotsRow" class="relative z-10 w-full max-w-6xl mx-auto px-3 sm:px-6 h-full grid grid-cols-2 gap-2 sm:gap-5 items-end pb-1">
+      <div id="customerSlotsRow" class="relative z-10 w-full max-w-6xl mx-auto px-3 sm:px-6 flex-1 min-h-0 grid grid-cols-2 gap-2 sm:gap-5 items-end">
         <div id="cust-slot-0" class="h-full flex items-end justify-center relative"></div>
         <div id="cust-slot-1" class="h-full flex items-end justify-center relative"></div>
               </div>
     </section>
 
-    <!-- LOWER HALF (54% HEIGHT): FOREGROUND CAMPING COUNTER -->
-    <section class="relative w-full h-[54%] flex flex-col z-20 shadow-[0_-6px_20px_rgba(0,0,0,0.45)]">
-
-      <div class="camp-counter-top flex-1 px-2 sm:px-5 py-2 grid grid-cols-12 gap-2 sm:gap-4 items-center relative">
-
-        <!-- LEFT ZONE (COLS 1-4): STONE CAMPFIRE & 3 ROASTING SKEWER SLOTS -->
-        <div class="col-span-4 h-full flex flex-col justify-between bg-[#2b1810]/25 rounded-2xl p-2 border-2 border-[#2b1810]/40 relative">
-          <div class="flex items-center justify-between px-1">
-            <span class="text-[11px] sm:text-xs font-black text-amber-100 drop-shadow">🔥 篝火烤串架 (自动烘烤)</span>
-            <span class="text-[10px] font-bold text-amber-200/90 hidden sm:inline">点击或拖拽取下</span>
-          </div>
-
-          <div id="roastSlotsContainer" class="grid grid-cols-3 gap-1.5 sm:gap-2 my-auto z-10">
-            <div id="roast-slot-0" class="h-20 sm:h-24 rounded-xl border-2 border-[#2b1810] flex flex-col items-center justify-between p-1.5 cursor-pointer transition-transform"></div>
-            <div id="roast-slot-1" class="h-20 sm:h-24 rounded-xl border-2 border-[#2b1810] flex flex-col items-center justify-between p-1.5 cursor-pointer transition-transform"></div>
-            <div id="roast-slot-2" class="h-20 sm:h-24 rounded-xl border-2 border-[#2b1810] flex flex-col items-center justify-between p-1.5 cursor-pointer transition-transform"></div>
-          </div>
-
-          <div class="relative h-12 sm:h-14 w-full flex items-end justify-center overflow-hidden rounded-xl bg-[#1c110c]/85 border-2 border-[#2b1810]">
-            <div class="absolute inset-0 bg-gradient-to-t from-orange-600/60 via-amber-500/20 to-transparent"></div>
-            <svg viewBox="0 0 220 60" class="w-48 h-12 relative z-10 pointer-events-none">
-              <rect x="45" y="42" width="130" height="10" rx="5" fill="#5c2d16" stroke="#1c0d06" stroke-width="2" transform="rotate(-6 110 47)"/>
-              <rect x="45" y="42" width="130" height="10" rx="5" fill="#743a1d" stroke="#1c0d06" stroke-width="2" transform="rotate(6 110 47)"/>
-              <path class="flame-anim" d="M65,45 Q75,12 90,45 Z" fill="#ea580c"/>
-              <path class="flame-anim" style="animation-delay:0.15s" d="M90,45 Q110,4 130,45 Z" fill="#f59e0b"/>
-              <path class="flame-anim" style="animation-delay:0.3s" d="M125,45 Q142,14 155,45 Z" fill="#ea580c"/>
-              <path class="flame-anim" style="animation-delay:0.1s" d="M98,45 Q110,18 122,45 Z" fill="#fef08a"/>
-            </svg>
-          </div>
-        </div>
-
-        <!-- CENTER ZONE (COLS 5-9): 3 S'MORES ASSEMBLY PLATES + TOPPINGS ROW -->
-        <div class="col-span-5 h-full flex flex-col justify-between bg-[#fffdf5]/15 rounded-2xl p-2 border-2 border-[#2b1810]/35">
-          <div class="flex items-center justify-between gap-1.5 bg-[#5c3317]/65 px-2 py-1.5 rounded-xl border-2 border-[#2b1810]">
-            <span class="text-[10px] sm:text-xs font-black text-amber-100 shrink-0">配料台:</span>
-            <div class="flex items-center gap-1.5 sm:gap-2 flex-1 justify-around">
-              <button data-ing="milk_choc" title="牛奶巧克力" class="ing-tool papa-btn bg-[#8a4b24] text-white px-2 py-1 text-[11px] font-black flex items-center gap-1">
-                <span>🟫</span><span>牛奶巧</span>
-              </button>
-              <button data-ing="dark_choc" title="黑巧克力" class="ing-tool papa-btn bg-[#3d1e0d] text-white px-2 py-1 text-[11px] font-black flex items-center gap-1">
-                <span>⬛</span><span>黑巧</span>
-              </button>
-              <button data-ing="white_choc" title="白巧克力" class="ing-tool papa-btn bg-[#fcf6e3] text-[#2b1810] px-2 py-1 text-[11px] font-black flex items-center gap-1">
-                <span>⬜</span><span>白巧</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- 3 Persistent Enamel Assembly Plates -->
-          <div id="platesContainer" class="grid grid-cols-3 gap-2 my-auto">
-            <div id="plate-slot-0" class="h-24 sm:h-28 rounded-2xl bg-gradient-to-b from-white to-stone-200 border-3 border-[#2b1810] shadow-[0_4px_0_#2b1810] flex flex-col items-center justify-end p-1.5 cursor-pointer relative transition-transform"></div>
-            <div id="plate-slot-1" class="h-24 sm:h-28 rounded-2xl bg-gradient-to-b from-white to-stone-200 border-3 border-[#2b1810] shadow-[0_4px_0_#2b1810] flex flex-col items-center justify-end p-1.5 cursor-pointer relative transition-transform"></div>
-            <div id="plate-slot-2" class="h-24 sm:h-28 rounded-2xl bg-gradient-to-b from-white to-stone-200 border-3 border-[#2b1810] shadow-[0_4px_0_#2b1810] flex flex-col items-center justify-end p-1.5 cursor-pointer relative transition-transform"></div>
-          </div>
-
-          <div class="text-center text-[10px] sm:text-[11px] font-bold text-amber-100/90">
-            💡 点任意餐盘即可切换目标，再点饼干/配料或拖入烤棉花糖！
-          </div>
-        </div>
-
-        <!-- RIGHT ZONE (COLS 10-12): CAMPING HOT COCOA MACHINE + TRASH BIN -->
-        <div class="col-span-3 h-full flex flex-col justify-between bg-[#2b1810]/20 rounded-2xl p-2 border-2 border-[#2b1810]/35">
-          <div class="flex-1 flex flex-col justify-between bg-gradient-to-b from-[#dc2626] to-[#991b1b] border-3 border-[#2b1810] rounded-xl p-1.5 shadow-inner">
-            <div class="flex items-center justify-between px-1 text-white">
-              <span class="text-[11px] font-black">☕ 营地热可可机</span>
-              <span class="text-[10px] bg-amber-400 text-[#2b1810] px-1.5 rounded font-black">点击冲泡</span>
-            </div>
-
-            <div id="cocoaSlotsContainer" class="grid grid-cols-2 gap-1.5 my-auto pt-1">
-              <div id="cocoa-slot-0" class="h-20 sm:h-22 rounded-xl bg-[#2b1810]/60 border-2 border-[#1a0d08] p-1.5 flex flex-col items-center justify-between cursor-pointer text-white"></div>
-              <div id="cocoa-slot-1" class="h-20 sm:h-22 rounded-xl bg-[#2b1810]/60 border-2 border-[#1a0d08] p-1.5 flex flex-col items-center justify-between cursor-pointer text-white"></div>
-            </div>
-          </div>
-
-          <button id="trashBtn" class="mt-1.5 papa-btn bg-stone-700 hover:bg-rose-700 text-white py-1.5 px-2 flex items-center justify-center gap-1.5 text-xs font-black">
-            <span>🗑️</span>
-            <span>回收桶 (清空/丢弃)</span>
-          </button>
-        </div>
-
+    <!-- LOWER HALF: THE CAMP WORKSTATION ART WITH THE GAME'S LIVE CONTROLS ALIGNED OVER IT -->
+    <section id="workstation" class="relative w-full h-[53%] shrink-0 z-20 overflow-hidden shadow-[0_-6px_20px_rgba(0,0,0,0.45)] bg-cover bg-center" style="background-image:url('/assets/ch5/smores-workstation.png')">
+      <div id="roastSlotsContainer" class="absolute grid grid-cols-3 gap-[2%]" style="left:1.5%;top:21.6%;width:29.8%;height:28.2%">
+        <div id="roast-slot-0"></div><div id="roast-slot-1"></div><div id="roast-slot-2"></div>
       </div>
 
-      <!-- LOWER CABINET SHELF (BASE INGREDIENTS TRAY) -->
-      <div class="camp-counter-front h-16 sm:h-20 px-3 sm:px-8 flex items-center justify-between gap-3 shrink-0">
-        <button id="addRawMallowBtn" class="papa-btn flex-1 max-w-xs h-12 sm:h-14 bg-gradient-to-b from-amber-100 to-amber-200 px-3 flex items-center justify-center gap-2.5">
-          <div class="flex -space-x-1">
-            <span class="w-5 h-6 bg-white border-2 border-[#2b1810] rounded-md inline-block"></span>
-            <span class="w-5 h-6 bg-white border-2 border-[#2b1810] rounded-md inline-block"></span>
-          </div>
-          <div class="text-left leading-tight">
-            <div class="text-xs sm:text-sm font-black text-[#2b1810]">+ 放上生棉花糖串</div>
-            <div class="text-[10px] font-bold text-amber-800">填入空闲篝火烤架</div>
-          </div>
-        </button>
-
-        <button id="addCrackerBtn" class="papa-btn flex-1 max-w-xs h-12 sm:h-14 bg-gradient-to-b from-[#f6cc84] to-[#dfa04b] px-3 flex items-center justify-center gap-2.5">
-          <div class="w-9 h-6 bg-[#c98232] border-2 border-[#2b1810] rounded flex items-center justify-center text-[9px] font-black text-[#4a2505]">
-            [:: ::]
-          </div>
-          <div class="text-left leading-tight">
-            <div class="text-xs sm:text-sm font-black text-[#2b1810]">+ 全麦饼干 (底/顶)</div>
-            <div class="text-[10px] font-bold text-amber-950">直接添加到当前餐盘</div>
-          </div>
-        </button>
-
-        <button id="clearPlateBtn" class="papa-btn h-12 sm:h-14 bg-amber-100 px-3 sm:px-4 flex flex-col items-center justify-center text-[#2b1810]">
-          <span class="text-xs font-black">🧼 清空当前餐盘</span>
-          <span class="text-[10px] font-bold text-stone-600">重置选中餐盘</span>
-        </button>
+      <div class="chocolate-tools">
+        <button data-ing="milk_choc" class="ing-tool chocolate-milk_choc"><span class="chocolate-bar" aria-hidden="true"></span>牛奶巧</button>
+        <button data-ing="dark_choc" class="ing-tool chocolate-dark_choc"><span class="chocolate-bar" aria-hidden="true"></span>黑巧</button>
+        <button data-ing="white_choc" class="ing-tool chocolate-white_choc"><span class="chocolate-bar" aria-hidden="true"></span>白巧</button>
       </div>
+
+      <div id="platesContainer" class="absolute grid grid-cols-3 gap-[1.2%]" style="left:33%;top:25%;width:39%;height:35.7%">
+        <div id="plate-slot-0"></div><div id="plate-slot-1"></div><div id="plate-slot-2"></div>
+      </div>
+
+      <div id="cocoaSlotsContainer" class="absolute grid grid-cols-2 gap-[3%]" style="left:74.5%;top:21.4%;width:23.5%;height:30.2%">
+        <div id="cocoa-slot-0"></div><div id="cocoa-slot-1"></div>
+      </div>
+
+      <button id="trashBtn" aria-label="Empty the trash" title="Empty the trash" class="absolute opacity-0" style="left:74.5%;top:63.7%;width:24%;height:12.1%"></button>
+      <button id="addRawMallowBtn" aria-label="Add marshmallow to a roasting rack" title="Add marshmallow" class="absolute opacity-0" style="left:4.5%;top:83.1%;width:22%;height:14.5%"></button>
+      <button id="addCrackerBtn" aria-label="Add crackers to the selected plate" title="Add crackers" class="absolute opacity-0" style="left:41%;top:83.1%;width:21%;height:14.5%"></button>
+      <button id="clearPlateBtn" aria-label="Clear the selected plate" title="Clear selected plate" class="absolute opacity-0" style="left:77%;top:83.1%;width:18%;height:14.5%"></button>
     </section>
 
   </div>
@@ -488,7 +553,7 @@
   </div>
 
   <!-- Toast Pill -->
-  <div id="toastMsg" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 bg-[#2b1810] text-amber-100 border-2 border-amber-400 px-4 py-1.5 rounded-full text-xs font-bold shadow-lg">
+  <div data-paper-hud="pill" id="toastMsg" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 bg-[#2b1810] text-amber-100 border-2 border-amber-400 px-4 py-1.5 rounded-full text-xs font-bold shadow-lg">
     提示
   </div>
 
@@ -501,7 +566,6 @@
     class SoundEngine {
       constructor() {
         this.ctx = null;
-        this.muted = false;
       }
       init() {
         if (!this.ctx) {
@@ -510,12 +574,7 @@
         }
         if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
       }
-      toggleMute() {
-        this.muted = !this.muted;
-        return this.muted;
-      }
       tone(freq, type = 'sine', dur = 0.14, vol = 0.11, delay = 0) {
-        if (this.muted) return;
         this.init();
         if (!this.ctx) return;
         const now = this.ctx.currentTime + delay;
@@ -553,10 +612,10 @@
      * MENU RECIPES & SILHOUETTE CUSTOMER TEMPLATES (NO FACES — SHADOWS ONLY!)
      * ============================================================================
      */
-    function smoreIcon(marshColor, chocColors) {
-      const chocs = chocColors.map(c => `<span class="w-6 h-1.5 border-x border-[#2b1810]" style="background:${c}"></span>`).join('');
-      const crackerHtml = '<span class="w-7 h-1.5 bg-[#c98232] border border-[#2b1810] rounded-xs"></span>';
-      return `<div class="flex flex-col items-center leading-none">${crackerHtml}${chocs}<span class="w-6 h-2 border-x border-[#2b1810]" style="background:${marshColor}"></span>${crackerHtml}</div>`;
+    function smoreIcon(doneness, chocolates) {
+      const chocs = chocolates.map(layer => `<span class="chocolate-bar chocolate-${layer} mini-filling"></span>`).join('');
+      const crackerHtml = '<span class="mini-graham-cracker"></span>';
+      return `<div class="flex flex-col items-center leading-none">${crackerHtml}${chocs}<span class="mallow mallow-${doneness} mini-filling"></span>${crackerHtml}</div>`;
     }
 
     const MENU_ITEMS = {
@@ -565,14 +624,14 @@
         name: '浅黄烤棉花糖串',
         type: 'stick',
         doneness: 'light',
-        iconHtml: `<div class="flex items-center gap-1"><span class="w-5 h-4 rounded bg-[#f5cf6b] border-2 border-[#2b1810] inline-block"></span><span class="text-[10px] font-black text-amber-800">浅黄串</span></div>`
+        iconHtml: `<div class="flex items-center gap-1"><span class="mallow mallow-light w-5 h-4"></span><span class="text-[10px] font-black text-amber-800">浅黄串</span></div>`
       },
       stick_golden: {
         id: 'stick_golden',
         name: '金黄烤棉花糖串',
         type: 'stick',
         doneness: 'golden',
-        iconHtml: `<div class="flex items-center gap-1"><span class="w-5 h-4 rounded bg-[#d47e24] border-2 border-[#2b1810] inline-block"></span><span class="text-[10px] font-black text-orange-900">金黄串</span></div>`
+        iconHtml: `<div class="flex items-center gap-1"><span class="mallow mallow-golden w-5 h-4"></span><span class="text-[10px] font-black text-orange-900">金黄串</span></div>`
       },
       smore_milk: {
         id: 'smore_milk',
@@ -580,7 +639,7 @@
         type: 'smore',
         doneness: 'golden',
         reqs: ['cracker', 'marshmallow', 'milk_choc', 'cracker'],
-        iconHtml: smoreIcon('#d47e24', ['#8a4b24'])
+        iconHtml: smoreIcon('golden', ['milk_choc'])
       },
       smore_dark: {
         id: 'smore_dark',
@@ -588,7 +647,7 @@
         type: 'smore',
         doneness: 'golden',
         reqs: ['cracker', 'marshmallow', 'dark_choc', 'cracker'],
-        iconHtml: smoreIcon('#d47e24', ['#3d1e0d'])
+        iconHtml: smoreIcon('golden', ['dark_choc'])
       },
       smore_white: {
         id: 'smore_white',
@@ -596,7 +655,7 @@
         type: 'smore',
         doneness: 'light',
         reqs: ['cracker', 'marshmallow', 'white_choc', 'cracker'],
-        iconHtml: smoreIcon('#f5cf6b', ['#fcf6e3'])
+        iconHtml: smoreIcon('light', ['white_choc'])
       },
       smore_nochoc: {
         id: 'smore_nochoc',
@@ -604,7 +663,7 @@
         type: 'smore',
         doneness: 'light',
         reqs: ['cracker', 'marshmallow', 'cracker'],
-        iconHtml: smoreIcon('#f5cf6b', [])
+        iconHtml: smoreIcon('light', [])
       },
       smore_duo: {
         id: 'smore_duo',
@@ -612,7 +671,7 @@
         type: 'smore',
         doneness: 'light',
         reqs: ['cracker', 'marshmallow', 'dark_choc', 'white_choc', 'cracker'],
-        iconHtml: smoreIcon('#f5cf6b', ['#fcf6e3', '#3d1e0d'])
+        iconHtml: smoreIcon('light', ['white_choc', 'dark_choc'])
       },
       hot_cocoa: {
         id: 'hot_cocoa',
@@ -622,47 +681,8 @@
       }
     };
 
-    const SILHOUETTE_STYLES = [
-      {
-        svg: `
-          <svg viewBox="0 0 140 165" class="w-full h-full overflow-visible drop-shadow-[0_6px_10px_rgba(0,0,0,0.65)]">
-            <rect x="24" y="88" width="24" height="58" rx="10" fill="#121020" stroke="#fb923c" stroke-width="2"/>
-            <path d="M22,165 C25,112 115,112 118,165 Z" fill="#181529" stroke="#fb923c" stroke-width="2.5"/>
-            <path d="M48,112 Q70,124 92,112 L96,126 Q70,136 44,126 Z" fill="#231d3b" stroke="#fdba74" stroke-width="1.8"/>
-            <circle cx="70" cy="76" r="31" fill="#181529" stroke="#fb923c" stroke-width="2.5"/>
-            <path d="M39,68 C39,36 101,36 101,68 Z" fill="#231d3b" stroke="#fdba74" stroke-width="2"/>
-            <circle cx="70" cy="34" r="8" fill="#181529" stroke="#fdba74" stroke-width="2"/>
-          </svg>`
-      },
-      {
-        svg: `
-          <svg viewBox="0 0 140 165" class="w-full h-full overflow-visible drop-shadow-[0_6px_10px_rgba(0,0,0,0.65)]">
-            <circle cx="34" cy="76" r="14" fill="#161326" stroke="#facc15" stroke-width="2"/>
-            <circle cx="106" cy="76" r="14" fill="#161326" stroke="#facc15" stroke-width="2"/>
-            <path d="M26,165 C30,114 110,114 114,165 Z" fill="#1b162e" stroke="#facc15" stroke-width="2.5"/>
-            <ellipse cx="70" cy="112" rx="26" ry="9" fill="#262040" stroke="#fde047" stroke-width="1.8"/>
-            <circle cx="70" cy="74" r="30" fill="#1b162e" stroke="#facc15" stroke-width="2.5"/>
-            <path d="M40,70 C42,38 98,38 100,70 C88,58 52,58 40,70 Z" fill="#131021"/>
-          </svg>`
-      },
-      {
-        svg: `
-          <svg viewBox="0 0 140 165" class="w-full h-full overflow-visible drop-shadow-[0_6px_10px_rgba(0,0,0,0.65)]">
-            <path d="M20,165 C24,110 116,110 120,165 Z" fill="#16182c" stroke="#7dd3fc" stroke-width="2.5"/>
-            <circle cx="70" cy="80" r="29" fill="#16182c" stroke="#7dd3fc" stroke-width="2.2"/>
-            <ellipse cx="70" cy="58" rx="48" ry="10" fill="#202440" stroke="#bae6fd" stroke-width="2"/>
-            <path d="M46,58 L52,32 Q70,26 88,32 L94,58 Z" fill="#16182c" stroke="#bae6fd" stroke-width="2"/>
-          </svg>`
-      },
-      {
-        svg: `
-          <svg viewBox="0 0 140 165" class="w-full h-full overflow-visible drop-shadow-[0_6px_10px_rgba(0,0,0,0.65)]">
-            <circle cx="70" cy="34" r="15" fill="#1e152b" stroke="#f9a8d4" stroke-width="2.2"/>
-            <path d="M24,165 C28,114 112,114 116,165 Z" fill="#1e152b" stroke="#f9a8d4" stroke-width="2.5"/>
-            <circle cx="70" cy="75" r="30" fill="#1e152b" stroke="#f9a8d4" stroke-width="2.5"/>
-          </svg>`
-      }
-    ];
+    const CUSTOMER_PORTRAIT_COUNT = 3;
+    let nextCustomerPortraitIndex = 0;
 
     /**
      * ============================================================================
@@ -933,7 +953,8 @@
      * ============================================================================
      */
     function spawnCustomerInSlot(slotIdx) {
-      const style = SILHOUETTE_STYLES[Math.floor(Math.random() * SILHOUETTE_STYLES.length)];
+      const style = { imageIndex: nextCustomerPortraitIndex };
+      nextCustomerPortraitIndex = (nextCustomerPortraitIndex + 1) % CUSTOMER_PORTRAIT_COUNT;
       const itemKeys = Object.keys(MENU_ITEMS);
       const count = Math.random() < 0.35 ? 1 : (Math.random() < 0.75 ? 2 : 3);
       const items = [];
@@ -1014,12 +1035,12 @@
           }).join('');
 
           slotEl.innerHTML = `
-            <div data-drop-cust="${i}" class="customer-enter flex items-end justify-center gap-1.5 sm:gap-2.5 w-full max-w-[460px] cursor-pointer group">
-              <div class="w-16 h-20 sm:w-28 sm:h-32 shrink-0 silhouette-idle pointer-events-none">
-                ${cust.style.svg}
+            <div data-drop-cust="${i}" class="customer-enter flex items-end justify-center gap-1.5 sm:gap-2.5 w-full cursor-pointer group">
+              <div class="customer-portrait silhouette-idle pointer-events-none">
+                <div role="img" aria-label="Camp customer" class="w-full h-full bg-no-repeat drop-shadow-[0_6px_10px_rgba(0,0,0,0.5)]" style="background-image:url('/assets/ch5/smores-customers.png');background-size:300% 100%;background-position:${cust.style.imageIndex * 50}% center"></div>
               </div>
 
-              <div class="order-bubble-card mb-3 p-1.5 sm:p-2 flex gap-1.5 items-stretch min-w-[170px] sm:min-w-[220px]">
+              <div data-paper-hud="" class="order-bubble-card mb-3 p-1.5 sm:p-2 flex gap-1.5 items-stretch">
                 <div class="flex-1 flex flex-col gap-1 justify-center">
                   ${itemsHtml}
                 </div>
@@ -1058,12 +1079,10 @@
           const sig = `empty-${isHeld ? 1 : 0}`;
           if (force || state.roastSignatures[idx] !== sig) {
             state.roastSignatures[idx] = sig;
-            slotEl.className = 'h-20 sm:h-24 rounded-xl border-2 border-dashed border-amber-200/45 bg-black/25 hover:bg-black/35 text-amber-200/70 flex flex-col items-center justify-between p-1.5 cursor-pointer transition-transform';
-            slotEl.innerHTML = `
-              <span class="text-[10px] font-bold">烤架 #${idx + 1}</span>
-              <span class="text-lg opacity-65">+</span>
-              <span class="text-[9px]">点击放串</span>
-            `;
+            // Empty rack labels and borders are already printed on the workstation art.
+            slotEl.className = 'cursor-pointer';
+            slotEl.setAttribute('aria-label', `Roasting rack ${idx + 1}, empty`);
+            slotEl.innerHTML = '';
             slotEl.onclick = () => {
               if (suppressNextClick) return;
               placeRawMarshmallowInSlot(idx);
@@ -1089,7 +1108,7 @@
             <span id="roast-badge-${idx}" class="px-1.5 py-0.2 rounded text-[10px] font-black ${badgeBg}">${getDonenessLabel(cat)}</span>
             <div class="relative w-full flex items-center justify-center my-0.5 pointer-events-none">
               <div class="w-full h-1.5 bg-[#b0703c] border border-[#2b1810] rounded-full"></div>
-              <div id="roast-mallow-${idx}" class="absolute w-8 h-6 sm:w-9 sm:h-7 rounded-lg border-2 border-[#2b1810] shadow-inner" style="background:${mColor}"></div>
+              <div class="absolute mallow mallow-${cat} roast-mallow"></div>
             </div>
             <div class="w-full h-1.5 bg-black/50 rounded-full overflow-hidden border border-white/20 pointer-events-none">
               <div id="roast-bar-${idx}" class="h-full" style="width:${Math.min(100, slot.roast)}%; background:${mColor}"></div>
@@ -1114,13 +1133,10 @@
           };
         }
 
-        // Smooth per-frame progress bar & color update without flickering
+        // Keep the progress bar current between doneness changes.
         const bar = document.getElementById(`roast-bar-${idx}`);
-        const mallow = document.getElementById(`roast-mallow-${idx}`);
-        if (bar && mallow) {
+        if (bar) {
           bar.style.width = `${Math.min(100, slot.roast)}%`;
-          bar.style.background = mColor;
-          mallow.style.background = mColor;
         }
       });
     }
@@ -1134,39 +1150,26 @@
         if (force || state.plateSignatures[idx] !== sig) {
           state.plateSignatures[idx] = sig;
           slotEl.setAttribute('data-drop-plate', idx);
-          slotEl.className = `h-24 sm:h-28 rounded-2xl bg-gradient-to-b from-white to-stone-200 border-3 border-[#2b1810] shadow-[0_4px_0_#2b1810] flex flex-col items-center justify-end p-1.5 cursor-pointer relative transition-transform ${
-            isActive ? 'active-plate-ring' : 'hover:-translate-y-0.5'
+          slotEl.className = `workstation-plate flex flex-col items-center justify-end cursor-pointer relative transition-transform ${
+            isActive ? 'active-plate-glow' : ''
           }`;
 
           const layersHtml = plate.layers.map((layer) => {
             if (layer === 'cracker') {
-              return `<div class="w-16 sm:w-20 h-2.5 bg-[#d89643] border-2 border-[#2b1810] rounded-xs -mb-0.5"></div>`;
+              return '<div class="graham-cracker" aria-hidden="true"></div>';
             }
             if (layer === 'marshmallow') {
-              const c = plate.mallowDoneness === 'light' ? '#f5cf6b' : (plate.mallowDoneness === 'golden' ? '#d47e24' : '#261a15');
-              return `<div class="w-14 sm:w-16 h-4 border-2 border-[#2b1810] rounded-md -mb-0.5" style="background:${c}"></div>`;
+              return `<div class="mallow mallow-${plate.mallowDoneness} mallow-layer -mb-0.5"></div>`;
             }
-            if (layer === 'milk_choc') {
-              return `<div class="w-14 sm:w-16 h-2 bg-[#8a4b24] border-x-2 border-[#2b1810] -mb-0.5"></div>`;
-            }
-            if (layer === 'dark_choc') {
-              return `<div class="w-14 sm:w-16 h-2 bg-[#3d1e0d] border-x-2 border-[#2b1810] -mb-0.5"></div>`;
-            }
-            if (layer === 'white_choc') {
-              return `<div class="w-14 sm:w-16 h-2 bg-[#fcf6e3] border-x-2 border-[#2b1810] -mb-0.5"></div>`;
+            if (layer === 'milk_choc' || layer === 'dark_choc' || layer === 'white_choc') {
+              return `<div class="chocolate-bar chocolate-${layer} -mb-0.5"></div>`;
             }
             return '';
           }).join('');
 
-          slotEl.innerHTML = `
-            <span class="absolute top-1 left-1.5 text-[10px] font-black ${isActive ? 'text-sky-700' : 'text-stone-400'}">
-              ${isActive ? `★ 餐盘 #${idx + 1}` : `#${idx + 1}`}
-            </span>
-            <div class="flex flex-col-reverse items-center justify-start w-full mb-1 pointer-events-none">
-              ${layersHtml || '<span class="text-[10px] font-bold text-stone-400 mb-3">点击选中</span>'}
-            </div>
-            <div class="w-18 sm:w-22 h-1.5 bg-stone-300 rounded-full border border-stone-400 pointer-events-none"></div>
-          `;
+          slotEl.innerHTML = `${layersHtml
+            ? `<div class="plate-layer-stack flex flex-col-reverse items-center justify-start w-full mb-1 pointer-events-none">${layersHtml}</div>`
+            : ''}`;
 
           // Clicking a plate ALWAYS focuses it immediately (never requires unclicking anything!)
           slotEl.onclick = (e) => {
@@ -1198,36 +1201,28 @@
 
         if (force || state.cocoaSignatures[idx] !== sig) {
           state.cocoaSignatures[idx] = sig;
-          slotEl.className = `h-20 sm:h-22 rounded-xl bg-[#2b1810]/60 border-2 border-[#1a0d08] p-1.5 flex flex-col items-center justify-between cursor-pointer text-white ${isHeld ? 'selected-ring' : 'hover:bg-[#2b1810]/80'}`;
+          slotEl.className = `workstation-cocoa-slot flex flex-col items-center justify-between cursor-pointer ${isHeld ? 'selected-ring' : ''}`;
 
           if (slot.status === 'empty') {
-            slotEl.innerHTML = `
-              <span class="text-[9px] text-amber-200 font-bold">杯位 ${idx + 1}</span>
-              <span class="text-xl opacity-50">☕</span>
-              <span class="text-[9px] bg-amber-500/30 px-1.5 rounded">点击接杯</span>
-            `;
+            slotEl.innerHTML = '<span class="cocoa-action-label">点击接杯</span>';
             slotEl.onpointerdown = null;
           } else if (slot.status === 'brewing') {
             slotEl.innerHTML = `
-              <span class="text-[9px] text-amber-300 font-black animate-pulse">冲泡中...</span>
-              <span class="text-xl">☕</span>
-              <div class="w-full h-1.5 bg-black/50 rounded-full overflow-hidden">
+              <span class="absolute top-[4%] left-1/2 -translate-x-1/2 rounded-full bg-[#4c2514]/90 px-2 py-1 text-[10px] font-black text-amber-100 animate-pulse">冲泡中…</span>
+              <div class="absolute top-[23%] left-[18%] w-[64%] h-2 bg-black/60 rounded-full overflow-hidden">
                 <div id="cocoa-bar-${idx}" class="h-full bg-amber-400" style="width:${slot.progress}%"></div>
               </div>
+              <span class="cocoa-action-label">冲泡中…</span>
             `;
             slotEl.onpointerdown = null;
           } else {
-            slotEl.innerHTML = `
-              <span class="text-[9px] bg-emerald-500 text-white px-1.5 rounded font-black">可可好了!</span>
-              <span class="text-2xl">☕</span>
-              <span class="text-[9px] text-emerald-200 font-bold">点击/拖拽递出</span>
-            `;
+            slotEl.innerHTML = `<span class="absolute top-[4%] left-1/2 -translate-x-1/2 rounded-full bg-emerald-700/90 px-2 py-1 text-[10px] text-white font-black">好了!</span><span class="cocoa-action-label">${isHeld ? '已接杯' : '点击接杯'}</span>`;
             slotEl.onpointerdown = (e) => {
               if (e.button !== 0) return;
               beginPointerDrag(e, {
                 source: 'cocoa',
                 index: idx,
-                label: '☕ 营地暖心热可可'
+                label: 'Hot cocoa'
               });
             };
           }
@@ -1691,13 +1686,9 @@
           if (prevCat !== nextCat) {
             renderRoastSlots(true);
           } else {
-            const mColor = getMarshmallowColor(slot.roast);
             const bar = document.getElementById(`roast-bar-${idx}`);
-            const mallow = document.getElementById(`roast-mallow-${idx}`);
-            if (bar && mallow) {
+            if (bar) {
               bar.style.width = `${Math.min(100, slot.roast)}%`;
-              bar.style.background = mColor;
-              mallow.style.background = mColor;
             }
           }
         });
@@ -1736,7 +1727,7 @@
       const comboBadge = document.getElementById('hudComboBadge');
       if (state.combo >= 2) {
         comboBadge.classList.remove('hidden');
-        comboBadge.textContent = `🔥 x${state.combo} COMBO`;
+        comboBadge.textContent = `连击 ×${state.combo}`;
       } else {
         comboBadge.classList.add('hidden');
       }
@@ -1752,9 +1743,11 @@
       sfx.playMemoryShift();
 
       const narrativeEl = document.getElementById('narrativeScene');
-      narrativeEl.classList.add('scene-zoom-enter');
+      const embeddedHost = window.parent !== window;
+      if (embeddedHost) narrativeEl.classList.add('hidden');
+      else narrativeEl.classList.add('scene-zoom-enter');
 
-      setTimeout(() => {
+      function beginRound() {
         state.inMemory = true;
         state.timeLeft = 120;
         state.score = 0;
@@ -1795,31 +1788,36 @@
         renderRoastSlots(true);
         renderPlates(true);
         renderCocoaSlots(true);
-      }, 900);
+      }
+      if (embeddedHost) beginRound();
+      else setTimeout(beginRound, 900);
     }
 
     function exitXiaoJiMemory() {
       sfx.playMemoryShift();
       state.inMemory = false;
 
-      const gameEl = document.getElementById('gameContainer');
-      gameEl.classList.add('hidden');
-      gameEl.classList.remove('flex');
+      if (window.parent === window) {
+        const gameEl = document.getElementById('gameContainer');
+        gameEl.classList.add('hidden');
+        gameEl.classList.remove('flex');
+      }
 
       const narrativeEl = document.getElementById('narrativeScene');
+      narrativeEl.classList.add('hidden');
       document.getElementById('introContent').classList.add('hidden');
-      document.getElementById('outroContent').classList.remove('hidden');
+      document.getElementById('outroContent').classList.add('hidden');
 
-      document.getElementById('outroServed').textContent = state.servedCount;
-      document.getElementById('outroScore').textContent = state.score;
-      document.getElementById('outroTips').textContent = `$${state.tips.toFixed(2)}`;
-
-      narrativeEl.classList.remove('hidden');
-      narrativeEl.classList.add('scene-zoom-exit');
-      initNarrativeScene();
-      requestAnimationFrame(drawNarrativeFrame);
-
-      setTimeout(() => narrativeEl.classList.remove('scene-zoom-exit'), 1050);
+      // 结束交给外层统一卡片
+      try {
+        parent.postMessage({
+          source: 'oubujidao-minigame',
+          type: 'smores-done',
+          served: state.servedCount,
+          score: state.score,
+          tips: Number(state.tips.toFixed(2))
+        }, '*');
+      } catch (e) {}
     }
 
     /**
@@ -1833,13 +1831,14 @@
       requestAnimationFrame(gameTick);
 
       document.getElementById('enterMemoryBtn').addEventListener('click', enterXiaoJiMemory);
-      document.getElementById('exitMemoryBtn').addEventListener('click', exitXiaoJiMemory);
+      if (waitForStoryStart(enterXiaoJiMemory)) {
+        const preview = document.getElementById('gameContainer');
+        preview.classList.remove('hidden');
+        preview.classList.add('flex');
+      } else {
+        enterXiaoJiMemory();
+      }
       document.getElementById('replayBtn').addEventListener('click', enterXiaoJiMemory);
-
-      document.getElementById('muteBtn').addEventListener('click', (e) => {
-        const muted = sfx.toggleMute();
-        e.currentTarget.textContent = muted ? '🔇' : '🔊';
-      });
 
       document.getElementById('addRawMallowBtn').addEventListener('click', addRawMarshmallowToFirstFreeSlot);
       document.getElementById('addCrackerBtn').addEventListener('click', () => addIngredientToActivePlate('cracker'));
@@ -1931,7 +1930,7 @@
     else wasVisible = false;
   }
 
-  setInterval(check, 120);
+  /* 结算已交给外层统一卡片，不再注入按钮 */
   new MutationObserver(check).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class', 'style'] });
 })();
 </script>

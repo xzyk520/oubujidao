@@ -6,26 +6,33 @@ import { useEffect, useRef, useState } from 'react'
 
 const FADE_IN = 420
 const FADE_OUT = 700
+const HOUSE_ZOOM_MS = 900
 
 export function VideoScene({
   src,
   text,
   endHold = 0,
+  rate = 1,
   onDone,
 }: {
   src: string
   text?: string
   /** 播完之后压一张红牌、把大字再顶几秒（3.10「凭什么」） */
   endHold?: number
+  /** 播放倍速（水晶收集那段用 0.8 放慢） */
+  rate?: number
   onDone: () => void
 }) {
   const ref = useRef<HTMLVideoElement>(null)
   const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [fadeOut, setFadeOut] = useState(false)
   const [showText, setShowText] = useState(false)
   const [holdCard, setHoldCard] = useState(false)
   const [needTap, setNeedTap] = useState(false)
   const [ready, setReady] = useState(false)
+  const [zooming, setZooming] = useState(false)
+  const zoomToHouse = src === '/assets/video/0.1-transition.mp4'
   const doneRef = useRef(false)
   /** 这一步里排的所有定时器：卸载时全清掉，别让迟到的回调把剧情推走 */
   const timers = useRef<number[]>([])
@@ -45,6 +52,12 @@ export function VideoScene({
   /** 视频播完（或快播完）：要么进红牌，要么直接收尾 */
   const enterEnding = () => {
     if (doneRef.current) return
+    if (zoomToHouse) {
+      doneRef.current = true
+      setZooming(true)
+      later(onDone, HOUSE_ZOOM_MS)
+      return
+    }
     if (endHold > 0) {
       if (holdCard) return
       setHoldCard(true)
@@ -58,16 +71,26 @@ export function VideoScene({
   useEffect(() => {
     const v = ref.current
     if (!v) return
+    let active = true
     v.volume = 1
     v.muted = false
+    v.playbackRate = rate
     // 浏览器可能拦截「带声音的自动播放」，被拦了就静音播，并提示点一下开声
-    v.play().catch(() => {
+    v.play().catch((error) => {
+      if (!active) return
+      if (error.name !== 'NotAllowedError') {
+        setFailed(true)
+        return
+      }
       v.muted = true
       setNeedTap(true)
-      v.play().catch(() => setFailed(true))
+      v.play().catch(() => { if (active) setFailed(true) })
     })
     const onMeta = () => {
-      const d = v.duration || 4
+      v.playbackRate = rate
+      // 时间轴按倍速换算：0.8 倍速时实际播放时长 = duration / 0.8
+      const d = (v.duration || 4) / rate
+      if (zoomToHouse) return
       // 有 endHold 的时候，大字只在结尾的红牌上出现，不再抢在视频中段
       if (text && endHold <= 0) {
         const at = Math.max(1.2, d * 0.42)
@@ -94,21 +117,39 @@ export function VideoScene({
     v.addEventListener('loadedmetadata', onMeta)
     if (v.duration) onMeta()
     return () => {
+      active = false
       v.removeEventListener('loadedmetadata', onMeta)
       timers.current.forEach((id) => window.clearTimeout(id))
       timers.current = []
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [attempt])
 
   // 兜底：万一 onEnded 没触发，按视频时长自己收尾（时长未知时按 22 秒）
   useEffect(() => {
     const v = ref.current
     if (!v) return
+    // 开场按实际进度判断卡顿，避免把加载和缓冲时间算进片长。
+    if (zoomToHouse) {
+      let lastTime = v.currentTime
+      let timeout = window.setTimeout(() => setFailed(true), 10000)
+      const progress = () => {
+        if (v.currentTime <= lastTime) return
+        lastTime = v.currentTime
+        window.clearTimeout(timeout)
+        timeout = window.setTimeout(() => setFailed(true), 10000)
+      }
+      v.addEventListener('timeupdate', progress)
+      if (v.error) setFailed(true)
+      return () => {
+        window.clearTimeout(timeout)
+        v.removeEventListener('timeupdate', progress)
+      }
+    }
     let timer = window.setTimeout(finish, 22000)
     const rearm = () => {
       window.clearTimeout(timer)
-      timer = window.setTimeout(finish, (v.duration || 22) * 1000 + 2500)
+      timer = window.setTimeout(finish, ((v.duration || 22) / rate) * 1000 + 2500)
     }
     if (v.duration) rearm()
     v.addEventListener('loadedmetadata', rearm)
@@ -117,10 +158,18 @@ export function VideoScene({
       v.removeEventListener('loadedmetadata', rearm)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [attempt])
 
   useEffect(() => {
-    if (failed) finish()
+    if (!failed || doneRef.current) return
+    if (zoomToHouse && attempt === 0) {
+      setReady(false)
+      setNeedTap(false)
+      setFailed(false)
+      setAttempt(1)
+      return
+    }
+    finish()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [failed])
 
@@ -143,8 +192,9 @@ export function VideoScene({
       }}
     >
       <video
+        key={attempt}
         ref={ref}
-        className="cutscene__video"
+        className={`cutscene__video${zooming ? ' cutscene__video--house' : ''}`}
         style={{ opacity: ready ? 1 : 0 }}
         src={src}
         autoPlay
@@ -155,7 +205,7 @@ export function VideoScene({
         onPlaying={() => setReady(true)}
         onTimeUpdate={(e) => {
           const v = e.currentTarget
-          if (!doneRef.current && !holdCard && v.duration && v.currentTime > v.duration - 0.8) {
+          if (!zoomToHouse && !doneRef.current && !holdCard && v.duration && v.currentTime > v.duration - 0.8) {
             if (endHold > 0) enterEnding()
             else setFadeOut(true)
           }

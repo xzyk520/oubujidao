@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>尾声</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; overflow: hidden; background: #0e1013; color: #fff7e8; font-family: system-ui, sans-serif }
+  canvas { display: block; width: 100vw; height: 100dvh }
+  header { position: fixed; top: 1rem; left: 1rem; display: flex; align-items: center; gap: 1rem; pointer-events: none }
+  h1 { font: 600 clamp(17px, 3vw, 26px) Georgia, 'Noto Serif SC', serif; margin: 0; letter-spacing: .08em }
+  output, .hint { background: #141718d9; border: 1px solid #ffffff40; border-radius: 24px; padding: .5rem .85rem; font-size: 13px }
+  output { color: #caffd0; font-variant-numeric: tabular-nums }
+  .hint { position: fixed; margin: 0; bottom: 1rem; left: 50%; transform: translateX(-50%); text-align: center; width: max-content; max-width: 94vw; pointer-events: none }
+  .touch { display: none; position: fixed; bottom: .65rem; left: .65rem; right: .65rem; justify-content: space-between; pointer-events: none }
+  button { cursor: pointer; color: inherit; background: #22372cf2; border: 1px solid #c4f7d080; border-radius: 12px; padding: .7rem 1.1rem; font: inherit }
+  button:focus-visible { outline: 2px solid #cbffb8; outline-offset: 3px }
+  .touch button { pointer-events: auto; touch-action: none; min-width: 44px; padding: .5rem .65rem }
+  .touch button:active { background: #417a53 }
+  #ending { position: fixed; inset: 0; display: grid; place-items: center; padding: 1rem; background: radial-gradient(ellipse at center, #101818, #050707 65%) }
+  #ending[hidden] { display: none }
+  #ending section { text-align: center; color: #f2f8f5 }
+  #ending h2 { font: 600 clamp(72px, 22vmin, 160px) Georgia, 'Noto Serif SC', serif; letter-spacing: .14em; text-indent: .14em; margin: .18em 0 }
+  #ending p { letter-spacing: .28em; color: #b6a382; margin: clamp(12px, 4vh, 40px) 0 }
+  #ending .closing-note { color: #789b90 }
+  #ending .closing-thanks { color: #9da7a4; letter-spacing: .1em }
+  #ending hr { border: 0; height: 1px; width: 65%; background: linear-gradient(90deg, transparent, #a58b63, transparent); margin: 2rem auto }
+  #ending button { border-radius: 999px; color: #aad6c7; background: #0b1111; border-color: #779b8f }
+  @media (pointer: coarse) {
+    .touch { display: flex }
+    .hint { bottom: 3.5rem; font-size: 11px }
+  }
+  @media (max-width: 620px) { header { inset: .65rem auto auto .65rem; gap: .45rem } }
+  @media (prefers-reduced-motion: no-preference) { #ending:not([hidden]) section { animation: arrive 1s ease-out both } }
+  @keyframes arrive { from { opacity: 0 } }
+</style>
+<canvas id="world" aria-label="跳过心跳的尖峰，找回十六段回忆"></canvas>
+<header><output id="count" aria-live="polite">0/16</output></header>
+<p class="hint" id="hint">A / D 或 ← / → 移动 · W / ↑ / 空格跳跃 · 落在照片上，颜色就会慢慢晕开</p>
+<div class="touch" id="touch">
+  <div><button data-key="ArrowLeft" aria-label="向左">←</button> <button data-key="ArrowRight" aria-label="向右">→</button></div>
+  <div><button data-key="Space">跳跃</button></div>
+</div>
+<div id="ending" hidden>
+  <section role="dialog" aria-modal="true" aria-labelledby="ending-title">
+    <p class="closing-note">六颗水晶 · 已集齐</p>
+    <p>第六关</p>
+    <h2 id="ending-title">平静</h2>
+    <p>CALM</p>
+    <hr>
+    <p class="closing-thanks">全剧终 · 感谢你陪他走完这一程</p>
+    <button id="continue" type="button">返回标题</button>
+  </section>
+</div>
+<script type="module" src="./epilogue.js"></script>
+</html>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { voiceFor } from '../voice'
+import { MiniResult } from './MiniResult'
 
 /* 2.3 纸船：外部 HTML 小游戏 + 剧情台词插入。
    剧本里「我的跑得比较快！」以后有四句台词，原本是点击推进的分镜；
@@ -25,10 +26,15 @@ const OPEN_DELAY = 500
 
 const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms))
 
-export function BoatGame({ onDone, voiceOn }: { onDone: (user?: boolean) => void; voiceOn: boolean }) {
+export function BoatGame({ onDone, onRestart, voiceOn }: {
+  onDone: (user?: boolean) => void
+  onRestart: () => void
+  voiceOn: boolean
+}) {
   const frameRef = useRef<HTMLIFrameElement | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const [sub, setSub] = useState<Line | null>(null)
+  const [result, setResult] = useState<{ score: number; hits: number } | null>(null)
   const doneRef = useRef(false)
   const openedRef = useRef(false)
   const stuckRef = useRef(false)
@@ -92,6 +98,7 @@ export function BoatGame({ onDone, voiceOn }: { onDone: (user?: boolean) => void
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
       const d = e.data
+      if (e.source !== frameRef.current?.contentWindow) return
       if (!d || typeof d !== 'object') return
       if (d.source !== 'xiaoji-paperboat') return
 
@@ -123,8 +130,9 @@ export function BoatGame({ onDone, voiceOn }: { onDone: (user?: boolean) => void
         })()
       }
 
-      // 结算卡上点了「收好纸船」
-      if (d.type === 'xiaoji-paperboat:end') finish()
+      if (d.type === 'xiaoji-paperboat:result') {
+        setResult({ score: Number(d.detail?.score) || 0, hits: Number(d.detail?.hits) || 0 })
+      }
     }
 
     window.addEventListener('message', onMsg)
@@ -134,26 +142,28 @@ export function BoatGame({ onDone, voiceOn }: { onDone: (user?: boolean) => void
 
   useEffect(
     () => () => {
+      seqRef.current += 1
       audioRef.current?.pause()
     },
     [],
   )
 
   return (
-    <div className="hm">
-      <iframe ref={frameRef} className="hm__frame" src="/minigames/boat.html" title="纸船" />
+    <div className="hm hm--boat">
+      <iframe ref={frameRef} className="hm__frame" src="/minigames/boat.html?story-preview" title="纸船"
+      />
       {sub && (
-        <div className="hm__sub" aria-live="polite">
+        <div className="hm__sub" data-paper-hud="pill" aria-live="polite">
           <b>{sub.who}</b>
           <span>{sub.text}</span>
         </div>
       )}
-      <div className="hm__bar">
-        <span>雨巷纸船 · 让纸船顺着水沟跑到终点</span>
-        <button type="button" className="btn" onClick={finish}>
-          跳过
-        </button>
-      </div>
+      {result && (
+        <MiniResult game="boat"
+          stats={[`得分 ${result.score}`, `碰撞 ${result.hits} 次`]}
+          onReplay={onRestart} onContinue={finish}
+        />
+      )}
     </div>
   )
 }

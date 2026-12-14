@@ -42,7 +42,7 @@ const AMB_SRC: Record<AmbName, string> = {
   forest: '/sfx/forest.mp3',
   balcony: '/sfx/balcony.mp3',
   guitar: '/sfx/guitar.mp3',
-  heart: '/sfx/heart-beat.wav',
+  heart: '/sfx/hospital-monitor-intro.wav',
   pulse: '/sfx/heart-beat-long.mp3',
   flatline: '/sfx/heart-flat.wav',
 }
@@ -68,7 +68,7 @@ const HIT_SRC: Record<HitName, string> = {
 
 /** 播放速率：心跳再慢一档，但保持音高（preservesPitch） */
 const AMB_RATE: Partial<Record<AmbName, number>> = {
-  heart: 0.35,
+  heart: 0.8,
   pulse: 0.5,
   flatline: 1,
 }

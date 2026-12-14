@@ -15,7 +15,7 @@ export const COLLECTIBLES: Collectible[] = [
   { id: 'sketchbook', name: '画册', desc: '边角卷了，纸上还留着两个人的笔迹。', bg: '1.2-sketchbook.jpg', x: 50, y: 48 },
   { id: 'bike', name: '自行车', desc: '车筐里塞着一个塑料袋，还没扔。', bg: '1.8-tvoff.jpg', x: 78, y: 33 },
   { id: 'boat', name: '纸船', desc: '折得很仔细，船底已经泡软了。', bg: '2.2-ward.jpg', x: 3.4, y: 77 },
-  { id: 'guitar', name: '吉他', desc: '琴弦松了，琴身上有一道浅浅的划痕。', bg: '2.5-room.jpg', x: 60, y: 60 },
+  { id: 'guitar', name: '吉他', desc: '琴弦松了，琴身上有一道浅浅的划痕。', bg: '2.7-call.jpg', x: 66, y: 57 },
   { id: 'card', name: '贺卡', desc: '「生日快乐」后面，落款只写了一个「哥」。', bg: '2.6-gift.jpg', x: 47, y: 82 },
   { id: 'badge', name: '工牌', desc: '照片是三年前拍的，那时候他还会笑。', bg: '3.2-desk.jpg', x: 69.7, y: 84 },
   { id: 'bill', name: '缴费单', desc: '一张纸，压得比什么都重。', bg: '3.3-bill.jpg', x: 62, y: 72 },

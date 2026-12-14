@@ -30,6 +30,18 @@ const SLUG: Record<string, string> = {
   小岛: 'xiaodao',
 }
 
+/** 玩家版小吉（当面说话时那张，不走情绪差分）。
+ *  前三章用早期那张，第四~六章换成平静版；改哪一章用哪张就改这张表。 */
+const XIAOJI_PLAYER_BY_ACT: Record<string, string> = {
+  prologue: 'xiaoji-player',
+  ch1: 'xiaoji-player',
+  ch2: 'xiaoji-player',
+  ch3: 'xiaoji-player',
+  ch4: 'xiaoji-player-late',
+  ch5: 'xiaoji-player-late',
+  ch6: 'xiaoji-player-late',
+}
+
 /** 小岛的形态：每收一颗水晶就多一层颜色。
  *  序章 / 第一关 = 透明本体，之后按关数依次变成 绿 → 蓝 → 红 → 彩 → 满彩 */
 const XIAODAO_BY_ACT: Record<string, string> = {
@@ -72,9 +84,12 @@ export function portraitOf(
   if (who === '小岛') return `/assets/portraits/xiaodao-${form ?? xiaodaoForm(act)}.webp`
   // 小吉分两个人：
   //   记忆 / 内心独白 → 用记忆版立绘（有表情差分，按情绪取）
-  //   其余（当面说话） → 用玩家版那张病号服
+  //   其余（当面说话） → 用玩家版那张病号服，按章节换图
   const memoryLike = tag === '记忆' || tag === '内心' || tag === '自言自语'
-  if (who === '小吉' && !memoryLike) return '/assets/portraits/xiaoji-player.webp'
+  if (who === '小吉' && !memoryLike) {
+    const file = XIAOJI_PLAYER_BY_ACT[act ?? ''] ?? 'xiaoji-player'
+    return `/assets/portraits/${file}.webp`
+  }
   const slug = SLUG[who]
   const table = MOOD_KEY[who]
   if (!slug || !table) return null

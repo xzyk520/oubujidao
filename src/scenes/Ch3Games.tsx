@@ -1,3 +1,4 @@
+import { MiniResult } from './MiniResult'
 ﻿import { useEffect, useReducer, useRef, useState } from 'react'
 import { sound } from '../audio'
 
@@ -237,7 +238,7 @@ export function Scooter({ onDone }: { onDone: () => void }) {
         </p>
       </div>
 
-      <p className="game__hint">按空格 / 点击画面，在指针走到绿区时送达</p>
+      <p className="game__hint" data-paper-hud="hint">按空格 / 点击画面，在指针走到绿区时送达</p>
       {st.done && <div className="game__done">收工</div>}
     </div>
   )
@@ -300,18 +301,12 @@ function shuffle(): number[] {
   return best
 }
 
-export function SlidePuzzle({ onDone }: { onDone: () => void }) {
+export function SlidePuzzle({ onDone, onRestart }: { onDone: () => void; onRestart: () => void }) {
   const [grid, setGrid] = useState<number[]>(shuffle)
   const [moves, setMoves] = useState(0)
   const solved = grid.every((v, i) => v === SOLVED[i])
-  const fired = useRef(false)
-
   useEffect(() => {
-    if (!solved || fired.current) return
-    fired.current = true
-    sound.play('chime')
-    window.setTimeout(onDone, 900)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (solved) sound.play('chime')
   }, [solved])
 
   const move = (i: number) => {
@@ -335,7 +330,7 @@ export function SlidePuzzle({ onDone }: { onDone: () => void }) {
       <div className="game__veil" />
 
       <div className="slide">
-        <p className="slide__title">把报告的页码顺回 1–8</p>
+        <p className="slide__title" data-paper-hud="hint">把报告的页码顺回 1–8</p>
         <div className="slide__board">
           {grid.map((v, i) => (
             <button
@@ -348,12 +343,17 @@ export function SlidePuzzle({ onDone }: { onDone: () => void }) {
             </button>
           ))}
         </div>
-        <p className="slide__moves">
+        <p className="slide__moves" data-paper-hud="hint">
           {moves} 步 · 05:5{clamp(8 - Math.floor(moves / 6), 0, 9)}
         </p>
       </div>
 
-      <p className="game__hint">点空格旁边的方块，把它推过去</p>
+      <p className="game__hint" data-paper-hud="hint">点空格旁边的方块，把它推过去</p>
+      {solved && (
+        <MiniResult game="slide" stats={['拼图完成', `一共用了 ${moves} 步`]}
+          onReplay={onRestart} onContinue={onDone}
+        />
+      )}
     </div>
   )
 }

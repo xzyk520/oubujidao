@@ -93,9 +93,8 @@ export const CHAPTER_3: Step[] = [
     choice: {
       prompt: '你要怎么回？',
       options: [
-        { label: '收到。', lines: [d('3.5-message-room.jpg', '小吉', '收到。', { tag: '消息', hit: 'typing', hitMs: 1000 })] },
         {
-          label: '我需要请一天假',
+          label: '收到',
           lines: [d('3.5-message-room.jpg', '小吉', '收到。', { tag: '消息', hit: 'typing', hitMs: 1000, mood: '麻木' })],
         },
       ],
@@ -203,6 +202,9 @@ export const CHAPTER_3: Step[] = [
     fadeMs: 1100,
   },
 
+  { bg: img('3.12-crystal.jpg'), fadeIn: 'white', fadeMs: 1000, wait: 1400 },
+  { bg: 'black', video: '/assets/video/3.12-crystal.mp4' },
+
   /* ================= 3.12 ================= */
 
   // 病房 → 水晶：走白屏，像被光晃了一下
@@ -217,11 +219,8 @@ export const CHAPTER_3: Step[] = [
     '小岛',
     '它们确实让人难受。嫉妒、悲伤、生气……但是我觉得，如果你因为怕痛，就把门全锁上……那些开心的事，就找不到进来的路了。如果你什么都不想感受，那最后，就只剩一个空壳了。',
   ),
-  d('3.12-crystal.jpg', '小吉', '……快乐？', { mood: '平静' }),
-  d('3.12-crystal.jpg', '小岛', '对呀。你再仔细想想……哪怕只有一点点。那些让你觉得，活着快乐的瞬间。我们去那儿看看。', {
-  }),
-  { bg: img('3.12-crystal.jpg'), fadeIn: 'white', fadeMs: 1000, wait: 1400 },
-  { bg: 'black', video: '/assets/video/3.12-crystal.mp4' },
+  d('3.12-crystal.jpg', '小吉', '……开心？', { mood: '平静', voiceKey: '小吉|L3开心' }),
+  d('3.12-crystal.jpg', '小岛', '对呀。你再仔细想想……哪怕只有一点点。那些让你觉得，活着快乐的瞬间。我们去那儿看看。', { xiaodao: 'anger' }),
 
   {
     bg: 'black',

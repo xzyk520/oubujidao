@@ -1,47 +1,55 @@
-import { useState } from 'react'
+import { useContext, useLayoutEffect, useRef, useState } from 'react'
 import { sound } from '../audio'
+import { minigameCards, type MinigameId } from './minigameCards'
+import { MinigameTransition } from './MinigameTransition'
 
-/* 小游戏统一的开场说明卡片（Office / Bike / 打气球 用的是同一套样式） */
-export function GameIntro({
-  kicker,
-  title,
-  lead,
-  rules,
-  foot,
-  cta,
-  onStart,
-}: {
-  kicker: string
-  title: string
-  lead: string
-  rules: Array<[string, string]>
-  foot?: string
-  cta?: string
-  onStart: () => void
-}) {
+export function GameCardLabel({ game }: { game: MinigameId }) {
+  const { number, name } = minigameCards[game]
   return (
-    <div className="ow__intro">
-      <div className="ow__card">
-        <p className="ow__card-kicker">{kicker}</p>
-        <h3 className="ow__card-title">{title}</h3>
-        <p className="ow__card-lead">{lead}</p>
-        <ul className="ow__rules">
-          {rules.map(([head, body]) => (
+    <h2 className="minigame-card-label">
+      <span className="bike2__kicker">GAME {String(number).padStart(2, '0')} · </span>
+      <span>{name}</span>
+    </h2>
+  )
+}
+
+export function GameIntro({
+  game,
+  onStart,
+  ready = true,
+  unavailable,
+}: {
+  game: MinigameId
+  onStart: () => void
+  ready?: boolean
+  unavailable?: string
+}) {
+  const { opening, steps, note, accent } = minigameCards[game]
+  const transition = useContext(MinigameTransition)
+  return (
+    <div className="bike2__intro minigame-card-overlay">
+      <div className="bike2__card">
+        <GameCardLabel game={game} />
+        <p className="bike2__lead">{opening}</p>
+        <ol className="minigame-card-rules minigame-card-steps">
+          {steps.map(([head, body]) => (
             <li key={head}>
-              <b>{head}</b> {body}
+              <b style={{ color: accent }}>{head}</b> {body}
             </li>
           ))}
-        </ul>
-        {foot && <p className="ow__card-foot">{foot}</p>}
+        </ol>
+        <p className="bike2__foot">{note}</p>
+        {unavailable && <p className="bike2__foot" role="status">{unavailable}</p>}
         <button
           type="button"
-          className="btn btn--primary ow__start"
+          className="bike2__start"
+          disabled={!ready}
           onClick={() => {
             sound.play('chime')
-            onStart()
+            transition(onStart)
           }}
         >
-          {cta ?? '开始'}
+          {unavailable ? '暂时无法开始' : ready ? '开始游戏' : '正在准备画面…'}
         </button>
       </div>
     </div>
@@ -49,37 +57,59 @@ export function GameIntro({
 }
 
 
-/* 把"先看说明再开始"包起来：开始之前不挂载真正的游戏，计时/动画都不会空跑 */
 export function MinigameGate({
-  kicker,
-  title,
-  lead,
-  rules,
-  foot,
-  cta,
+  game: gameId,
+  prewarm = false,
   children,
 }: {
-  kicker: string
-  title: string
-  lead: string
-  rules: Array<[string, string]>
-  foot?: string
-  cta?: string
+  game: MinigameId
+  prewarm?: boolean
   children: React.ReactNode
 }) {
   const [started, setStarted] = useState(false)
-  if (started) return <>{children}</>
+  const [ready, setReady] = useState(false)
+  const game = useRef<HTMLDivElement>(null)
+  const startedRef = useRef(false)
+
+  function startFrame(frame: HTMLIFrameElement) {
+    frame.contentWindow?.postMessage({ type: 'story-minigame:start' }, window.location.origin)
+    requestAnimationFrame(() => {
+      if (frame.isConnected) frame.contentWindow?.focus()
+    })
+  }
+
+  useLayoutEffect(() => {
+    if (!prewarm) return
+    function receiveReady(event: MessageEvent) {
+      if (event.origin !== window.location.origin || event.data?.type !== 'story-minigame:ready') return
+      const frame = game.current?.querySelector('iframe')
+      if (!frame || event.source !== frame.contentWindow) return
+      setReady(true)
+      if (startedRef.current) startFrame(frame)
+    }
+    window.addEventListener('message', receiveReady)
+    return () => window.removeEventListener('message', receiveReady)
+  }, [prewarm])
+
+  function start() {
+    startedRef.current = true
+    setStarted(true)
+    const frame = game.current?.querySelector('iframe')
+    if (frame) startFrame(frame)
+  }
+
   return (
-    <div className="mgate">
-      <GameIntro
-        kicker={kicker}
-        title={title}
-        lead={lead}
-        rules={rules}
-        foot={foot}
-        cta={cta}
-        onStart={() => setStarted(true)}
-      />
-    </div>
+    <>
+      {prewarm ? (
+        <div ref={game} inert={!started} className={started ? undefined : 'minigame-awaiting-start'}>
+          {children}
+        </div>
+      ) : started ? children : null}
+      {!started && (
+        <div className="mgate">
+          <GameIntro game={gameId} ready={!prewarm || ready} onStart={start} />
+        </div>
+      )}
+    </>
   )
 }

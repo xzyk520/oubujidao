@@ -17,6 +17,7 @@ const MIME = {
   '.svg': 'image/svg+xml',
   '.json': 'application/json',
   '.mp4': 'video/mp4',
+  '.mp3': 'audio/mpeg',
   '.woff2': 'font/woff2',
 }
 
@@ -46,6 +47,28 @@ function serve() {
             res.end(html)
           })
           return
+        }
+        // Support seeking for looping tracks and pre-positioned cutscenes.
+        const ext = path.extname(file)
+        if (ext === '.mp3' || ext === '.mp4') {
+          res.setHeader('Accept-Ranges', 'bytes')
+          const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '')
+          if (range && (range[1] || range[2])) {
+            const size = data.length
+            const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]))
+            const end = range[1] && range[2] ? Math.min(size - 1, Number(range[2])) : size - 1
+            if (start > end) {
+              res.writeHead(416, { 'Content-Range': `bytes */${size}` })
+              return res.end()
+            }
+            res.writeHead(206, {
+              'Content-Type': MIME[ext],
+              'Content-Range': `bytes ${start}-${end}/${size}`,
+              'Content-Length': end - start + 1,
+            })
+            return res.end(data.subarray(start, end + 1))
+          }
+          res.setHeader('Content-Length', data.length)
         }
         res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' })
         res.end(data)

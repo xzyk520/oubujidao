@@ -86,7 +86,7 @@ export const PRELOAD: string[] = Array.from(
     [...PROLOGUE, ...CHAPTER_1, ...CHAPTER_2, ...CHAPTER_3, ...CHAPTER_4, ...CHAPTER_5, ...CHAPTER_6]
       .filter((step) => step.bg !== 'black' && step.bg !== 'white' && !OUTLINE_FX.has(step.fx ?? ''))
       .map((step) => step.bg)
-      .concat(['/assets/prologue/xiaodao.png', '/assets/ch6/ep-1.jpg', '/assets/ch6/ep-2.jpg', '/assets/ch6/ep-3.jpg', '/assets/ch6/ep-4.jpg', '/assets/ch6/ep-5.jpg', '/assets/ch6/ep-6.jpg']),
+      .concat(['/assets/prologue/xiaodao.png']),
   ),
 )
 

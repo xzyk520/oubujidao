@@ -68,7 +68,7 @@ export const PROLOGUE: Step[] = [
     cam: { from: { scale: 1.14, x: 0, y: 0 }, to: { scale: 1.0, x: 0, y: 0 }, dur: 9000 },
     letterbox: true,
     amb: null,
-    fadeIn: 'white',
+    fadeIn: 'black',
     fadeMs: 1000,
     text: '你还要睡多久？',
     who: '？？？',
@@ -85,10 +85,12 @@ export const PROLOGUE: Step[] = [
   say('study.jpg', '等我做什么？', { who: '小吉' }),
   say('study.jpg', '不知道。只是觉得，这里有很多东西被你藏起来了。', { who: '小岛' }),
   say('study.jpg', '什么东西？', { who: '小吉' }),
-  say('study.jpg', '你的心情。', { who: '小岛' }),
-  say('study.jpg', '要不要一起找找看？', { who: '小岛' }),
-  say('study.jpg', '你为什么要帮我？', { who: '小吉' }),
-  say('study.jpg', '不知道。只是…不想让你一直睡下去。', { who: '小岛' }),
+  say('study.jpg', '你的情绪。', { who: '小岛' }),
+  say('study.jpg', '我的情绪？那有什么好找的。像我刚刚那样一直躺下去，什么都感受不到，挺好的。', {
+    who: '小吉',
+  }),
+  say('study.jpg', '如果你真的甘愿躺在那里，就不会出现在这里了。', { who: '小岛' }),
+  say('study.jpg', '我们去看看吧。', { who: '小岛' }),
 
   // 视角切换：从房间里，变成从窗外看进去。
   say('third.jpg', '视角一变——你站在窗外，看进这间房间。', {

@@ -1,3 +1,4 @@
+import { MiniResult } from './MiniResult'
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { sound } from '../audio'
 import { sfx } from '../sfx'
@@ -102,7 +103,7 @@ export function Fishing({ onDone }: { onDone: () => void }) {
           {st.flash > 0 ? '上钩了！' : st.flash < 0 ? '鱼跑了' : '浮标沉下去的时候按空格'}
         </p>
       </div>
-      <p className="game__hint">按空格 / 点击画面提竿</p>
+      <p className="game__hint" data-paper-hud="hint">按空格 / 点击画面提竿</p>
       {st.done && <div className="game__done">够了</div>}
     </div>
   )
@@ -223,7 +224,7 @@ export function Marshmallow({ onDone }: { onDone: () => void }) {
           按住烤
         </button>
       </div>
-      <p className="game__hint">按住空格烤，金黄就松手，烤过头会焦</p>
+      <p className="game__hint" data-paper-hud="hint">按住空格烤，金黄就松手，烤过头会焦</p>
       {st.done && <div className="game__done">都烤好了</div>}
     </div>
   )
@@ -241,7 +242,7 @@ interface Fly {
   vy: number
 }
 
-export function Firefly({ onDone }: { onDone: () => void }) {
+export function Firefly({ onDone, onRestart }: { onDone: () => void; onRestart: () => void }) {
   const [, force] = useReducer((x: number) => x + 1, 0)
   const [flies, setFlies] = useState<Fly[]>([])
   const got = useRef(0)
@@ -295,7 +296,6 @@ export function Firefly({ onDone }: { onDone: () => void }) {
     setFlies((prev) => prev.filter((f) => f.id !== id))
     if (got.current >= FLY_NEEDED) {
       fired.current = true
-      window.setTimeout(onDone, 900)
     }
   }
 
@@ -303,7 +303,7 @@ export function Firefly({ onDone }: { onDone: () => void }) {
     <div className="game" onClick={(e) => e.stopPropagation()}>
       <img className="game__bg" src="/assets/ch5/5.5-forest.jpg" alt="" draggable={false} />
       <div className="game__veil" />
-      <div className="fly__hud">
+      <div className="fly__hud" data-paper-hud="pill">
         抓到 {got.current} / {FLY_NEEDED} 只
       </div>
       {flies.map((f) => (
@@ -316,7 +316,12 @@ export function Firefly({ onDone }: { onDone: () => void }) {
           aria-label="萤火虫"
         />
       ))}
-      <p className="game__hint">点那些飘着的光点 · 抓够了就放它们回去</p>
+      <p className="game__hint" data-paper-hud="hint">点那些飘着的光点 · 抓够了就放它们回去</p>
+      {fired.current && (
+        <MiniResult game="firefly" stats={[`抓到 ${got.current} / ${FLY_NEEDED} 只萤火虫`]}
+          onReplay={onRestart} onContinue={onDone}
+        />
+      )}
     </div>
   )
 }

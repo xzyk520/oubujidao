@@ -1,3 +1,4 @@
+import { MiniResult } from './MiniResult'
 import { useEffect, useRef, useState } from 'react'
 import { sound } from '../audio'
 
@@ -29,15 +30,10 @@ const ITEMS: Item[] = [
   { id: 'tree', name: '行道树', emoji: '🌳', x: 79, y: 27 },
 ]
 
-export function WindowFind({ onDone, onRestart }: { onDone: () => void; onRestart?: () => void }) {
+export function WindowFind({ onDone, onRestart }: { onDone: () => void; onRestart: () => void }) {
   const [found, setFound] = useState<string[]>([])
   const [time, setTime] = useState(LIMIT)
   const [over, setOver] = useState(false)
-  // 结算交给统一的「游戏结束」弹窗，这里只负责通知父层
-  useEffect(() => {
-    if (over) onDone()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [over])
   const fired = useRef(false)
   const timeR = useRef(LIMIT)
 
@@ -53,7 +49,6 @@ export function WindowFind({ onDone, onRestart }: { onDone: () => void; onRestar
       if (timeR.current <= 0) {
         fired.current = true
         setOver(true)
-        window.setTimeout(onDone, 1500)
         return
       }
       raf = requestAnimationFrame(tick)
@@ -69,10 +64,7 @@ export function WindowFind({ onDone, onRestart }: { onDone: () => void; onRestar
     sound.play('chime')
     if (next.length === ITEMS.length) {
       fired.current = true
-      window.setTimeout(() => {
-        setOver(true)
-        window.setTimeout(onDone, 1400)
-      }, 600)
+      setOver(true)
     }
   }
 
@@ -80,7 +72,7 @@ export function WindowFind({ onDone, onRestart }: { onDone: () => void; onRestar
 
   return (
     <div className="wf" onClick={(e) => e.stopPropagation()}>
-      <div className="wf__hud">
+      <div className="wf__hud" data-paper-hud="hint">
         <span className={ts <= 15 ? 'is-urgent' : ''}>还剩 {ts} 秒</span>
         <span>找到 {found.length} / {ITEMS.length}</span>
       </div>
@@ -115,14 +107,19 @@ export function WindowFind({ onDone, onRestart }: { onDone: () => void; onRestar
 
       <div className="wf__list">
         {ITEMS.map((it) => (
-          <span key={it.id} className={found.includes(it.id) ? 'is-done' : ''}>
+          <span key={it.id} data-paper-hud="pill" className={found.includes(it.id) ? 'is-done' : ''}>
             {it.emoji} {it.name}
           </span>
         ))}
       </div>
 
-      <p className="wf__hint">车窗定住的那一帧里藏着 8 样东西 · 按下面的清单把它们点出来</p>
+      <p className="wf__hint" data-paper-hud="hint">车窗定住的那一帧里藏着 8 样东西 · 按下面的清单把它们点出来</p>
 
+      {over && (
+        <MiniResult game="window" stats={[`找到 ${found.length} / ${ITEMS.length} 样`, `剩余 ${ts} 秒`]}
+          onReplay={onRestart} onContinue={onDone}
+        />
+      )}
     </div>
   )
 }

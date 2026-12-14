@@ -1,0 +1,88 @@
+:root {
+  --game-paper-ink: #66543d;
+  --game-paper-muted: #79674f;
+  --game-paper-olive: #596642;
+  --game-paper-warn: #963f32;
+  --game-paper-line: rgba(111, 84, 55, 0.32);
+  --game-paper-fill: rgba(247, 237, 211, 0.84);
+}
+
+/* Use the same material on the React HUD and the embedded game HUDs. */
+:is([data-paper-hud], .hud--minigame .hud__btn) {
+  background: repeating-linear-gradient(0deg, #684e3106 0 1px, transparent 1px 5px),
+    var(--game-paper-fill) !important;
+  border: 1px solid var(--game-paper-line) !important;
+  border-radius: 14px;
+  box-shadow: 0 5px 16px #4a36211f, inset 0 1px #fffae5a6 !important;
+  color: var(--game-paper-ink) !important;
+  text-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+[data-paper-hud="pill"],
+[data-paper-hud="hint"] {
+  border-radius: 999px;
+}
+
+[data-paper-hud="hint"] { padding: 7px 12px; }
+[data-paper-hud="edge"] { border-radius: 0; }
+
+button[data-paper-hud]:is(:hover, :active, .active, .is-on, .pressed) {
+  --game-paper-fill: rgba(231, 213, 173, 0.91);
+}
+
+button[data-paper-hud]:focus-visible {
+  outline: 2px solid var(--game-paper-ink);
+  outline-offset: 2px;
+}
+
+.hud--minigame .hud__btn.is-on {
+  --game-paper-ink: var(--game-paper-olive);
+  --game-paper-line: #798666;
+}
+
+.game__hint[data-paper-hud] {
+  max-width: calc(100% - 24px);
+  text-align: center;
+}
+
+.ow__hud[data-paper-hud] :is(.is-urgent, .ow__miss),
+.wf__hud[data-paper-hud] .is-urgent {
+  color: var(--game-paper-warn);
+}
+
+.sg3__hud[data-paper-hud] .sg3__tip,
+.uno__rivals[data-paper-hud] .uno__rival {
+  color: var(--game-paper-muted);
+}
+
+.uno__rivals[data-paper-hud] .uno__rival.is-turn {
+  color: var(--game-paper-olive);
+}
+
+.wf__list [data-paper-hud].is-done {
+  --game-paper-fill: rgba(220, 226, 192, 0.88);
+  --game-paper-ink: var(--game-paper-olive);
+}
+
+.paper-hud-runner #hud .glass-panel :is(.text-cyan-300, .text-slate-200, .text-amber-300, .text-amber-400) {
+  color: var(--game-paper-ink);
+}
+
+.paper-hud-runner #hud .glass-panel .text-slate-400 {
+  color: var(--game-paper-muted);
+}
+
+.paper-hud-runner #mobile-controls { opacity: 1; }
+.paper-hud-runner #status-banner.bg-sky-500\/85 { --game-paper-ink: #405a65; }
+.paper-hud-runner #status-banner.bg-amber-500\/90 { --game-paper-ink: #81522a; }
+
+body.playing :is(.control-hint, .rainlight-pill)[data-paper-hud] :is(kbd, .hint-soft, i) {
+  color: var(--game-paper-muted);
+}
+
+#boostMeter #boostState { color: var(--game-paper-olive); }
+#boostBtn small { color: var(--game-paper-ink); }
+#hud .cast-btn[data-paper-hud] :is(i, .cast-arc) { color: var(--game-paper-muted); }
+#toastMsg[data-paper-hud] { --game-paper-line: rgba(111, 84, 55, 0.42); }

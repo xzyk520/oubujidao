@@ -40,6 +40,7 @@ export interface Step {
   /** 入场时盖一层纯色再淡出，用来做黑场/白场过渡 */
   fadeIn?: 'black' | 'white'
   fadeMs?: number
+  skipDip?: boolean
   letterbox?: boolean
   /** 特殊演出层 */
   fx?: 'waveform' | 'outlines' | 'split' | 'breakdown' | 'dim' | 'rage' | 'ending'

@@ -6,6 +6,18 @@
 <meta name="theme-color" content="#101820">
 <title>小吉速递 · 最后一单</title>
 <style>
+  @font-face{
+    font-family:"Game Sans";
+    src:url("/minigames/fonts/noto-sans-sc.woff2") format("woff2");
+    font-weight:100 900;
+    font-display:swap;
+  }
+  @font-face{
+    font-family:"Game Serif";
+    src:url("/minigames/fonts/noto-serif-sc.woff2") format("woff2");
+    font-weight:100 900;
+    font-display:swap;
+  }
   :root{
     --bg:#0d1419;
     --panel:rgba(15,23,28,.78);
@@ -27,7 +39,7 @@
   html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg)}
   body{
     color:var(--text);
-    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Hiragino Sans GB",system-ui,sans-serif;
+    font-family:"Game Sans","PingFang SC","Microsoft YaHei","Noto Sans SC","Hiragino Sans GB",system-ui,sans-serif;
     user-select:none;
     -webkit-user-select:none;
     touch-action:none;
@@ -50,7 +62,7 @@
     -webkit-backdrop-filter:blur(16px) saturate(120%);
   }
   .hidden{display:none !important}
-  #hud{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .35s ease}
+  #hud{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0}
   body.playing #hud{opacity:1}
   .hud-top{
     position:absolute;top:18px;left:22px;right:22px;
@@ -471,6 +483,216 @@
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
   }
+
+  /* ===== 3.4 HUD：两张半透明纸卡 ===== */
+  :root{
+    --hud-ink:#3f2e22;
+    --hud-muted:rgba(74,55,39,.78);
+    --hud-line:rgba(120,92,60,.28);
+    --hud-accent:#a96a45;
+    --hud-green:#7e8e63;
+    --hud-serif:"Game Serif","Noto Serif SC","Songti SC","STSong",serif;
+    --sans:"Game Sans","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+
+  .hud-card{
+    position:absolute;
+    color:var(--hud-ink);
+    background:linear-gradient(180deg,rgba(249,238,218,.88),rgba(243,227,201,.82));
+    border:1px solid var(--hud-line);
+    border-radius:22px;
+    box-shadow:0 18px 46px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.5);
+    backdrop-filter:blur(20px) saturate(.9);
+    -webkit-backdrop-filter:blur(20px) saturate(.9);
+    overflow:hidden;
+    pointer-events:none;
+  }
+  .hud-card::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(180deg,rgba(120,90,55,.055) 0 1px,transparent 1px 8px);
+    opacity:.55;
+  }
+  .hud-card > *{position:relative;z-index:1}
+
+  .order-card{
+    left:26px;top:22px;width:330px;
+    padding:15px 18px 13px;
+  }
+  .oc-top{display:flex;align-items:center;justify-content:space-between;font-size:10px;letter-spacing:.12em;font-weight:700}
+  .oc-phase{color:var(--hud-accent);letter-spacing:.14em}
+  .oc-phase.delivery{color:var(--hud-green)}
+  .oc-order{color:var(--hud-muted);font-weight:600;letter-spacing:.08em}
+  .oc-money-row{display:flex;align-items:baseline;justify-content:space-between;margin-top:9px}
+  .oc-label{font-size:10px;letter-spacing:.12em;color:var(--hud-muted)}
+  .oc-combo{font-size:10px;letter-spacing:.06em;color:var(--hud-accent);font-weight:700}
+  .oc-money{
+    margin-top:2px;font-family:var(--hud-serif);font-size:31px;line-height:1;
+    font-weight:700;font-variation-settings:"wght" 700;
+    letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  }
+  .oc-rule{height:1px;background:var(--hud-line);margin:10px 0 8px}
+  .oc-route{display:flex;align-items:baseline;gap:5px;font-family:var(--hud-serif);font-size:16px;font-weight:700;font-variation-settings:"wght" 700;line-height:1.25;white-space:nowrap}
+  .oc-route b{max-width:47%;overflow:hidden;text-overflow:ellipsis}
+  .oc-route span{color:var(--hud-muted);font-family:var(--sans);font-size:12px;font-weight:400}
+  .oc-dish{margin-top:3px;font-size:12px;color:var(--hud-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .oc-meta{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:10px;color:var(--hud-muted);font-variant-numeric:tabular-nums}
+  .oc-status{padding-left:8px;border-left:1px solid var(--hud-line);color:var(--hud-accent);font-weight:700;letter-spacing:.04em}
+  .order-card.is-pickup .oc-status{color:var(--hud-accent)}
+  .order-card.is-delivery .oc-status{color:var(--hud-green)}
+  .order-card.is-pickup #customerName{opacity:.42}
+  .oc-timer-row{display:flex;align-items:flex-end;justify-content:space-between;margin-top:11px}
+  .oc-stat span{display:block;font-size:9px;letter-spacing:.11em;color:var(--hud-muted);margin-bottom:2px}
+  .oc-stat b{display:block;font-size:24px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .oc-stat b.warning{color:#b5513f}
+  .oc-temp{text-align:right}
+  .oc-temp b{font-size:18px;color:var(--hud-accent);letter-spacing:0}
+  .order-card.is-pickup .oc-temp b{color:var(--hud-muted);font-size:15px}
+  .oc-bar{height:3px;border-radius:2px;background:rgba(123,94,62,.16);overflow:hidden;margin-top:8px}
+  .oc-bar i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,#c98a4f,#e0b06b);transition:width .2s linear,background .25s}
+  .oc-bar i.cold{background:linear-gradient(90deg,#7e9aa0,#a9c1c5)}
+  .oc-dots{display:flex;gap:5px;margin-top:9px}
+  .oc-dots i{width:20px;height:3px;border-radius:2px;background:rgba(123,94,62,.18)}
+  .oc-dots i.done{background:var(--hud-green)}
+  .oc-dots i.active{background:var(--hud-accent)}
+
+  .map-card{right:26px;top:76px;width:256px;padding:11px 12px 10px}
+  .map-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+  .map-top span:first-child{font-family:var(--hud-serif);font-size:13px;font-weight:700;letter-spacing:.08em}
+  .map-top span:last-child{font-size:9px;color:var(--hud-muted);letter-spacing:.05em;font-variant-numeric:tabular-nums}
+  .map-card canvas{display:block;width:100%;height:116px;border-radius:11px;background:rgba(244,231,207,.35)}
+
+  .boost-meter{
+    position:absolute;left:50%;bottom:20px;transform:translateX(-50%);
+    display:flex;align-items:center;gap:9px;pointer-events:none;
+    font-size:11px;letter-spacing:.11em;color:rgba(255,246,228,.95);
+    text-shadow:0 2px 8px rgba(0,0,0,.78);
+    white-space:nowrap;
+  }
+  .boost-meter i{display:block;width:150px;height:3px;border-radius:2px;background:rgba(255,246,228,.28);overflow:hidden}
+  .boost-meter i b{display:block;height:100%;width:100%;border-radius:2px;background:#f0c078;transition:width .08s linear}
+  .boost-meter #boostState{color:#f0c078;font-weight:700;letter-spacing:.06em}
+  .boost-meter.ready #boostState{color:#ffd79a}
+
+  /* 顶部提示：浅色纸框，和两张 HUD 纸卡同一套材质 */
+  #toastLayer{top:108px;gap:5px}
+  .toast{
+    display:flex;align-items:center;justify-content:center;
+    max-width:min(520px,calc(100vw - 40px));
+    padding:7px 14px;border:1px solid rgba(120,92,60,.28);
+    border-radius:12px;
+    background:linear-gradient(180deg,rgba(249,238,218,.95),rgba(243,227,201,.91));
+    box-shadow:0 8px 24px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.55);
+    backdrop-filter:blur(10px) saturate(.9);
+    -webkit-backdrop-filter:blur(10px) saturate(.9);
+    color:#3f2e22;font-size:12px;line-height:1.45;letter-spacing:.03em;
+    text-align:center;
+    animation:toastIn .22s ease both;
+  }
+  .toast .toast-ico{display:none}
+  .toast strong{color:#a96a45;margin-right:5px;font-size:12px;letter-spacing:.08em}
+  .toast.danger{border-color:rgba(181,81,63,.34)}
+  .toast.danger strong{color:#b5513f}
+  .toast.good{border-color:rgba(111,128,90,.32)}
+  .toast.good strong{color:#6f805a}
+
+  @media (max-width:1600px){
+    .order-card{left:18px;top:16px;width:288px;padding:11px 14px 10px}
+    .oc-top{font-size:10px}
+    .oc-label,.oc-combo{font-size:10px}
+    .oc-money{font-size:28px}
+    .oc-route{font-size:15px}
+    .oc-dish{font-size:12px}
+    .oc-meta{font-size:10px}
+    .oc-stat b{font-size:22px}
+    .oc-temp b{font-size:16px}
+    .oc-dots i{width:17px}
+    .map-card{right:18px;top:64px;width:216px;padding:9px 10px 8px}
+    .map-top span:first-child{font-size:12px}
+    .map-card canvas{height:98px}
+    .boost-meter{font-size:10px}
+    .boost-meter i{width:128px}
+  }
+  @media (max-width:980px){
+    .order-card{width:280px;padding:11px 14px 10px}
+    .oc-money{font-size:26px}
+    .oc-route{font-size:14px}
+    .map-card{width:210px}
+    .map-card canvas{height:96px}
+  }
+  @media (max-width:760px){
+    .order-card{left:10px;top:10px;width:calc(100% - 20px);padding:11px 14px 12px;border-radius:16px}
+    .oc-money{font-size:27px}
+    .oc-route{font-size:15px}
+    .oc-timer-row{margin-top:8px}
+    .oc-stat b{font-size:22px}
+    .oc-temp b{font-size:17px}
+    .map-card{right:10px;top:auto;bottom:132px;width:152px;padding:8px 9px;border-radius:14px}
+    .map-top{margin-bottom:4px}
+    .map-top span:first-child{font-size:11px}
+    .map-top span:last-child{font-size:8px}
+    .map-card canvas{height:82px;border-radius:9px}
+    .boost-meter{bottom:92px;font-size:8px;gap:6px}
+    .boost-meter i{width:86px}
+  }
+  @media (max-height:600px) and (orientation:landscape){
+    .order-card{top:10px;left:10px;width:300px;padding:10px 14px 10px}
+    .oc-money{font-size:25px}
+    .oc-route{font-size:14px}
+    .oc-dish{font-size:11px}
+    .oc-timer-row{margin-top:6px}
+    .oc-stat b{font-size:20px}
+    .oc-temp b{font-size:15px}
+    .oc-bar{margin-top:6px}
+    .oc-dots{margin-top:6px}
+    .map-card{top:52px;right:10px;bottom:auto;width:190px;padding:8px;border-radius:14px}
+    .map-card canvas{height:78px}
+    .boost-meter{bottom:10px}
+  }
+
+  /* 结算 / 暂停：同一套纸卡，不再用深色玻璃 */
+  #resultScreen.overlay,#endScreen.overlay,#pauseScreen.overlay{background:rgba(10,8,6,.46);backdrop-filter:blur(8px)}
+  .result-card,.end-card,.pause-card{
+    background:linear-gradient(180deg,rgba(249,238,218,.97),rgba(242,226,199,.95));
+    color:var(--hud-ink);
+    border:1px solid var(--hud-line);
+    box-shadow:0 30px 80px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  .result-card::before,.end-card::before{background:linear-gradient(90deg,transparent,var(--hud-accent),transparent);opacity:.45}
+  .result-kicker{color:var(--hud-accent);letter-spacing:.18em}
+  .result-head h2,.end-card h2,.pause-card h2{font-family:var(--hud-serif);font-weight:700;font-variation-settings:"wght" 700;color:var(--hud-ink)}
+  .result-head p,.end-sub,.pause-card p,.result-extra,.small,.end-quote{color:var(--hud-muted)}
+  .receipt-lines{background:rgba(120,92,60,.055);border-color:var(--hud-line)}
+  .rline{color:var(--hud-muted)}
+  .rline b{color:var(--hud-ink)}
+  .rline.negative b{color:#b5513f}
+  .rline.positive b{color:var(--hud-green)}
+  .result-total span{color:var(--hud-muted)}
+  .result-total strong,.end-money strong{color:var(--hud-accent)}
+  .end-grid div{background:rgba(120,92,60,.055);border-color:var(--hud-line)}
+  .end-grid b{color:var(--hud-ink)}
+  .end-grid span{color:var(--hud-muted)}
+  .stars{color:var(--hud-accent);filter:none}
+  .stars .off{color:rgba(120,92,60,.18)}
+  .result-card .primary,.end-card .primary,.pause-card .primary{
+    background:linear-gradient(120deg,#9a7452,#7f5e42);
+    color:#fff6e8;box-shadow:0 10px 24px rgba(80,54,32,.22),inset 0 1px 0 rgba(255,255,255,.28);
+  }
+  .result-card .primary.ghostish,.end-card .primary.ghostish{
+    background:rgba(120,92,60,.08);color:var(--hud-accent);
+    box-shadow:inset 0 0 0 1px rgba(120,92,60,.28);
+  }
+  .ghost-btn{color:var(--hud-muted);border-color:var(--hud-line)}
+  .ghost-btn:hover{color:var(--hud-ink);background:rgba(120,92,60,.08)}
+</style>
+<script>
+  if (window.parent !== window) document.documentElement.classList.add('story-embedded');
+</script>
+<style>.story-embedded #titleScreen { display: none !important; }</style>
+<script src="/minigames/story-start.js"></script>
+<link rel="stylesheet" href="/minigames/paper-hud.css">
+<style>
+.oc-earnings { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.oc-sound { pointer-events:auto; cursor:pointer; width:32px; height:30px; }
 </style>
 </head>
 <body>
@@ -479,70 +701,50 @@
   <div id="vignette"></div>
 
   <div id="hud">
-    <div class="hud-top">
-      <div class="brand glass">
-        <div class="brand-mark">吉</div>
-        <div class="brand-text"><strong>小吉速递</strong><span>NIGHT DELIVERY</span></div>
+    <section data-paper-hud="" class="hud-card order-card" id="orderCard">
+      <div class="oc-top">
+        <span class="oc-phase" id="phaseTag">取餐中</span>
+        <span class="oc-order" id="orderTag">订单 1 / 5</span>
       </div>
-
-      <div class="timer-card glass" id="timerCard">
-        <div class="timer-meta"><span class="phase-tag" id="phaseTag">取餐中</span><span id="orderTag">订单 1 / 5</span></div>
-        <div class="timer" id="timer">01:02</div>
-        <div class="order-dots" id="orderDots"></div>
-        <div class="temp hidden" id="tempPanel">
-          <div class="temp-head"><span>食物温度 · 保温倒计时</span><b id="tempText">82°C</b></div>
-          <div class="temp-track"><i id="tempFill"></i></div>
-        </div>
-        <div class="mobile-stats"><span id="mobileMoney">¥ 0</span><span id="mobileCombo">连送 ×0</span></div>
+      <div class="oc-money-row">
+        <span class="oc-label">今晚收入</span>
+        <span class="oc-combo" id="combo">连送 ×0</span>
       </div>
-
-      <div class="right-stack">
-        <div class="quick-actions">
-          <button class="icon-btn" id="soundBtn" aria-label="开关声音" title="开关声音">♪</button>
-          <button class="icon-btn" id="pauseBtn" aria-label="暂停游戏" title="暂停">Ⅱ</button>
-        </div>
-        <div class="stats glass">
-          <div class="stat-money"><span>今晚收入</span><b id="money">¥ 0</b></div>
-          <div class="stat-row">
-            <div><span>连送</span><b id="combo">× 0</b></div>
-            <div><span>已完成</span><b id="done">0 / 5</b></div>
-          </div>
-          <div class="stamina">
-            <div class="stamina-head"><span>小吉体力</span><b id="staminaText">100%</b></div>
-            <div class="stamina-track"><i id="staminaFill"></i></div>
-          </div>
-        </div>
-        <div class="minimap-card glass">
-          <canvas id="minimap"></canvas>
-          <span>城市导航</span>
-        </div>
+      <div class="oc-earnings">
+        <div class="oc-money" id="money">¥ 0</div>
+        <button data-paper-hud="pill" class="oc-sound" id="soundBtn" type="button" aria-label="静音" aria-pressed="false" title="开关配送音效 (M)">🔊</button>
       </div>
-    </div>
-
-    <div class="mission glass" id="mission">
-      <div class="mission-icon" id="missionIcon">🥡</div>
-      <div class="mission-copy">
-        <div class="mission-type"><i></i><span id="missionKind">前往取餐</span></div>
-        <div class="mission-name" id="missionName">晨光包子铺</div>
-        <div class="mission-sub" id="missionSub">鲜肉包 · 豆浆</div>
+      <div class="oc-rule"></div>
+      <div class="oc-route">
+        <b id="shopName">晨光包子铺</b><span>→</span><b id="customerName">云朵公寓</b>
       </div>
-      <div class="mission-dist"><b id="missionDist">0</b><span>m</span></div>
-    </div>
+      <div class="oc-dish" id="orderDish">鲜肉包 · 现磨豆浆</div>
+      <div class="oc-meta">
+        <span id="missionDist">0 m</span>
+        <span class="oc-status" id="phaseText">前往取餐</span>
+      </div>
+      <div class="oc-timer-row">
+        <div class="oc-stat"><span>剩余时间</span><b id="timer">01:02</b></div>
+        <div class="oc-stat oc-temp"><span>食物温度</span><b id="tempText">--</b></div>
+      </div>
+      <div class="oc-bar"><i id="tempFill"></i></div>
+      <div class="oc-dots" id="orderDots"></div>
+    </section>
 
-    <div class="speed-card glass">
-      <span>当前车速</span><strong id="speed">0</strong><em>km/h</em>
-      <div class="boost-pill">SHIFT 加速 · 消耗体力</div>
+    <section data-paper-hud="" class="hud-card map-card">
+      <div class="map-top"><span>城市导航</span><span id="navDist">0 m</span></div>
+      <canvas id="minimap"></canvas>
+    </section>
+
+    <div data-paper-hud="hint" class="boost-meter" id="boostMeter">
+      <span>SHIFT 加速</span>
+      <i><b id="boostFill"></b></i>
+      <span id="boostState">就绪</span>
     </div>
-    <div class="surface-chip" id="surfaceChip">道路畅通</div>
-    <div class="signal-chip glass" id="signalChip">
-      <div class="signal-head"><i class="signal-dot"></i><span>前方信号灯</span></div>
-      <div class="signal-sub" id="signalText">绿灯 · 通行</div>
-    </div>
-    <div class="desktop-hint"><kbd>WASD</kbd> / <kbd>方向键</kbd> 移动 &nbsp;·&nbsp; <kbd>Shift</kbd> 加速 &nbsp;·&nbsp; <kbd>Esc</kbd> 暂停</div>
 
     <div class="touch-controls" id="touchControls">
-      <div id="joystick"><div id="joystickKnob"></div></div>
-      <button class="boost-btn" id="boostBtn"><span>⚡</span><small>加速</small></button>
+      <div data-paper-hud="pill" id="joystick"><div id="joystickKnob"></div></div>
+      <button data-paper-hud="pill" class="boost-btn" id="boostBtn"><span>⚡</span><small>加速</small></button>
     </div>
   </div>
 
@@ -645,6 +847,8 @@ const HY = [340, 900, 1460];
 const PLAYER_RADIUS = 14;
 const BASE_SPEED = 255;
 const BOOST_MULT = 1.52;
+const BOOST_TIME = 1.05;
+const BOOST_CD = 2.4;
 const COOL_RATE = 0.52;
 const START_TEMP = 82;
 
@@ -689,6 +893,90 @@ const resultScreen = $('resultScreen');
 const endScreen = $('endScreen');
 const pauseScreen = $('pauseScreen');
 const toastLayer = $('toastLayer');
+
+// ---------- 3.4 美术素材 ----------
+const ART_BASE = '/assets/ch3/delivery/';
+const ART = {
+  road: ART_BASE + 'ground_road.webp',
+  sidewalk: ART_BASE + 'ground_sidewalk.webp',
+  grass: ART_BASE + 'ground_grass.webp',
+  shop1: ART_BASE + 'shop_1.webp',
+  shop2: ART_BASE + 'shop_2.webp',
+  office1: ART_BASE + 'office_1.webp',
+  office2: ART_BASE + 'office_2.webp',
+  office3: ART_BASE + 'office_3.webp',
+  home1: ART_BASE + 'home_1.webp',
+  home2: ART_BASE + 'home_2.webp',
+  car1: ART_BASE + 'car_1.webp',
+  car2: ART_BASE + 'car_2.webp',
+  car3: ART_BASE + 'car_3.webp',
+  car4: ART_BASE + 'car_4.webp',
+  rider: ART_BASE + 'rider.webp',
+  tree: ART_BASE + 'tree_3.webp',
+  pond: ART_BASE + 'pond.webp',
+  puddle: ART_BASE + 'puddle.webp',
+  pothole: ART_BASE + 'pothole.webp'
+};
+for (let i = 1; i <= 3; i++) {
+  for (const d of ['up', 'down', 'left', 'right']) {
+    ART[`ped${i}${d}`] = ART_BASE + `ped_${i}_${d}.webp`;
+  }
+}
+const ART_IMAGES = {};
+const PATTERNS = {};
+const TREES = [];
+
+function loadArt() {
+  return Promise.all(Object.entries(ART).map(([key, src]) => new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => { ART_IMAGES[key] = img; resolve(); };
+    img.onerror = () => resolve();
+    img.src = src;
+  })));
+}
+
+function makePattern(img, scale = 1) {
+  if (!img) return null;
+  const w = Math.max(2, Math.round(img.width * scale));
+  const h = Math.max(2, Math.round(img.height * scale));
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d');
+  cx.drawImage(img, 0, 0, w, h);
+  return cctx.createPattern(cv, 'repeat');
+}
+
+function buildPatterns() {
+  PATTERNS.road = makePattern(ART_IMAGES.road, 0.30);
+  PATTERNS.sidewalk = makePattern(ART_IMAGES.sidewalk, 0.34);
+  PATTERNS.grass = makePattern(ART_IMAGES.grass, 0.48);
+}
+
+function artCover(c, img, x, y, w, h) {
+  if (!img) return false;
+  const s = Math.max(w / img.width, h / img.height);
+  const sw = w / s, sh = h / s;
+  c.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  return true;
+}
+
+const BUILDING_ART = {
+  '旧城商铺': 'shop1',
+  '夜市口': 'shop1',
+  '晨光街区': 'shop2',
+  '南街食集': 'shop1',
+  '江畔夜市': 'shop2',
+  '北岸商务楼': 'office1',
+  '星海中心': 'office2',
+  '老邮局': 'office3',
+  '天际公寓': 'home1',
+  '云朵公寓': 'home1',
+  '江畔花苑': 'home2',
+  '河堤仓库': 'office3',
+  '老城茶馆': 'shop1',
+  '城市医院': 'office2'
+};
+
 
 // ---------- 工具 ----------
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -766,11 +1054,9 @@ const CONSTRUCTIONS = [
 ];
 
 const PUDDLES = [
-  { x: 660, y: 922, rx: 88, ry: 41, a: -.25 },
-  { x: 1040, y: 1240, rx: 57, ry: 83, a: .12 },
-  { x: 2100, y: 360, rx: 92, ry: 38, a: .06 },
-  { x: 1900, y: 1464, rx: 72, ry: 35, a: -.12 },
-  { x: 2455, y: 1198, rx: 35, ry: 67, a: .1 }
+  { x: 660, y: 922, rx: 54, ry: 25, a: -.25 },
+  { x: 1900, y: 1464, rx: 42, ry: 21, a: -.12 },
+  { x: 2455, y: 1198, rx: 24, ry: 42, a: .1 }
 ];
 
 const POTHOLES = [
@@ -837,6 +1123,25 @@ const state = {
 const keys = Object.create(null);
 const touch = { active: false, dx: 0, dy: 0, boost: false, id: null };
 let audioCtx = null;
+let audioOutput = null;
+const deliveryMusic = new Audio('/bgm/ch3.mp3');
+deliveryMusic.loop = true;
+deliveryMusic.volume = 0.12;
+let musicEnabled = true;
+
+function syncDeliveryMusic() {
+  if (!musicEnabled || state.muted || state.mode === 'title' || state.mode === 'ended' || state.mode === 'paused') {
+    deliveryMusic.pause();
+    return;
+  }
+  void deliveryMusic.play().catch(() => {});
+}
+
+window.addEventListener('message', event => {
+  if (event.source !== window.parent || event.origin !== location.origin || event.data?.type !== 'delivery:music') return;
+  musicEnabled = event.data.enabled === true;
+  syncDeliveryMusic();
+});
 
 // ---------- 尺寸 ----------
 let viewW = innerWidth, viewH = innerHeight, dpr = 1;
@@ -880,10 +1185,27 @@ function roundRect(c, x, y, w, h, r) {
 }
 
 function drawTree(c, x, y, s = 1, dark = false) {
+  // 树不画进静态城市：延迟到动态层，和玩家/行人一起按 y 排序，才能产生遮挡
+  TREES.push({ x, y, s, dark });
+}
+
+function drawTreeSprite(g, t) {
+  const { x, y, s = 1, dark = false } = t;
+  const c = g;
   c.save();
   c.translate(x, y);
-  c.fillStyle = 'rgba(0,0,0,.22)';
-  c.beginPath(); c.ellipse(5 * s, 9 * s, 16 * s, 8 * s, -.35, 0, Math.PI * 2); c.fill();
+  c.fillStyle = 'rgba(0,0,0,.24)';
+  c.beginPath(); c.ellipse(4 * s, 8 * s, 25 * s, 10 * s, -.28, 0, Math.PI * 2); c.fill();
+  const img = ART_IMAGES.tree;
+  if (img) {
+    const w = 78 * s;
+    const cropH = img.height * .84;
+    const h = w * cropH / img.width;
+    c.globalAlpha = dark ? .82 : .96;
+    c.drawImage(img, 0, 0, img.width, cropH, -w / 2, 5 * s - h, w, h);
+    c.restore();
+    return;
+  }
   c.fillStyle = '#4a3728';
   c.fillRect(-2.5 * s, 2 * s, 5 * s, 13 * s);
   const colors = dark ? ['#1f5542', '#286a52', '#367b5e'] : ['#235c46', '#32765a', '#438f6c'];
@@ -901,17 +1223,23 @@ function drawLamp(c, x, y, axis = 'v') {
   c.save();
   c.translate(x, y);
   if (axis === 'h') c.rotate(Math.PI / 2);
+  const pool = c.createRadialGradient(0, 10, 1, 0, 10, 72);
+  pool.addColorStop(0, 'rgba(255,196,112,.13)');
+  pool.addColorStop(.55, 'rgba(255,196,112,.05)');
+  pool.addColorStop(1, 'rgba(255,196,112,0)');
+  c.fillStyle = pool;
+  c.beginPath(); c.ellipse(0, 10, 72, 34, 0, 0, Math.PI * 2); c.fill();
   c.fillStyle = 'rgba(0,0,0,.2)';
   c.beginPath(); c.ellipse(4, 6, 13, 6, 0, 0, Math.PI * 2); c.fill();
   c.fillStyle = '#37433f';
   c.fillRect(-2, -35, 4, 38);
   c.fillStyle = '#56625d';
   c.fillRect(-5, -38, 10, 5);
-  const grad = c.createRadialGradient(0, -37, 1, 0, -37, 26);
-  grad.addColorStop(0, 'rgba(255,205,116,.32)');
+  const grad = c.createRadialGradient(0, -37, 1, 0, -37, 40);
+  grad.addColorStop(0, 'rgba(255,205,116,.36)');
   grad.addColorStop(1, 'rgba(255,205,116,0)');
   c.fillStyle = grad;
-  c.beginPath(); c.arc(0, -37, 26, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.arc(0, -37, 40, 0, Math.PI * 2); c.fill();
   c.fillStyle = '#ffd483';
   c.beginPath(); c.arc(0, -37, 3, 0, Math.PI * 2); c.fill();
   c.restore();
@@ -960,8 +1288,19 @@ function drawLaneSegments(c, axis, fixed, start, end, offset) {
 }
 
 function drawRoads(c) {
-  // 路面底色
+  // 路面底色：手绘沥青纹理
   c.fillStyle = '#262b30';
+  HY.forEach(y => c.fillRect(0, y - ROAD_HALF, WORLD.w, ROAD_HALF * 2));
+  VX.forEach(x => c.fillRect(x - ROAD_HALF, 0, ROAD_HALF * 2, WORLD.h));
+  if (PATTERNS.road) {
+    c.save();
+    c.globalAlpha = .72;
+    c.fillStyle = PATTERNS.road;
+    HY.forEach(y => c.fillRect(0, y - ROAD_HALF, WORLD.w, ROAD_HALF * 2));
+    VX.forEach(x => c.fillRect(x - ROAD_HALF, 0, ROAD_HALF * 2, WORLD.h));
+    c.restore();
+  }
+  c.fillStyle = 'rgba(12,15,17,.26)';
   HY.forEach(y => c.fillRect(0, y - ROAD_HALF, WORLD.w, ROAD_HALF * 2));
   VX.forEach(x => c.fillRect(x - ROAD_HALF, 0, ROAD_HALF * 2, WORLD.h));
 
@@ -1054,10 +1393,19 @@ function drawGround(c) {
   g.addColorStop(1, '#3b433f');
   c.fillStyle = g;
   c.fillRect(0, 0, WORLD.w, WORLD.h);
+  if (PATTERNS.sidewalk) {
+    c.save();
+    c.globalAlpha = .58;
+    c.fillStyle = PATTERNS.sidewalk;
+    c.fillRect(0, 0, WORLD.w, WORLD.h);
+    c.restore();
+  }
+  c.fillStyle = 'rgba(10,13,11,.24)';
+  c.fillRect(0, 0, WORLD.w, WORLD.h);
 
   // 人行道铺装纹理
   c.save();
-  c.strokeStyle = 'rgba(255,255,255,.038)';
+  c.strokeStyle = 'rgba(255,255,255,.025)';
   c.lineWidth = 1;
   for (let x = 0; x < WORLD.w; x += 44) {
     c.beginPath(); c.moveTo(x, 0); c.lineTo(x, WORLD.h); c.stroke();
@@ -1096,6 +1444,15 @@ function drawPark(c, b) {
   g.addColorStop(0, b.type === 'plaza' ? '#646257' : '#345b49');
   g.addColorStop(1, b.type === 'plaza' ? '#504f46' : '#284b3c');
   c.fillStyle = g; c.fill();
+  if (b.type !== 'plaza' && PATTERNS.grass) {
+    c.save();
+    c.globalAlpha = .72;
+    c.fillStyle = PATTERNS.grass;
+    c.fill();
+    c.restore();
+  }
+  c.fillStyle = 'rgba(12,18,12,.18)';
+  c.fill();
   c.strokeStyle = 'rgba(10,20,15,.35)'; c.stroke();
   c.clip();
 
@@ -1140,18 +1497,11 @@ function drawPark(c, b) {
     c.moveTo(b.x - 10, b.y + b.h * .35);
     c.bezierCurveTo(b.x + b.w * .32, b.y + b.h * .2, b.x + b.w * .44, b.y + b.h * .72, b.x + b.w + 10, b.y + b.h * .6);
     c.stroke();
-    // 小池塘
-    c.fillStyle = 'rgba(33,73,82,.9)';
-    c.beginPath(); c.ellipse(b.x + b.w * .68, b.y + b.h * .27, 49, 27, -.3, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = 'rgba(146,199,198,.2)'; c.lineWidth = 2; c.stroke();
-    c.fillStyle = 'rgba(223,244,232,.18)';
-    c.beginPath(); c.ellipse(b.x + b.w * .65, b.y + b.h * .25, 18, 5, -.25, 0, Math.PI * 2); c.fill();
     // 树丛
     const count = Math.max(5, Math.floor(b.w * b.h / 12000));
     for (let i = 0; i < count; i++) {
       const tx = b.x + 24 + r() * (b.w - 48);
       const ty = b.y + 24 + r() * (b.h - 48);
-      if (Math.hypot(tx - (b.x + b.w * .68), ty - (b.y + b.h * .27)) < 64) continue;
       if (Math.hypot(tx - (b.x + b.w * .45), ty - b.y - b.h * .5) < 35) continue;
       drawTree(c, tx, ty, .75 + r() * .5, r() > .65);
     }
@@ -1178,6 +1528,33 @@ function drawBuilding(c, b) {
   const t = tones[b.tone % tones.length];
 
   c.save();
+
+  const artKey = BUILDING_ART[b.name];
+  const artImg = artKey ? ART_IMAGES[artKey] : null;
+  if (artImg) {
+    c.fillStyle = 'rgba(0,0,0,.30)';
+    roundRect(c, x + 10, y + 13, w, h, 8); c.fill();
+    c.drawImage(artImg, x, y, w, h);
+    // 只压一点环境光，不再用 screen 提亮，避免建筑发灰发雾
+    c.save();
+    roundRect(c, x, y, w, h, 7); c.clip();
+    c.globalCompositeOperation = 'multiply';
+    c.fillStyle = 'rgba(216,205,188,.08)';
+    c.fillRect(x, y, w, h);
+    c.restore();
+    c.strokeStyle = 'rgba(25,20,15,.22)';
+    c.lineWidth = 2;
+    roundRect(c, x, y, w, h, 7); c.stroke();
+    c.save();
+    c.globalAlpha = .34;
+    c.fillStyle = '#f2e5cf';
+    c.font = '600 10px "Game Sans","PingFang SC","Microsoft YaHei",sans-serif';
+    c.textAlign = 'center';
+    c.fillText(b.name, x + w / 2, y + h - 14);
+    c.restore();
+    c.restore();
+    return;
+  }
   // 阴影
   c.fillStyle = 'rgba(0,0,0,.28)';
   roundRect(c, x + 10, y + 13, w, h, 8); c.fill();
@@ -1330,6 +1707,7 @@ function drawDecor(c) {
 function buildCity() {
   const c = cctx;
   c.clearRect(0, 0, WORLD.w, WORLD.h);
+  TREES.length = 0;
   drawGround(c);
   drawRoads(c);
 
@@ -1435,14 +1813,24 @@ function buildCity() {
   PUDDLES.forEach(p => {
     c.save();
     c.translate(p.x, p.y); c.rotate(p.a);
+    const pimg = ART_IMAGES.puddle;
+    if (pimg) {
+      const w = p.rx * 1.95, h = p.ry * 2.25;
+      c.fillStyle = 'rgba(18,22,24,.16)';
+      c.beginPath(); c.ellipse(0, 2, w * .46, h * .42, 0, 0, Math.PI * 2); c.fill();
+      c.globalAlpha = .68;
+      c.drawImage(pimg, -w / 2, -h / 2, w, h);
+      c.restore();
+      return;
+    }
     const g = c.createRadialGradient(-p.rx * .2, -p.ry * .2, 2, 0, 0, Math.max(p.rx, p.ry));
-    g.addColorStop(0, 'rgba(91,139,150,.72)');
-    g.addColorStop(.62, 'rgba(54,96,112,.68)');
-    g.addColorStop(1, 'rgba(37,65,76,.45)');
+    g.addColorStop(0, 'rgba(100,124,128,.62)');
+    g.addColorStop(.62, 'rgba(62,84,92,.55)');
+    g.addColorStop(1, 'rgba(45,62,68,.34)');
     c.fillStyle = g;
     c.beginPath(); c.ellipse(0, 0, p.rx, p.ry, 0, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = 'rgba(174,213,211,.24)'; c.lineWidth = 1.5; c.stroke();
-    c.fillStyle = 'rgba(195,231,224,.16)';
+    c.strokeStyle = 'rgba(186,190,176,.18)'; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = 'rgba(214,214,190,.12)';
     c.beginPath(); c.ellipse(-p.rx * .25, -p.ry * .2, p.rx * .35, p.ry * .14, -.2, 0, Math.PI * 2); c.fill();
     c.restore();
   });
@@ -1450,6 +1838,14 @@ function buildCity() {
   POTHOLES.forEach(p => {
     c.save();
     c.translate(p.x, p.y);
+    const holeImg = ART_IMAGES.pothole;
+    if (holeImg) {
+      const w = p.r * 2.5, h = w * holeImg.height / holeImg.width;
+      c.globalAlpha = .9;
+      c.drawImage(holeImg, -w / 2, -h / 2, w, h);
+      c.restore();
+      return;
+    }
     c.fillStyle = 'rgba(13,17,18,.58)';
     c.beginPath(); c.arc(0, 0, p.r, 0, Math.PI * 2); c.fill();
     c.strokeStyle = 'rgba(139,128,104,.35)'; c.lineWidth = 2; c.stroke();
@@ -1732,6 +2128,7 @@ function createPeds() {
       ox: s.x, oy: s.y, axis: s.axis, dir: s.dir, range: s.range,
       speed: 8 + r() * 15, phase: r() * Math.PI * 2,
       color: PED_COLORS[i % PED_COLORS.length],
+      art: (i % 3) + 1,
       knocked: 0, scale: .8 + r() * .22
     });
   }
@@ -1741,7 +2138,8 @@ function createPeds() {
 function createPlayer() {
   return {
     x: 760, y: 900, vx: 0, vy: 0, angle: -Math.PI / 2,
-    stamina: 100, bob: 0, invuln: 0, slow: 0, lean: 0,
+    boostT: 0, boostCd: 0, boostHeld: false,
+    bob: 0, invuln: 0, slow: 0, lean: 0,
     inIntersection: -1, lastHazard: -1
   };
 }
@@ -1820,7 +2218,6 @@ function pickupFood() {
   state.targetKind = 'dropoff';
   state.path = [];
   state.pathClock = 0;
-  state.player.stamina = Math.min(100, state.player.stamina + 6);
   state.currentOrder.pickedAt = state.time;
   state.phaseTagEl = 'delivery';
   addParticles(state.player.x, state.player.y, '#ffd166', 18, 80);
@@ -1921,27 +2318,32 @@ function nextOrder() {
 
 function showEndScreen() {
   resultScreen.classList.add('hidden');
-  endScreen.classList.remove('hidden');
+  endScreen.classList.add('hidden');
   state.mode = 'ended';
+  syncDeliveryMusic();
   state.transition = false;
   const rating = state.money >= 330 ? 'S' : state.money >= 240 ? 'A' : state.money >= 150 ? 'B' : 'C';
-  $('endMoney').textContent = fmtMoney(state.money);
-  $('endOnTime').textContent = `${state.onTime}/${ORDERS.length}`;
-  $('endStreak').textContent = `× ${state.maxStreak}`;
-  $('endRating').textContent = rating;
   const quotes = {
     S: '“汤还是热的。谢谢你，小吉。今晚辛苦了。”',
     A: '“路上慢点，明天还有新的订单。”',
     B: '“送到了就好。下次记得等绿灯。”',
     C: '“外卖凉了，但城市还记得你的车灯。”'
   };
-  $('endQuote').textContent = quotes[rating];
-  if (state.finalCold) {
-    $('endSub').textContent = '城市安静下来，小吉的车灯还亮着。最后一单没能保温，留下一点遗憾。';
-    $('endQuote').textContent = '“没关系，路上辛苦了。明天见，小吉。”';
-  } else {
-    $('endSub').textContent = '城市安静下来，小吉的车灯还亮着。最后一单，热乎送到。';
-  }
+  const quote = state.finalCold ? '“没关系，路上辛苦了。明天见，小吉。”' : quotes[rating];
+  // 结算交给外层（统一卡片）
+  try {
+    parent.postMessage({
+      source: 'oubujidao-minigame',
+      type: 'delivery-done',
+      done: state.onTime,
+      total: ORDERS.length,
+      money: state.money,
+      streak: state.maxStreak,
+      rating: rating,
+      cold: !!state.finalCold,
+      quote: quote
+    }, '*');
+  } catch (e) {}
   sfx('end');
 }
 
@@ -1958,6 +2360,7 @@ function togglePause() {
     pauseScreen.classList.add('hidden');
     state.lastFrame = performance.now();
   }
+  syncDeliveryMusic();
 }
 
 // =========================================================
@@ -1969,13 +2372,12 @@ function updateOrderHUD() {
   $('phaseTag').textContent = state.phase === 'pickup' ? '取餐中' : '配送中';
   $('phaseTag').classList.toggle('delivery', state.phase === 'delivery');
   $('orderTag').textContent = `订单 ${state.orderIndex + 1} / ${ORDERS.length}`;
-  $('mission').classList.toggle('delivery', state.phase === 'delivery');
-  $('missionKind').textContent = state.phase === 'pickup' ? '前往取餐 · 保温尚未开始' : '送往顾客 · 食物正在降温';
-  $('missionName').textContent = state.phase === 'pickup' ? order.shop : order.customer;
-  $('missionSub').textContent = state.phase === 'pickup' ? order.dish : `订单 #${pad(state.orderIndex + 1)} · ${order.shop} → ${order.customer}`;
-  $('missionIcon').textContent = state.phase === 'pickup' ? order.icon : '🏠';
-  $('tempPanel').classList.toggle('hidden', state.phase !== 'delivery');
-  $('tempPanel').classList.remove('cold');
+  $('orderCard').classList.toggle('is-pickup', state.phase === 'pickup');
+  $('orderCard').classList.toggle('is-delivery', state.phase === 'delivery');
+  $('shopName').textContent = order.shop;
+  $('customerName').textContent = order.customer;
+  $('orderDish').textContent = order.dish;
+  $('phaseText').textContent = state.phase === 'pickup' ? '前往取餐' : '送往顾客';
   updateDots();
 }
 
@@ -1988,14 +2390,7 @@ function updateDots() {
 
 function updateStatsHUD() {
   $('money').textContent = fmtMoney(state.money);
-  $('combo').textContent = `× ${state.streak}`;
-  $('done').textContent = `${state.delivered} / ${ORDERS.length}`;
-  $('mobileMoney').textContent = fmtMoney(state.money);
-  $('mobileCombo').textContent = `连送 ×${state.streak}`;
-  const st = state.player ? state.player.stamina : 100;
-  $('staminaText').textContent = `${Math.round(st)}%`;
-  $('staminaFill').style.width = clamp(st, 0, 100) + '%';
-  $('staminaFill').classList.toggle('low', st < 32);
+  $('combo').textContent = `连送 ×${state.streak}`;
 }
 
 function updateLiveHUD() {
@@ -2005,21 +2400,30 @@ function updateLiveHUD() {
   if (state.phase === 'delivery') {
     const pct = clamp(state.temp / START_TEMP * 100, 0, 100);
     $('tempFill').style.width = pct + '%';
+    $('tempFill').classList.toggle('cold', state.temp < 30);
     $('tempText').textContent = state.temp <= 0 ? '已凉透' : Math.ceil(state.temp) + '°C';
-    $('tempPanel').classList.toggle('cold', state.temp < 30);
+  } else {
+    $('tempFill').style.width = '0%';
+    $('tempFill').classList.remove('cold');
+    $('tempText').textContent = '待取餐';
   }
-  const spd = Math.round(Math.hypot(state.player.vx, state.player.vy) * .62);
-  $('speed').textContent = spd;
-  const surface = state.surface;
-  $('surfaceChip').textContent = surface.label;
-  $('surfaceChip').className = 'surface-chip ' + surface.cls;
   const d = state.target ? dist(state.player, state.target) : 0;
-  $('missionDist').textContent = Math.max(0, Math.round(d / 6));
+  const meters = Math.max(0, Math.round(d / 6)) + ' m';
+  $('missionDist').textContent = meters;
+  $('navDist').textContent = meters;
+
+  const p = state.player;
+  const cd = Math.max(0, p.boostCd || 0);
+  const ready = cd <= 0;
+  $('boostFill').style.width = (ready ? 100 : clamp(100 * (1 - cd / BOOST_CD), 0, 100)) + '%';
+  $('boostMeter').classList.toggle('ready', ready);
+  $('boostState').textContent = ready ? '就绪' : cd.toFixed(1) + 's';
 }
 
 function toast(title, msg, icon = '•', type = 'normal') {
   const el = document.createElement('div');
   el.className = 'toast' + (type !== 'normal' ? ' ' + type : '');
+  el.dataset.paperHud = 'pill';
   el.innerHTML = `<span class="toast-ico">${icon}</span><div><strong>${title}</strong>${msg}</div>`;
   toastLayer.appendChild(el);
   const maxToasts = innerHeight < 620 ? 2 : 3;
@@ -2042,6 +2446,9 @@ function ensureAudio() {
   if (!audioCtx) {
     try {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      audioOutput = audioCtx.createGain();
+      audioOutput.gain.value = state.muted ? 0 : 1;
+      audioOutput.connect(audioCtx.destination);
     } catch (e) { audioCtx = null; }
   }
   if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
@@ -2059,7 +2466,7 @@ function tone(freq, dur, type = 'sine', gain = .035, when = 0, slide = 0) {
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(gain, t + .012);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  osc.connect(g); g.connect(audioCtx.destination);
+  osc.connect(g); g.connect(audioOutput);
   osc.start(t); osc.stop(t + dur + .02);
 }
 function noise(dur = .14, gain = .045) {
@@ -2072,7 +2479,7 @@ function noise(dur = .14, gain = .045) {
   for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
   const src = audioCtx.createBufferSource(); src.buffer = buf;
   const g = audioCtx.createGain(); g.gain.value = gain;
-  src.connect(g); g.connect(audioCtx.destination); src.start();
+  src.connect(g); g.connect(audioOutput); src.start();
 }
 function sfx(kind) {
   switch (kind) {
@@ -2102,16 +2509,23 @@ addEventListener('keydown', e => {
     else if (state.mode === 'result') nextOrder();
     else if (state.mode === 'ended') startRun();
   }
-  if (e.code === 'KeyM') toggleSound();
+  if (e.code === 'KeyM' && !e.repeat) toggleSound();
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 
 function toggleSound() {
   state.muted = !state.muted;
-  $('soundBtn').textContent = state.muted ? '×' : '♪';
-  $('soundBtn').style.color = state.muted ? 'var(--red)' : '';
+  syncDeliveryMusic();
+  if (audioOutput) audioOutput.gain.value = state.muted ? 0 : 1;
+  const b = $('soundBtn');
+  if (b) {
+    b.textContent = state.muted ? '🔇' : '🔊';
+    b.setAttribute('aria-pressed', String(state.muted));
+  }
 }
+
+$('soundBtn').addEventListener('click', toggleSound);
 
 // 触摸摇杆
 const joystick = $('joystick');
@@ -2170,8 +2584,6 @@ $('nextBtn').addEventListener('click', nextOrder);
 $('restartBtn').addEventListener('click', startRun);
 $('resumeBtn').addEventListener('click', togglePause);
 $('pauseRestartBtn').addEventListener('click', () => { pauseScreen.classList.add('hidden'); startRun(); });
-$('pauseBtn').addEventListener('click', () => { if (state.mode === 'playing' || state.mode === 'paused') togglePause(); });
-$('soundBtn').addEventListener('click', toggleSound);
 
 // =========================================================
 // 更新逻辑
@@ -2181,18 +2593,23 @@ function update(dt) {
   const p = state.player;
   if (!p) return;
 
-  // 暂停时（由于状态判断）不进入
   const input = getInputVector();
-  const boosting = (keys['ShiftLeft'] || keys['ShiftRight'] || touch.boost) && p.stamina > .5 && (Math.abs(input.x) + Math.abs(input.y) > .1);
+  // 加速：短喷 + 短冷却，不再消耗体力
+  const wantBoost = (keys['ShiftLeft'] || keys['ShiftRight'] || touch.boost) && (Math.abs(input.x) + Math.abs(input.y) > .1);
+  if (!wantBoost) p.boostHeld = false;
+  if (wantBoost && !p.boostHeld && p.boostCd <= 0) {
+    p.boostT = BOOST_TIME;
+    p.boostCd = BOOST_CD;
+    p.boostHeld = true;
+  }
+  p.boostT = Math.max(0, p.boostT - dt);
+  p.boostCd = Math.max(0, p.boostCd - dt);
+  const boosting = p.boostT > 0;
   const surface = getSurface(p.x, p.y);
   state.surface = surface;
 
-  // 体力
   const moving = Math.hypot(p.vx, p.vy) > 8;
-  if (moving) p.stamina -= dt * (boosting ? 3.35 : .24);
-  p.stamina = clamp(p.stamina, 0, 100);
-  const staminaMod = .84 + p.stamina / 100 * .16;
-  const maxSpeed = BASE_SPEED * staminaMod * surface.mult * (boosting ? BOOST_MULT : 1);
+  const maxSpeed = BASE_SPEED * surface.mult * (boosting ? BOOST_MULT : 1);
   const accel = 8.5;
   if (input.x || input.y) {
     const desiredX = input.x * maxSpeed;
@@ -2396,6 +2813,16 @@ function updateCars(dt) {
         if (li !== 'green') targetV = 0;
       }
     }
+    // 同车道跟车：避免后车直接穿过前车
+    for (const other of state.cars) {
+      if (other === car || other.axis !== car.axis || other.dir !== car.dir) continue;
+      if (Math.abs(other.lane - car.lane) > 6) continue;
+      const gap = (other.pos - car.pos) * car.dir;
+      if (gap > 0 && gap < 94) {
+        targetV = Math.min(targetV, Math.max(0, (gap - 48) * 2.4));
+      }
+    }
+
     car.v += clamp(targetV - car.v, -210 * dt, 120 * dt);
     car.v = Math.max(0, car.v);
     car.pos += car.v * car.dir * dt;
@@ -2458,7 +2885,6 @@ function hitByCar(car) {
   p.vx = dx / d * 150; p.vy = dy / d * 150;
   p.invuln = 1.65;
   p.slow = .7;
-  p.stamina = Math.max(0, p.stamina - 4);
   state.timeLeft -= 2.5;
   state.temp = Math.max(0, state.temp - 3.5);
   state.camera.shake = 11;
@@ -2544,27 +2970,6 @@ function updateTrafficPenalty(dt) {
     p.inIntersection = inside;
   } else if (inside === -1) {
     p.inIntersection = -1;
-  }
-
-  // 信号 HUD
-  let best = null, bd = Infinity;
-  VX.forEach((vx, vi) => {
-    HY.forEach((hy, hi) => {
-      const d = Math.hypot(p.x - vx, p.y - hy);
-      if (d < bd) { bd = d; best = { vi, vx, hy }; }
-    });
-  });
-  const chip = $('signalChip');
-  if (best && bd < 265) {
-    const axis = Math.abs(p.vx) > Math.abs(p.vy) ? 'h' : (Math.abs(p.vx) < 1 && Math.abs(p.vy) < 1 ? 'h' : 'v');
-    const t = getLightTiming(best.vi, axis);
-    const text = t.state === 'green' ? `绿灯 · ${t.remain.toFixed(1)}s` : t.state === 'yellow' ? `黄灯 · 减速` : `红灯 · ${t.remain.toFixed(1)}s`;
-    $('signalText').textContent = axis === 'h' ? `↔ ${text}` : `↕ ${text}`;
-    chip.classList.add('show');
-    chip.classList.toggle('green', t.state === 'green');
-    chip.classList.toggle('yellow', t.state === 'yellow');
-  } else {
-    chip.classList.remove('show');
   }
 }
 
@@ -2653,9 +3058,16 @@ function drawFrame() {
   const actors = [];
   state.cars.forEach(c => actors.push({ y: c.y, draw: () => drawCar(c) }));
   state.peds.forEach(p => actors.push({ y: p.y, draw: () => drawPed(p) }));
+  TREES.forEach(t => actors.push({ y: t.y, draw: () => drawTreeSprite(ctx, t) }));
   if (state.player) actors.push({ y: state.player.y, draw: () => drawPlayer() });
   actors.sort((a, b) => a.y - b.y);
   actors.forEach(a => a.draw());
+
+  // 统一夜色（压得很轻，避免整画面发雾）
+  ctx.save();
+  ctx.fillStyle = 'rgba(18,24,36,.05)';
+  ctx.fillRect(0, 0, WORLD.w, WORLD.h);
+  ctx.restore();
 
   // 粒子
   drawParticles();
@@ -2694,7 +3106,7 @@ function drawWaterShimmer() {
     ctx.save();
     ctx.translate(p.x, p.y); ctx.rotate(p.a);
     ctx.globalAlpha = .22 + Math.sin(t * 1.4 + i) * .06;
-    ctx.strokeStyle = '#8ed2d5'; ctx.lineWidth = 1.2;
+    ctx.strokeStyle = '#a9b9b2'; ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.ellipse(0, 0, p.rx * .5, p.ry * .35, 0, Math.PI * .15, Math.PI * .85);
     ctx.stroke();
@@ -2717,7 +3129,7 @@ function drawRoute() {
   ctx.beginPath();
   ctx.moveTo(state.player.x, state.player.y);
   for (let i = 0; i < state.path.length; i++) ctx.lineTo(state.path[i].x, state.path[i].y);
-  ctx.strokeStyle = 'rgba(255,174,84,.08)';
+  ctx.strokeStyle = 'rgba(169,106,69,.10)';
   ctx.lineWidth = 14;
   ctx.stroke();
   // 虚线
@@ -2726,7 +3138,7 @@ function drawRoute() {
   for (let i = 0; i < state.path.length; i++) ctx.lineTo(state.path[i].x, state.path[i].y);
   ctx.setLineDash([4, 16]);
   ctx.lineDashOffset = -t * 34;
-  ctx.strokeStyle = 'rgba(255,194,111,.6)';
+  ctx.strokeStyle = 'rgba(217,154,85,.62)';
   ctx.lineWidth = 3;
   ctx.stroke();
   ctx.setLineDash([]);
@@ -2742,7 +3154,7 @@ function drawRoute() {
       const y = lerp(a.y, b.y, (k + .55) / (count + .25));
       ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(dy, dx));
       ctx.globalAlpha = .26;
-      ctx.fillStyle = '#ffd27a';
+      ctx.fillStyle = '#e0b06b';
       ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(-4, -4); ctx.lineTo(-4, 4); ctx.closePath(); ctx.fill();
       ctx.restore();
     }
@@ -2752,7 +3164,7 @@ function drawRoute() {
 
 function drawTarget(target, kind) {
   const t = state.time;
-  const color = kind === 'pickup' ? '#ffd166' : '#6fe3c4';
+  const color = kind === 'pickup' ? '#d99a55' : '#7e8e63';
   const pulse = (Math.sin(t * 2.6) + 1) / 2;
   ctx.save();
   ctx.translate(target.x, target.y);
@@ -2779,22 +3191,22 @@ function drawTarget(target, kind) {
   const sub = kind === 'pickup' ? '取餐点' : '送达点';
   ctx.font = '700 11px "PingFang SC","Microsoft YaHei",sans-serif';
   const tw = Math.max(ctx.measureText(label).width + 24, 86);
-  ctx.fillStyle = 'rgba(12,19,22,.88)';
+  ctx.fillStyle = 'rgba(246,232,206,.92)';
   roundRect(ctx, -tw / 2, -58, tw, 30, 8); ctx.fill();
-  ctx.strokeStyle = kind === 'pickup' ? 'rgba(255,209,102,.28)' : 'rgba(111,227,196,.25)';
+  ctx.strokeStyle = 'rgba(120,92,60,.34)';
   ctx.lineWidth = 1; ctx.stroke();
-  ctx.fillStyle = color;
+  ctx.fillStyle = kind === 'pickup' ? '#a96a45' : '#6f805a';
   ctx.font = '700 8px "PingFang SC","Microsoft YaHei",sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(sub, 0, -48);
-  ctx.fillStyle = '#f1ecdf';
+  ctx.fillStyle = '#3f2e22';
   ctx.font = '800 11px "PingFang SC","Microsoft YaHei",sans-serif';
   ctx.fillText(label, 0, -35);
   ctx.restore();
 }
 
 function drawTargetBeacon(target, kind) {
-  const color = kind === 'pickup' ? '255,209,102' : '111,227,196';
+  const color = kind === 'pickup' ? '217,154,85' : '126,142,99';
   const t = state.time;
   ctx.save();
   ctx.translate(target.x, target.y);
@@ -2822,7 +3234,19 @@ function drawCar(car) {
   ctx.rotate(angle);
   // 阴影
   ctx.fillStyle = 'rgba(0,0,0,.28)';
-  roundRect(ctx, -31, -14 + 4, 62, 28, 8); ctx.fill();
+  roundRect(ctx, -28, -12 + 4, 56, 26, 8); ctx.fill();
+
+  const carKey = car.type === 'taxi' ? 'car3'
+    : car.type === 'van' ? 'car1'
+    : (parseInt((car.color || '#888888').slice(1), 16) % 2 ? 'car2' : 'car4');
+  const carImg = ART_IMAGES[carKey];
+  if (carImg) {
+    const w = 54, h = w * carImg.height / carImg.width;
+    ctx.drawImage(carImg, -w / 2, -h / 2, w, h);
+    ctx.restore();
+    return;
+  }
+
   // 车身
   const grad = ctx.createLinearGradient(0, -14, 0, 14);
   grad.addColorStop(0, car.color);
@@ -2860,6 +3284,22 @@ function drawPed(ped) {
   const s = ped.scale;
   ctx.fillStyle = 'rgba(0,0,0,.22)';
   ctx.beginPath(); ctx.ellipse(0, 9 * s, 10 * s, 4 * s, 0, 0, Math.PI * 2); ctx.fill();
+
+  const dirKey = ped.axis === 'x'
+    ? (ped.dir > 0 ? 'right' : 'left')
+    : (ped.dir > 0 ? 'down' : 'up');
+  const pedImg = ART_IMAGES[`ped${ped.art || 1}${dirKey}`];
+  if (pedImg) {
+    const h = 34 * s;
+    const w = h * pedImg.width / pedImg.height;
+    ctx.save();
+    ctx.rotate(Math.sin(ped.phase) * .035);
+    ctx.drawImage(pedImg, -w / 2, 7 * s - h, w, h);
+    ctx.restore();
+    ctx.restore();
+    return;
+  }
+
   // 腿
   ctx.strokeStyle = '#333d3d'; ctx.lineWidth = 2.4 * s; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(-2 * s, 3 * s); ctx.lineTo(-4 * s + Math.sin(ped.phase) * 2, 8 * s); ctx.stroke();
@@ -2897,6 +3337,19 @@ function drawPlayer() {
     ctx.fillStyle = lightGrad;
     ctx.beginPath(); ctx.moveTo(16, -5); ctx.lineTo(88, -23); ctx.lineTo(88, 23); ctx.lineTo(16, 5); ctx.closePath(); ctx.fill();
   }
+
+  const riderImg = ART_IMAGES.rider;
+  if (riderImg) {
+    const h = 36;
+    const w = h * riderImg.width / riderImg.height;
+    ctx.save();
+    ctx.rotate(Math.PI);
+    ctx.drawImage(riderImg, -w / 2, -h / 2, w, h);
+    ctx.restore();
+    ctx.restore();
+    return;
+  }
+
   // 后轮 / 前轮
   ctx.fillStyle = '#141a1c';
   roundRect(ctx, -15, -5, 9, 10, 4); ctx.fill();
@@ -3101,20 +3554,24 @@ function drawMini() {
   const pad = 8;
   const s = Math.min((w - pad * 2) / WORLD.w, (h - pad * 2) / WORLD.h);
   const ox = (w - WORLD.w * s) / 2, oy = (h - WORLD.h * s) / 2;
-  mctx.fillStyle = 'rgba(9,16,19,.78)';
+  mctx.fillStyle = 'rgba(246,234,212,.28)';
   mctx.fillRect(0, 0, w, h);
   // 街区
-  mctx.fillStyle = 'rgba(111,133,125,.16)';
-  BLOCKS.forEach(b => mctx.fillRect(ox + b.x * s, oy + b.y * s, b.w * s, b.h * s));
+  BLOCKS.forEach(b => {
+    mctx.fillStyle = (b.type === 'park' || b.type === 'plaza')
+      ? 'rgba(126,142,99,.20)'
+      : 'rgba(160,130,95,.24)';
+    mctx.fillRect(ox + b.x * s, oy + b.y * s, b.w * s, b.h * s);
+  });
   // 道路
-  mctx.strokeStyle = 'rgba(202,203,180,.24)';
-  mctx.lineWidth = 4;
+  mctx.strokeStyle = 'rgba(120,92,60,.42)';
+  mctx.lineWidth = 3.2;
   HY.forEach(y => { mctx.beginPath(); mctx.moveTo(ox, oy + y * s); mctx.lineTo(ox + WORLD.w * s, oy + y * s); mctx.stroke(); });
   VX.forEach(x => { mctx.beginPath(); mctx.moveTo(ox + x * s, oy); mctx.lineTo(ox + x * s, oy + WORLD.h * s); mctx.stroke(); });
   // 路线
   if (state.path && state.path.length > 1 && state.mode === 'playing') {
-    mctx.strokeStyle = 'rgba(255,180,80,.6)';
-    mctx.lineWidth = 1.4; mctx.setLineDash([3, 4]);
+    mctx.strokeStyle = 'rgba(169,106,69,.82)';
+    mctx.lineWidth = 1.6; mctx.setLineDash([3, 4]);
     mctx.beginPath();
     mctx.moveTo(ox + state.player.x * s, oy + state.player.y * s);
     state.path.forEach(p => mctx.lineTo(ox + p.x * s, oy + p.y * s));
@@ -3124,23 +3581,23 @@ function drawMini() {
   if (state.target && state.mode === 'playing') {
     const tx = ox + state.target.x * s, ty = oy + state.target.y * s;
     const pulse = 4 + Math.sin(state.time * 3) * 1.5;
-    mctx.fillStyle = state.targetKind === 'pickup' ? 'rgba(255,209,102,.18)' : 'rgba(111,227,196,.18)';
+    mctx.fillStyle = state.targetKind === 'pickup' ? 'rgba(217,154,85,.22)' : 'rgba(126,142,99,.22)';
     mctx.beginPath(); mctx.arc(tx, ty, pulse + 3, 0, Math.PI * 2); mctx.fill();
-    mctx.fillStyle = state.targetKind === 'pickup' ? '#ffd166' : '#6fe3c4';
+    mctx.fillStyle = state.targetKind === 'pickup' ? '#d99a55' : '#7e8e63';
     mctx.beginPath(); mctx.arc(tx, ty, 3, 0, Math.PI * 2); mctx.fill();
   }
   // 玩家
   if (state.player) {
     const px = ox + state.player.x * s, py = oy + state.player.y * s;
-    mctx.fillStyle = '#ff8a3d';
+    mctx.fillStyle = '#3f2e22';
     mctx.beginPath(); mctx.arc(px, py, 3.4, 0, Math.PI * 2); mctx.fill();
-    mctx.strokeStyle = 'rgba(255,255,255,.6)'; mctx.lineWidth = 1;
+    mctx.strokeStyle = 'rgba(246,234,212,.9)'; mctx.lineWidth = 1.4;
     mctx.beginPath(); mctx.arc(px, py, 5.5, 0, Math.PI * 2); mctx.stroke();
   }
   // 视野框
   if (state.player) {
     const vw = viewW / zoom * s, vh = viewH / zoom * s;
-    mctx.strokeStyle = 'rgba(255,255,255,.13)'; mctx.lineWidth = 1;
+    mctx.strokeStyle = 'rgba(120,92,60,.22)'; mctx.lineWidth = 1;
     mctx.strokeRect(ox + state.camera.x * s - vw / 2, oy + state.camera.y * s - vh / 2, vw, vh);
   }
 }
@@ -3164,13 +3621,18 @@ function startRun() {
   ensureAudio();
   document.body.classList.add('playing');
   resetRun();
+  syncDeliveryMusic();
 }
 
-function boot() {
+async function boot() {
   resize();
+  await loadArt();
+  buildPatterns();
   buildCity();
   buildNavGrid();
   initTitle();
+  // 开场交给外层统一卡片，这里直接开跑
+  if (!waitForStoryStart(startRun)) startRun();
   requestAnimationFrame(render);
 }
 
@@ -3179,26 +3641,7 @@ boot();
 </script>
 
 <script>
-/* 由游戏外壳注入：结束画面出现时通知外层继续剧情 */
-(function () {
-  var done = false;
-  var target = null;
-  function visible(el) {
-    if (!el) return false;
-    var s = getComputedStyle(el);
-    if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) < 0.05) return false;
-    var r = el.getBoundingClientRect();
-    return r.width > 8 && r.height > 8;
-  }
-  setInterval(function () {
-    if (done) return;
-    if (!target) target = document.querySelector('#endScreen');
-    if (visible(target)) {
-      done = true;
-      try { parent.postMessage({ source: 'oubujidao-minigame', type: 'done', note: 'delivery' }, '*'); } catch (e) {}
-    }
-  }, 400);
-})();
+/* 结束画面由外层统一渲染，这里不再监听 #endScreen */
 </script>
 </body>
 </html>

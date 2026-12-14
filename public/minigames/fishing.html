@@ -53,12 +53,19 @@ kbd{
   background:
     radial-gradient(ellipse at 50% 42%,#111c23 0%,#080d11 52%,#040708 100%);
 }
+#app::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:var(--fishing-background);
+  background-size:cover;background-position:center;
+  filter:saturate(.96) brightness(.83) contrast(1.03);
+}
 #stage{
   position:absolute;left:50%;top:50%;
   width:1600px;height:900px;
   transform:translate(-50%,-50%) scale(1);
   transform-origin:center center;
   overflow:hidden;background:#0b1116;
+  z-index:1;
   box-shadow:0 0 100px rgba(0,0,0,.7);
 }
 #scene{position:absolute;inset:0;overflow:hidden;background:#10171c}
@@ -258,6 +265,14 @@ body.muted .icon-btn .ico-on{display:none}
 .cast-arc{width:29px;height:29px;color:rgba(37,24,11,.68)}
 .cast-arc svg{width:100%;height:100%}
 .cast-note{text-align:center;font-size:8px;letter-spacing:.08em;color:rgba(246,234,216,.32)}
+.tackle-list{width:146px;flex:none;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.tackle-list .eyebrow{margin:0 0 1px 3px}
+.tackle-btn{
+  min-height:34px;padding:0 10px;border-radius:9px;text-align:left;
+  color:rgba(246,234,216,.66);font-size:10px;font-weight:700;letter-spacing:.05em;
+  border:1px solid rgba(246,234,216,.1);background:rgba(255,255,255,.025);
+}
+.tackle-btn.active{color:#e1ffe5;border-color:rgba(133,219,163,.48);background:rgba(96,174,122,.12)}
 
 /* ---------- Wait / instruction ---------- */
 .wait-hud{
@@ -308,8 +323,8 @@ body.muted .icon-btn .ico-on{display:none}
 .float-hint.bite{border-color:rgba(255,176,110,.36);background:rgba(56,32,20,.72);color:#ffe0b0}
 .float-hint.bite i{background:#ff9f63;animation:phasePulse .5s ease-in-out infinite}
 .bite-alert{
-  position:absolute;left:50%;top:31%;transform:translate(-50%,-50%);z-index:29;
-  display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;
+  position:absolute;left:59%;top:45%;transform:translate(-50%,-50%);z-index:29;
+  display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;
   animation:bitePop .38s cubic-bezier(.17,.9,.25,1.25) both;
 }
 .bite-alert::before{
@@ -321,13 +336,28 @@ body.muted .icon-btn .ico-on{display:none}
 @keyframes biteHalo{from{opacity:.45;transform:translate(-50%,-50%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
 @keyframes bitePop{from{opacity:0;transform:translate(-50%,-50%) scale(.85)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .bite-alert strong{
-  font-family:var(--serif);font-size:72px;font-weight:700;letter-spacing:.16em;
+  display:grid;place-items:center;width:70px;height:70px;border-radius:50%;
+  border:3px solid rgba(255,226,178,.95);background:rgba(22,20,24,.88);
+  font-family:var(--sans);font-size:48px;font-weight:900;letter-spacing:0;
   color:#ffe2b2;text-shadow:0 5px 42px rgba(255,157,89,.65),0 0 24px rgba(255,157,89,.3);
-  line-height:1.15;
+  line-height:1;box-shadow:0 8px 30px rgba(0,0,0,.4);
 }
 .bite-alert > span:last-child{font-size:11px;letter-spacing:.28em;color:rgba(255,231,199,.82)}
 .bite-line{width:22px;height:1px;background:rgba(255,211,163,.6)}
 .bite-alert.hidden{display:none}
+.reel-hold{
+  position:absolute;right:5%;bottom:6%;z-index:38;min-width:220px;min-height:64px;
+  display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 20px;
+  border:1px solid rgba(179,244,188,.66);border-radius:16px;
+  background:linear-gradient(145deg,rgba(19,54,42,.94),rgba(8,27,25,.96));
+  color:#e2ffe5;font-size:16px;font-weight:800;letter-spacing:.08em;
+  box-shadow:0 12px 35px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.12);
+  touch-action:none;user-select:none;-webkit-user-select:none;
+}
+.reel-hold kbd{color:#e2ffe5;border-color:rgba(179,244,188,.38);background:rgba(255,255,255,.08)}
+.reel-hold:active,.reel-hold.is-held{background:linear-gradient(145deg,rgba(42,107,67,.98),rgba(19,68,48,.98));transform:translateY(1px)}
+.reel-hold-copy{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.reel-hold-copy small{font-size:9px;font-weight:500;letter-spacing:.04em;color:rgba(226,255,229,.68)}
 .hook-feedback{
   position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);z-index:36;
   display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none;
@@ -544,6 +574,8 @@ body.screen-shake #stage{animation:stageShake .22s linear}
   opacity:0;transition:opacity .35s ease;
 }
 .album-shade.open{opacity:1}
+#stage .album-shade{z-index:90}
+#stage .album-panel{z-index:91}
 .album-panel{
   position:absolute;right:0;top:0;bottom:0;width:520px;z-index:61;
   display:flex;flex-direction:column;
@@ -574,6 +606,8 @@ body.screen-shake #stage{animation:stageShake .22s linear}
   border:1px solid rgba(246,234,216,.07);background:rgba(255,255,255,.024);
 }
 .album-row.locked{opacity:.62}
+#stage .album-row.just-caught{border-color:rgba(111,84,55,.68);background:rgba(255,244,215,.86);box-shadow:inset 0 0 0 1px rgba(255,250,232,.7)}
+#stage .album-row.just-caught .album-info small{color:#8a6743;font-weight:700}
 .album-index{
   font-size:8px;letter-spacing:.08em;color:rgba(246,234,216,.26);
   writing-mode:vertical-rl;text-orientation:mixed;align-self:center;
@@ -762,7 +796,125 @@ body.screen-shake #stage{animation:stageShake .22s linear}
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;scroll-behavior:auto !important}
 }
 
+
+.rod-status{display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:center;padding:9px 12px;margin:8px 0;border:1px solid rgba(246,234,216,.12);border-radius:10px;background:rgba(12,20,24,.38);font-size:11px;color:var(--cream-faint)}
+.rod-status b{color:var(--cream);font-size:12px}.rod-status button{grid-column:2;grid-row:1/3;border:1px solid rgba(246,193,122,.28);border-radius:8px;padding:8px 10px;color:#ffe2b8}.rod-status button:disabled{opacity:.46}.rod-status small{grid-column:1/-1;color:#d3c2a5;font-size:10px}
+#hookButton{pointer-events:auto;border:1px solid rgba(255,228,173,.65);border-radius:999px;background:#f3cb83;color:#24180f;padding:9px 16px;font-weight:900;letter-spacing:.04em;box-shadow:0 0 22px rgba(243,203,131,.35)}
+
+/* Fishing UI follows the same warm paper-card style as the game intro and ending. */
+#stage{--cream:#4d3e2d;--cream-soft:#6f5c43;--cream-faint:#887452;--line:rgba(111,84,55,.34);--line-soft:rgba(111,84,55,.2);--shadow:0 22px 62px rgba(48,36,23,.24)}
+#hud .brand-mini,#hud .icon-btn,#hud .album-btn,#hud .phase-pill,#hud .dock,#hud .wait-hud,#hud .instruction,#hud .float-hint,#hud .bite-alert,#hud .hook-feedback,#hud .toast,#stage .album-panel,#stage .result-card{color:#4d3e2d;border-color:rgba(111,84,55,.42);background-color:#f3e7c9;background-image:repeating-linear-gradient(0deg,rgba(104,78,49,.025) 0 1px,transparent 1px 5px);box-shadow:0 12px 32px rgba(48,36,23,.2),inset 0 1px 0 rgba(255,250,229,.82);backdrop-filter:blur(10px)}
+#hud .brand-mini{background-image:linear-gradient(145deg,rgba(243,231,201,.94),rgba(232,215,180,.93));}
+#hud .brand-words b,#hud .brand-words i{color:#4d3e2d}
+#hud .brand-words i,#hud .eyebrow,#hud .dock-intro p,#hud .bait-copy i,#hud .cast-note,#hud .wait-bait i,#hud .wait-copy span,#hud .wait-read,#hud .instruction,#hud .float-hint,#hud .toast{color:#77664d}
+#hud .icon-btn,#hud .album-btn{background-color:rgba(243,231,201,.94)}
+#hud .icon-btn:hover,#hud .album-btn:hover{background-color:#e7d5ad;border-color:rgba(111,84,55,.55);color:#4d3e2d}
+#hud .album-btn span,#hud .album-btn b{color:#5e4b35}
+#hud .phase-pill{background-color:rgba(243,231,201,.92);color:#66543d}
+#hud .phase-dot{background:#78835d;box-shadow:0 0 8px rgba(120,131,93,.4)}
+#hud .dock{background-color:#f3e7c9;background-image:repeating-linear-gradient(0deg,rgba(104,78,49,.025) 0 1px,transparent 1px 5px)}
+#hud .dock::before{background:linear-gradient(90deg,transparent,rgba(111,84,55,.32),transparent)}
+#hud .dock-intro b,#hud .wait-copy b{color:#4d402e}
+#hud .bait-card{border-color:rgba(111,84,55,.2);background:rgba(255,250,232,.56);color:#66543d;box-shadow:none}
+#hud .bait-card:hover{border-color:rgba(111,84,55,.4);background:rgba(255,250,232,.84)}
+#hud .bait-card.active{border-color:rgba(138,103,67,.72);background:rgba(229,214,181,.66);box-shadow:inset 0 0 0 1px rgba(111,84,55,.1),0 4px 12px rgba(74,54,33,.1)}
+#hud .bait-card.active::after{background:#8a6743;box-shadow:0 0 7px rgba(138,103,67,.35)}
+#hud .bait-ico{border-color:rgba(111,84,55,.18);background:rgba(229,214,181,.56)}
+#hud .bait-copy b{color:#55432e}
+#hud .bait-diff i{background:#9b815b}
+#hud .bait-diff i.dim{background:rgba(111,84,55,.2)}
+#hud .rod-status{border-color:rgba(111,84,55,.2);background:rgba(255,250,232,.56);color:#66543d}
+#hud .rod-status b{color:#4d402e}
+#hud .rod-status small{color:#77664d}
+#hud .cast-btn,#hookButton{border:1px solid #8a6743;color:#fff3d8;background:linear-gradient(145deg,#9b815b,#766348);box-shadow:0 4px 10px rgba(74,54,33,.18),inset 0 1px 0 rgba(255,248,224,.35)}
+#hud .cast-btn:hover,#hookButton:hover{filter:brightness(1.05)}
+#hud .cast-btn i,#hud .cast-arc{color:rgba(255,243,216,.76)}
+#hud .wait-bait{border-color:rgba(111,84,55,.2)}
+#hud .wait-bait .bait-glyph{border-color:rgba(111,84,55,.2);background:#e5d6b5}
+#hud .wait-read .read-dot,#hud .read-dot{background:#78835d;box-shadow:0 0 7px rgba(120,131,93,.35)}
+#hud .instruction{border-radius:12px;background-color:rgba(243,231,201,.94)}
+#hud .instruction-dot{background:#9b815b;box-shadow:0 0 8px rgba(155,129,91,.4)}
+#hud .float-hint{border-radius:12px;background-color:rgba(243,231,201,.96);color:#66543d}
+#hud .float-hint i{background:#9b815b;box-shadow:0 0 7px rgba(155,129,91,.3)}
+#hud .float-hint.bite{border-color:#9b815b;background:#e7d5ad;color:#4d3e2d}
+#hud .bite-alert{gap:8px;padding:16px 22px;border-radius:16px;background-color:#f3e7c9;cursor:pointer}
+#hud .bite-alert strong{color:#4d402e;text-shadow:none}
+#hookButton{pointer-events:auto;border-radius:12px;padding:10px 18px;font-weight:700;letter-spacing:.04em}
+#hud .hook-feedback b{color:#4d402e}
+#hud .hook-feedback span{color:#6f5c43}
+#stage .album-shade{background:rgba(56,47,34,.24);backdrop-filter:blur(3px)}
+#stage .album-panel{border-left-color:rgba(111,84,55,.35);background-color:#f3e7c9;background-image:repeating-linear-gradient(0deg,rgba(104,78,49,.025) 0 1px,transparent 1px 5px);box-shadow:-18px 0 42px rgba(48,36,23,.2)}
+#stage .album-head h2,#stage .album-info b{color:#4d402e}
+#stage .album-sub,#stage .album-foot{color:#77664d}
+#stage .album-sub b,#stage .album-foot b{color:#766348}
+#stage .panel-close{border-color:rgba(111,84,55,.28);color:#66543d}
+#stage .panel-close:hover{border-color:rgba(111,84,55,.5);background:#e7d5ad;color:#4d3e2d}
+#stage .album-row{border-color:rgba(111,84,55,.2);background:rgba(255,250,232,.56)}
+#stage .album-index,#stage .album-info .rarity-line,#stage .album-info small{color:#887452}
+#stage .album-info small b{color:#766348}
+#stage .album-thumb{background:radial-gradient(ellipse at 50% 55%,rgba(138,103,67,.12),rgba(138,103,67,.025))}
+#stage .album-foot{border-top-color:rgba(111,84,55,.2)}
+#stage .result-screen{background:rgba(56,47,34,.24);backdrop-filter:blur(3px)}
+#stage .result-card{width:min(1000px,calc(100% - 52px));border-radius:20px;border-color:rgba(111,84,55,.48);background-color:#f3e7c9;background-image:repeating-linear-gradient(0deg,rgba(104,78,49,.025) 0 1px,transparent 1px 5px);box-shadow:0 22px 62px rgba(48,36,23,.28),inset 0 1px 0 rgba(255,250,229,.86)}
+#stage .result-art{border-right-color:rgba(111,84,55,.2);background:radial-gradient(ellipse 62% 48% at 50% 54%,color-mix(in srgb,var(--art-glow,rgba(157,216,213,.25)) 45%,transparent),transparent 72%),linear-gradient(155deg,rgba(229,214,181,.45),rgba(255,250,232,.22))}
+#stage .result-art::before{border-color:rgba(111,84,55,.13);box-shadow:0 0 0 52px rgba(111,84,55,.03),0 0 0 108px rgba(111,84,55,.02)}
+#stage .result-art::after{background:linear-gradient(90deg,transparent,rgba(111,84,55,.24),transparent)}
+#stage .result-art svg.fish-art-svg{filter:drop-shadow(0 15px 15px rgba(74,54,33,.2))}
+#stage .result-art .art-caption,#stage .result-number,#stage .result-stats span,#stage .result-stats b i,#stage .result-note,#stage .fail-caption{color:#77664d}
+#stage .result-body h2{color:#4d402e}
+#stage .result-stats{border-color:rgba(111,84,55,.2)}
+#stage .result-stats b{color:#4d402e}
+#stage .result-note{color:#6f5c43}
+#stage .result-tip{border-left-color:#8a6743;background:rgba(229,214,181,.5);color:#66543d}
+#stage .result-stamp{border-color:rgba(111,84,55,.22);color:#887452}
+#stage .result-card.failed .result-art{background:radial-gradient(ellipse 60% 48% at 50% 54%,rgba(116,153,171,.2),transparent 72%),linear-gradient(155deg,rgba(229,214,181,.42),rgba(255,250,232,.2))}
+#stage .result-card.failed .result-body h2,#stage .result-card.failed .result-note{color:#6f5c43}
+.session-hud{color:#66543d;background:rgba(243,231,201,.92);border-color:rgba(111,84,55,.32);box-shadow:0 4px 14px rgba(74,54,33,.12);backdrop-filter:blur(4px)}
+.session-hud b{color:#55432e}
+.session-hud__goal{color:#887452}
+#goalPanel{background:rgba(56,47,34,.24);backdrop-filter:blur(3px)}
+.goal-card{border-color:rgba(111,84,55,.48);background:repeating-linear-gradient(0deg,rgba(104,78,49,.025) 0 1px,transparent 1px 5px),#f3e7c9;box-shadow:0 22px 62px rgba(48,36,23,.28),inset 0 1px 0 rgba(255,250,229,.86);color:#4d3e2d}
+.goal-kicker{color:#8d744f}.goal-title{color:#4d402e}.goal-title b{color:#766348}.goal-lead{color:#6f5c43}
+.goal-actions button{border-color:rgba(111,84,55,.32);background:rgba(255,250,232,.56);color:#66543d}
+.goal-actions button:hover{background:rgba(255,250,232,.86)}
+#goalDone{border-color:#8a6743;background:linear-gradient(145deg,#9b815b,#766348);color:#fff3d8}
+@media(max-width:900px){#hud .dock{width:calc(100% - 32px);left:16px;bottom:16px;gap:10px;padding:12px;border-radius:16px}#hud .dock-intro{width:125px}#hud .dock-intro b{font-size:18px}#hud .bait-card{height:84px;padding:8px;grid-template-columns:28px minmax(0,1fr);gap:4px}#hud .bait-ico{width:28px;height:28px;border-radius:8px}#hud .bait-ico svg{width:23px;height:23px}#hud .rod-status{display:none}#hud .cast-wrap{width:120px}#hud .cast-btn{height:64px}#hud .wait-hud{left:16px;bottom:16px;width:min(640px,calc(100% - 32px))}}
+@media(max-width:620px){#hud .topbar{left:14px;right:14px;top:14px}#hud .top-actions{gap:6px}#hud .dock{display:grid;grid-template-columns:1fr auto;align-items:center}#hud .dock-intro{grid-column:1/-1;width:auto}#hud .baits{grid-column:1;grid-row:2}#hud .bait-card{display:flex;flex-direction:column;height:72px;justify-content:center;gap:4px;text-align:center}#hud .bait-copy{align-items:center}#hud .bait-copy i,#hud .bait-diff{display:none}#hud .cast-wrap{grid-column:2;grid-row:2;width:92px}#hud .cast-btn{height:72px;gap:4px}#hud .cast-btn b{font-size:16px}#stage .result-card{width:calc(100% - 24px);grid-template-columns:1fr;max-height:calc(100% - 24px);overflow:auto}#stage .result-art{min-height:180px}#stage .result-art svg.fish-art-svg{width:190px;height:120px}#stage .result-body{padding:22px}#stage .result-body h2{font-size:32px}#stage .album-panel{width:min(520px,100%);padding:24px 18px 16px}}
+
+
+/* Keep bait and cast controls compact vertically at every screen size. */
+#hud .bait-card{height:68px;padding-top:6px;padding-bottom:6px}
+#hud .cast-btn{height:54px}
+@media(max-width:620px){
+  #hud .bait-card{height:56px;padding-top:4px;padding-bottom:4px}
+  #hud .cast-btn{height:56px}
+}
+
+/* Group the two brown HUD controls beside the upper-left identity card. */
+#hud .topbar{justify-content:flex-start;gap:10px}
+#hud #audioBtn{display:none!important}
+#hud .dock{display:flex;width:calc(100% - 48px);left:24px;bottom:16px;gap:12px;padding:8px 14px;border-radius:18px}
+#hud .dock-intro{width:146px;padding:0 4px}
+#hud .eyebrow{font-size:7px}
+#hud .dock-intro b{font-size:19px;margin-top:2px}
+#hud .dock-intro p{margin:3px 0 0;font-size:9px;line-height:1.25}
+#hud .baits{flex:0 1 570px;max-width:570px;gap:8px}
+#hud .bait-card{flex:1 1 0;min-width:150px;max-width:184px}
+#hud .bait-card{height:52px;padding:5px 8px;grid-template-columns:32px minmax(0,1fr);gap:3px 7px;border-radius:12px}
+#hud .bait-ico{width:32px;height:32px;border-radius:9px}
+#hud .bait-ico svg{width:24px;height:24px}
+#hud .bait-copy b{font-size:12px}
+#hud .bait-copy i{font-size:8px}
+#hud .cast-wrap{width:124px;gap:3px}
+#hud .cast-btn{height:42px;gap:7px}
+#hud .cast-note{font-size:8px;line-height:1}
 </style>
+<script>
+  if (window.parent !== window) document.documentElement.classList.add('story-embedded');
+</script>
+<style>.story-embedded #titleScreen { display: none !important; }</style>
+<script src="/minigames/story-start.js"></script>
+<link rel="stylesheet" href="/minigames/paper-hud.css">
 </head>
 <body>
 <div id="app">
@@ -779,26 +931,32 @@ body.screen-shake #stage{animation:stageShake .22s linear}
 
     <div id="hud">
       <header class="topbar ui-block">
-        <div class="brand-mini">
+        <div data-paper-hud="" class="brand-mini">
           <span class="brand-stamp">吉</span>
           <span class="brand-words"><b>小吉的记忆</b><i>湖边 · 暮色</i></span>
         </div>
         <div class="top-actions">
-          <button id="audioBtn" class="icon-btn" type="button" aria-label="关闭声音" title="声音">
+          <button data-paper-hud="pill" id="audioBtn" class="icon-btn" type="button" aria-label="关闭声音" title="声音">
             <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.2h3.4L12.6 5v14l-4.7-4.2H4.5z" fill="currentColor"/><path d="M16 8.2c1.6 1.8 1.6 5.8 0 7.6M18.9 5.5c3 3.2 3 9.8 0 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
             <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.2h3.4L12.6 5v14l-4.7-4.2H4.5z" fill="currentColor"/><path d="m16.2 9.5 4.4 5M20.6 9.5l-4.4 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
           </button>
-          <button id="albumBtn" class="album-btn" type="button" aria-label="打开鱼篓">
+          <button data-paper-hud="pill" id="albumBtn" class="album-btn" type="button" aria-label="打开鱼篓">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 8.5c2.1-1.3 4.2-1.3 6.2 0 1.9 1.2 3.5 1.2 5.4 0 2-1.3 4.1-1.3 6.2 0-.7 4.7-3.9 7.7-8.4 7.7S4.1 13.2 3.4 8.5Z" fill="none" stroke="currentColor" stroke-width="1.45"/><path d="M9 11.6c1.6.9 3.2.9 4.8 0" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".65"/><path d="M7.1 5.4c.7-.7 1.3-1.6 1.6-2.5M12 4.7c0-.9.2-1.8.6-2.6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".65"/></svg>
             <span>鱼篓</span>
-            <b id="albumCount">0/5</b>
+            <b id="albumCount">0/6</b>
           </button>
+          <div data-paper-hud="" id="sessionHud" class="session-hud">
+            <span class="session-hud__label">本局</span>
+            <b id="sessionCount">0</b>
+            <span class="session-hud__goal">/ <i id="sessionGoal">3</i> 条</span>
+          </div>
+          <button data-paper-hud="pill" id="endFishingBtn" class="end-fishing-btn hidden" type="button">结束钓鱼</button>
         </div>
       </header>
 
-      <div id="phasePill" class="phase-pill"><span class="phase-dot"></span><span id="phaseText">湖边</span></div>
+      <div data-paper-hud="pill" id="phasePill" class="phase-pill"><span class="phase-dot"></span><span id="phaseText">湖边</span></div>
 
-      <div id="waitHud" class="wait-hud hidden">
+      <div data-paper-hud="" id="waitHud" class="wait-hud hidden">
         <div class="wait-bait">
           <span id="waitBaitIcon" class="bait-glyph"></span>
           <span><i>当前鱼饵</i><b id="waitBaitName">红虫</b></span>
@@ -813,41 +971,8 @@ body.screen-shake #stage{animation:stageShake .22s linear}
         </div>
       </div>
 
-      <div id="reelPanel" class="reel-panel hidden" aria-live="polite">
-        <div class="reel-head">
-          <div class="reel-tag"><i></i><span id="reelKicker">中鱼了</span></div>
-          <div class="reel-fish"><b>？？？</b><span>还在水下</span></div>
-          <div class="reel-clock"><span>剩余</span><b id="reelTimer">20.0</b><i>s</i></div>
-        </div>
-        <div class="tension-block">
-          <div class="meter-title">
-            <span>线张力</span>
-            <div class="meter-legend"><i class="leg-lo"></i>松线 <i class="leg-safe"></i>稳住 <i class="leg-hi"></i>过猛</div>
-            <b id="tensionState">稳住</b>
-          </div>
-          <div id="tensionTrack" class="tension-track">
-            <div class="tension-wash"></div>
-            <div id="safeZone" class="safe-zone"></div>
-            <div id="tensionFill" class="tension-fill"></div>
-            <div id="tensionNeedle" class="tension-needle"><i></i></div>
-            <div class="tick t1"></div><div class="tick t2"></div><div class="tick t3"></div><div class="tick t4"></div>
-          </div>
-        </div>
-        <div class="reel-foot">
-          <div class="progress-wrap">
-            <div class="progress-label"><span>收线进度</span><b id="progressText">0%</b></div>
-            <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
-          </div>
-          <div class="reel-controls">
-            <span class="pull-warning" id="pullWarning">鱼在发力！松一松线</span>
-            <span class="control-tip"><kbd>按住</kbd> 收线 <em>·</em> <kbd>松开</kbd> 卸力</span>
-          </div>
-        </div>
-      </div>
-
-      <div id="dock" class="dock ui-block hidden">
-        <div class="dock-intro">
-          <span class="eyebrow">CHOOSE YOUR BAIT</span>
+            <div data-paper-hud="" id="dock" class="dock ui-block hidden">
+      <div class="dock-intro">
           <b>选一种鱼饵</b>
           <p>不同的饵，会招来不同的鱼。</p>
         </div>
@@ -875,7 +1000,7 @@ body.screen-shake #stage{animation:stageShake .22s linear}
           </button>
         </div>
         <div class="cast-wrap">
-          <button id="castBtn" class="cast-btn" type="button">
+          <button data-paper-hud="pill" id="castBtn" class="cast-btn" type="button">
             <span class="cast-arc" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18C8 5 18 4 21 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="21" cy="9" r="1.8" fill="currentColor"/><path d="M3 18h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
             <span><b>抛竿</b><i>SPACE</i></span>
           </button>
@@ -883,26 +1008,25 @@ body.screen-shake #stage{animation:stageShake .22s linear}
         </div>
       </div>
 
-      <div id="instruction" class="instruction hidden">
+      <div data-paper-hud="pill" id="instruction" class="instruction hidden">
         <span class="instruction-dot"></span>
         <span id="instructionText">盯住浮漂</span>
       </div>
 
-      <div id="floatHint" class="float-hint hidden"><i></i><span id="floatHintText">点了一下</span></div>
+      <div data-paper-hud="pill" id="floatHint" class="float-hint hidden"><i></i><span id="floatHintText">点了一下</span></div>
 
-      <div id="biteAlert" class="bite-alert hidden" aria-live="assertive">
+      <div data-paper-hud="" id="biteAlert" class="bite-alert hidden" aria-live="assertive">
         <span class="bite-line"></span>
-        <strong>提竿！</strong>
-        <span>点击水面 / 空格 · 把线拉起来</span>
+        <strong>!</strong><button data-paper-hud="pill" id="hookButton" type="button">A · 立即收杆</button>
         <span class="bite-line"></span>
       </div>
 
-      <div id="hookFeedback" class="hook-feedback hidden">
+      <div data-paper-hud="" id="hookFeedback" class="hook-feedback hidden">
         <b id="hookFeedbackTitle">惊鱼了</b>
         <span id="hookFeedbackSub">这次太早了</span>
       </div>
 
-      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <div data-paper-hud="pill" id="toast" class="toast" role="status" aria-live="polite"></div>
     </div>
 
     <section id="titleScreen" class="title-screen">
@@ -919,7 +1043,7 @@ body.screen-shake #stage{animation:stageShake .22s linear}
           <button id="startBtn" class="start-btn" type="button"><span>坐下 · 抛一竿</span><kbd>SPACE</kbd></button>
           <span class="title-meta">鼠标 / 触屏 / 空格</span>
         </div>
-        <p id="titleProgress" class="title-progress">鱼篓还是空的 · 0 / 5</p>
+        <p id="titleProgress" class="title-progress">鱼篓还是空的 · 0 / 6</p>
       </div>
       <div class="title-foot">
         <span>一段关于等待的小游戏</span>
@@ -939,11 +1063,11 @@ body.screen-shake #stage{animation:stageShake .22s linear}
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         </button>
       </div>
-      <p class="album-sub">钓上来的鱼会留在这里。共 <b id="albumTotal">5</b> 种。</p>
+      <p class="album-sub">钓上来的鱼会留在这里。共 <b id="albumTotal">6</b> 种。</p>
       <div id="albumList" class="album-list"></div>
       <div class="album-foot">
         <span>记录会在本地保存</span>
-        <b id="albumProgressText">0 / 5</b>
+        <b id="albumProgressText">0 / 6</b>
       </div>
     </aside>
 
@@ -1001,7 +1125,7 @@ body.screen-shake #stage{animation:stageShake .22s linear}
   const STAGE_SCALE_FALLBACK = 1;
   const COLLECTION_KEY = 'xiaoji.fishing.collection.v1';
   const MUTE_KEY = 'xiaoji.fishing.muted.v1';
-  const TOTAL_SPECIES = 5;
+  const TOTAL_SPECIES = 6;
   const SESSION_GOAL = 3;
 
   const ROD_TIP = { x: 497, y: 435 };
@@ -1015,7 +1139,7 @@ body.screen-shake #stage{animation:stageShake .22s linear}
   const easeOut = t => 1 - Math.pow(1 - t, 3);
   const rand = (min, max) => min + Math.random() * (max - min);
 
-  const FISH_ORDER = ['silver', 'bitterling', 'moss', 'mist', 'moon'];
+  const FISH_ORDER = ['silver', 'bitterling', 'moss', 'mist', 'starglint', 'moon'];
 
   const FISH = {
     silver: {
@@ -1052,7 +1176,7 @@ body.screen-shake #stage{animation:stageShake .22s linear}
       length: [28, 54],
       weight: [.75, 2.7],
       glow: 'rgba(153,188,128,.24)',
-      note: '背脊是湖底青苔的颜色。小吉说，这种鱼在下过雨的傍晚会浮上来换气。'
+      note: '背脊是湖底青苔的颜色。小吉说，傍晚时它常浮上来换气。'
     },
     mist: {
       id: 'mist',
@@ -1065,6 +1189,18 @@ body.screen-shake #stage{animation:stageShake .22s linear}
       weight: [.7, 2.2],
       glow: 'rgba(118,188,198,.3)',
       note: '鳍像一层没有散开的雾。它出水的时候，湖面安静了半秒，连风都忘了吹。'
+    },
+    starglint: {
+      id: 'starglint',
+      name: '星辉鲷',
+      en: 'STARGLINT BREAM',
+      shortEn: 'STARGLINT BREAM',
+      rarity: 'rare',
+      fight: 2.8,
+      length: [24, 38.7],
+      weight: [.45, 1.8],
+      glow: 'rgba(255,213,139,.38)',
+      note: '金色的鳞片像盛着细碎星光。它甩尾时，湖面也亮起了一圈微光。'
     },
     moon: {
       id: 'moon',
@@ -1093,37 +1229,65 @@ body.screen-shake #stage{animation:stageShake .22s linear}
       name: '红虫',
       caption: '万能 · 偶尔惊喜',
       iconClass: 'bait-worm',
-      biteDelay: [2800, 5000],
-      biteWindow: 1.15,
-      odds: { silver: 33, bitterling: 30, moss: 21, mist: 13, moon: 3 }
+      biteDelay: [1800, 3000],
+      odds: { silver: 28, bitterling: 24, moss: 20, mist: 12, starglint: 14, moon: 2 }
     },
     corn: {
       key: 'corn',
       name: '玉米',
       caption: '清淡 · 小鱼偏爱',
       iconClass: 'bait-corn',
-      biteDelay: [2600, 4700],
-      biteWindow: 1.28,
-      odds: { silver: 48, bitterling: 37, moss: 11.5, mist: 3, moon: .5 }
+      biteDelay: [1500, 2600],
+      odds: { silver: 43, bitterling: 35, moss: 18, mist: 3, starglint: 1, moon: 0 }
     },
     lure: {
       key: 'lure',
       name: '夜光饵',
       caption: '冒险 · 大鱼注意',
       iconClass: 'bait-lure',
-      biteDelay: [3100, 5500],
-      biteWindow: .96,
-      odds: { silver: 13, bitterling: 19, moss: 29, mist: 28, moon: 11 }
+      biteDelay: [900, 1700],
+      odds: { silver: 3, bitterling: 8, moss: 20, mist: 29, starglint: 25, moon: 15 }
     }
   };
 
   const FAIL_TIPS = {
-    snap: '张力在红区停留太久，鱼线断了。鱼发力时记得松开，让它先跑一会儿。',
-    slack: '线松得太久，鱼把钩吐掉了。收线时让张力留在绿色区间，别完全松手。',
-    timeout: '时间到了，鱼还在水里。按住收线，别让它把时间拖完。',
-    early: '这次太早了。轻点、轻点的晃动只是试探，等浮漂整个沉下去再提竿。',
-    late: '慢了半拍。看到浮漂沉下去就立刻提竿，不要等它完全没入水面。'
+    early: '鱼只是在轻啄鱼饵。等浮标完全沉入水里，再按一次 A。',
+    late: '浮标已经沉下去了。下次看到感叹号时立刻按 A。',
+    scared: '跑动惊走了鱼群。慢慢走近水边，再试一次。',
+    timeout: '鱼游走了。留意浮标的动静，再抛一次。'
   };
+
+  const ROD_KEY = 'xiaoji.fishing.rod.v1';
+  const ROD_TYPES = { simple: { name: '简易鱼竿', max: 30 } };
+  function loadRod() {
+    try {
+      const data = JSON.parse(localStorage.getItem(ROD_KEY) || '{}');
+      const max = ROD_TYPES.simple.max;
+      return { type: 'simple', usesLeft: clamp(Math.floor(Number(data.usesLeft ?? max)), 0, max) };
+    } catch (_) { return { type: 'simple', usesLeft: 30 }; }
+  }
+  let rod = loadRod();
+  function saveRod() { try { localStorage.setItem(ROD_KEY, JSON.stringify(rod)); } catch (_) {} }
+  function updateRodUi() {
+    const type = ROD_TYPES[rod.type];
+    if (el.rodStatus) el.rodStatus.textContent = type.name + ' · ' + rod.usesLeft + ' / ' + type.max;
+    if (el.fishingContext) el.fishingContext.textContent = '湖泊 · 随时可钓';
+  }
+  function eligibleFishIds() {
+    return FISH_ORDER;
+  }
+  function pickFish(baitKey) {
+    const odds = BAITS[baitKey].odds;
+    const eligible = eligibleFishIds();
+    const total = eligible.reduce((sum, id) => sum + (odds[id] || 0), 0);
+    let roll = Math.random() * total, picked = eligible[0] || 'silver';
+    for (const id of eligible) { roll -= odds[id] || 0; if (roll <= 0) { picked = id; break; } }
+    const base = FISH[picked], t = Math.pow(Math.random(), 1.65);
+    const lengthRaw = base.length[0] + (base.length[1] - base.length[0]) * t;
+    const sizeT = (lengthRaw - base.length[0]) / (base.length[1] - base.length[0]);
+    const weightRaw = base.weight[0] + (base.weight[1] - base.weight[0]) * Math.pow(sizeT, 2.2);
+    return Object.assign({}, base, { length: Number(lengthRaw.toFixed(1)), weight: Number(weightRaw.toFixed(2)), fight: base.fight * rand(.94, 1.06) });
+  }
 
   const FAIL_NOTES = {
     snap: '鱼线绷到极限，轻轻一响就断了。湖面晃了一下，又安静下来。',
@@ -1202,6 +1366,9 @@ body.screen-shake #stage{animation:stageShake .22s linear}
     floatHint: $('#floatHint'),
     floatHintText: $('#floatHintText'),
     biteAlert: $('#biteAlert'),
+    hookButton: $('#hookButton'),
+    rodStatus: $('#rodStatus'),
+    fishingContext: $('#fishingContext'),
     hookFeedback: $('#hookFeedback'),
     hookFeedbackTitle: $('#hookFeedbackTitle'),
     hookFeedbackSub: $('#hookFeedbackSub'),
@@ -1275,6 +1442,7 @@ body.screen-shake #stage{animation:stageShake .22s linear}
     missAt: 0,
     missReason: '',
     reelStart: 0,
+    hookAt: 0,
     reelIntroEnd: 0,
     timeLeft: 20,
     tension: 44,
@@ -1305,11 +1473,11 @@ body.screen-shake #stage{animation:stageShake .22s linear}
       this.noiseBuf = null;
       this.reelTimer = null;
       this.reelOn = false;
-      this.lapTimer = null;
       this._muted = false;
     }
 
     init() {
+      if (window.parent !== window) return;
       if (this.ctx) {
         if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
         return;
@@ -1322,8 +1490,6 @@ body.screen-shake #stage{animation:stageShake .22s linear}
         this.master.gain.value = this._muted ? 0 : .48;
         this.master.connect(this.ctx.destination);
         this.noiseBuf = this.makeNoise(2.2);
-        this.startAmbient();
-        this.scheduleLap();
       } catch (e) {
         this.ctx = null;
       }
@@ -1344,51 +1510,6 @@ body.screen-shake #stage{animation:stageShake .22s linear}
 
     ready() {
       return !!(this.ctx && !this._muted && this.master);
-    }
-
-    startAmbient() {
-      if (!this.ctx) return;
-      const src = this.ctx.createBufferSource();
-      src.buffer = this.noiseBuf;
-      src.loop = true;
-      const lp = this.ctx.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.value = 390;
-      lp.Q.value = .35;
-      const gain = this.ctx.createGain();
-      gain.gain.value = .018;
-      src.connect(lp);
-      lp.connect(gain);
-      gain.connect(this.master);
-      src.start(0);
-
-      const airSource = this.ctx.createBufferSource();
-      airSource.buffer = this.noiseBuf;
-      airSource.loop = true;
-      const bp = this.ctx.createBiquadFilter();
-      bp.type = 'bandpass';
-      bp.frequency.value = 1500;
-      bp.Q.value = .45;
-      const airGain = this.ctx.createGain();
-      airGain.gain.value = .0032;
-      airSource.connect(bp);
-      bp.connect(airGain);
-      airGain.connect(this.master);
-      airSource.start(0);
-    }
-
-    scheduleLap() {
-      if (this.lapTimer) clearTimeout(this.lapTimer);
-      this.lapTimer = setTimeout(() => {
-        if (this.ready()) this.lap();
-        this.scheduleLap();
-      }, 4300 + Math.random() * 4800);
-    }
-
-    lap() {
-      if (!this.ready()) return;
-      this.noiseBurst(.9, 'lowpass', 850, 250, .011, 0, 3.5);
-      this.noiseBurst(.55, 'bandpass', 340, 620, .007, .25, 2.2);
     }
 
     setMuted(value) {
@@ -1672,6 +1793,38 @@ body.screen-shake #stage{animation:stageShake .22s linear}
         </g>
       </svg>`;
     }
+    if (key === 'starglint') {
+      return `<svg class="fish-art-svg" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="star-body-${u}" x1=".18" y1="0" x2=".78" y2="1">
+            <stop offset="0" stop-color="#fff4bf"/><stop offset=".42" stop-color="#ffd77c"/><stop offset="1" stop-color="#e89a50"/>
+          </linearGradient>
+          <linearGradient id="star-fin-${u}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff1b2" stop-opacity=".95"/><stop offset="1" stop-color="#eea55f" stop-opacity=".52"/>
+          </linearGradient>
+          <pattern id="star-scale-${u}" width="16" height="12" patternUnits="userSpaceOnUse">
+            <path d="M0 12Q8 1 16 12" fill="none" stroke="#fff9dc" stroke-width="1" opacity=".72"/>
+          </pattern>
+          <radialGradient id="star-shine-${u}" cx=".35" cy=".27" r=".65">
+            <stop offset="0" stop-color="#fffef0" stop-opacity=".82"/><stop offset="1" stop-color="#fffef0" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="164" cy="177" rx="116" ry="13" fill="#071017" opacity=".28"/>
+        <g>
+          <path d="M232 111C256 82 281 70 307 70C295 95 295 119 310 141C281 140 255 128 234 118Z" fill="url(#star-fin-${u})"/>
+          <path d="M121 70C142 38 179 38 202 54C179 60 159 70 146 84Z" fill="url(#star-fin-${u})"/>
+          <path d="M160 155C170 180 195 184 211 167C188 167 173 159 167 151Z" fill="url(#star-fin-${u})"/>
+          <path d="M113 127C98 149 109 165 134 160C118 149 114 138 118 126Z" fill="url(#star-fin-${u})"/>
+          <path d="M59 115C64 83 106 62 164 63C209 64 241 82 248 105C256 131 220 153 167 158C113 163 69 146 61 128C58 123 58 119 59 115Z" fill="url(#star-body-${u})"/>
+          <path d="M59 115C64 83 106 62 164 63C209 64 241 82 248 105C256 131 220 153 167 158C113 163 69 146 61 128C58 123 58 119 59 115Z" fill="url(#star-scale-${u})" opacity=".58"/>
+          <path d="M59 115C64 83 106 62 164 63C209 64 241 82 248 105C256 131 220 153 167 158C113 163 69 146 61 128C58 123 58 119 59 115Z" fill="url(#star-shine-${u})"/>
+          <path d="M103 82C94 102 96 122 108 139" fill="none" stroke="#c77b43" stroke-width="1.4" opacity=".52"/>
+          <circle cx="86" cy="99" r="6.5" fill="#30251d"/><circle cx="84" cy="96.8" r="2" fill="#fffdf1"/>
+          <path d="M55 121Q67 126 79 124" fill="none" stroke="#b9724b" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M150 91l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM194 116l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM218 92l1.6 4.4L224 98l-4.4 1.6L218 104l-1.6-4.4L212 98l4.4-1.6z" fill="#fff9c7" stroke="#fff0a0" stroke-width=".7"/>
+        </g>
+      </svg>`;
+    }
     return `<svg class="fish-art-svg" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
         <linearGradient id="body-${u}" x1=".2" y1="0" x2=".7" y2="1">
@@ -1864,8 +2017,8 @@ body.screen-shake #stage{animation:stageShake .22s linear}
     }
 
     if (state.phase === 'bite') {
-      const t = clamp((now - state.biteStart) / 180, 0, 1);
-      const sink = easeOut(t) * 38;
+      const t = clamp((now - state.biteStart) / 110, 0, 1);
+      const sink = easeOut(t) * 62;
       x += Math.sin(now * .04) * 1.2;
       y += sink + Math.sin(now * .055) * 1.5;
       angle = -.08 + Math.sin(now * .04) * .08;
@@ -1921,6 +2074,14 @@ body.screen-shake #stage{animation:stageShake .22s linear}
     ctx.quadraticCurveTo(midX, midY, p.x, p.y - 10);
     ctx.stroke();
     ctx.restore();
+
+    if (!p.airborne && (state.phase === 'waiting' || state.phase === 'bite')) {
+      ctx.save();
+      ctx.globalAlpha = state.phase === 'bite' ? .9 : .68 + Math.sin(now * .002) * .1;
+      ctx.fillStyle = 'rgba(11,27,31,.62)';
+      ctx.beginPath(); ctx.ellipse(FLOAT_HOME.x + 46, FLOAT_HOME.y + 31, 15, 6, -.12, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
 
     if (!p.airborne) {
       ctx.save();
@@ -2170,9 +2331,6 @@ body.screen-shake #stage{animation:stageShake .22s linear}
 
     if (state.phase === 'casting' || state.phase === 'waiting' || state.phase === 'bite') {
       drawFishingRig(now);
-    } else if (state.phase === 'reel') {
-      drawReelScene(now, dt);
-      drawStardewBar(now);
     }
 
     updateParticles(dt);
@@ -2267,7 +2425,7 @@ body.screen-shake #stage{animation:stageShake .22s linear}
     el.albumTotal.textContent = TOTAL_SPECIES;
 
     if (owned === 0) {
-      el.titleProgress.textContent = '鱼篓还是空的 · 0 / 5';
+      el.titleProgress.textContent = '鱼篓还是空的 · 0 / ' + TOTAL_SPECIES;
     } else {
       const total = FISH_ORDER.reduce((sum, id) => sum + ((collection[id] && collection[id].count) || 0), 0);
       el.titleProgress.innerHTML = `鱼篓里已有 <b>${owned}</b> 种鱼 · 共钓到 <b>${total}</b> 尾`;
@@ -2282,26 +2440,27 @@ body.screen-shake #stage{animation:stageShake .22s linear}
       const caught = !!(saved && saved.count > 0);
       const rarity = RARITY[fish.rarity];
       const num = String(index + 1).padStart(2, '0');
-      return `<div class="album-row ${caught ? '' : 'locked'}">
+      const justCaught = state.phase === 'result' && state.currentCatch && state.currentCatch.id === id;
+      return `<div class="album-row ${caught ? '' : 'locked'} ${justCaught ? 'just-caught' : ''}">
         <span class="album-index">${num}</span>
         <div class="album-thumb">${fishSvg(id)}</div>
         <div class="album-info">
-          <b>${caught ? fish.name : '？？？'}</b>
+            <b>${fish.name}</b>
           <span class="rarity-line">
             <i class="rarity-dot" style="--rarity-color:${caught ? rarity.color : 'rgba(246,234,216,.3)'}"></i>
-            ${caught ? rarity.label + ' · ' + fish.en : '尚未记录'}
+            ${rarity.label} · ${caught ? fish.en : '尚未钓到'}
           </span>
           <small>${caught
             ? `钓到 <b>${saved.count}</b> 次 · 最长 <b>${saved.best.toFixed(1)} cm</b>`
-            : '在湖边再坐一会儿，也许就会遇见。'}</small>
+            : '还没钓到'}</small>
         </div>
       </div>`;
     }).join('');
   }
 
-  function openAlbum() {
+  function openAlbum(autoAfterCatch = false) {
     if (state.albumOpen) return;
-    if (state.phase !== 'ready') {
+    if (state.phase !== 'ready' && !(autoAfterCatch && state.phase === 'result' && state.currentCatch)) {
       if (state.phase === 'result') return;
       showToast('先把这一竿收回来，再看鱼篓。', 1800);
       return;
@@ -2314,6 +2473,7 @@ body.screen-shake #stage{animation:stageShake .22s linear}
     requestAnimationFrame(() => {
       el.albumShade.classList.add('open');
       el.albumPanel.classList.add('open');
+      if (autoAfterCatch) el.albumClose.focus({ preventScroll: true });
     });
   }
 
@@ -2326,6 +2486,7 @@ body.screen-shake #stage{animation:stageShake .22s linear}
       if (!state.albumOpen) {
         el.albumShade.classList.add('hidden');
         el.albumPanel.classList.add('hidden');
+          if (goalShown && !goalPromptShown && !continuedAfterGoal && state.phase === 'result') openGoalPanel();
       }
     }, 380);
   }
@@ -2381,7 +2542,7 @@ body.screen-shake #stage{animation:stageShake .22s linear}
     state.pulling = false;
     audio.setReel(false);
     document.body.classList.remove('screen-shake');
-    el.reelPanel.classList.remove('danger', 'pulling');
+    if (el.reelPanel) el.reelPanel.classList.remove('danger', 'pulling');
   }
 
   function startGame() {
@@ -2391,6 +2552,12 @@ body.screen-shake #stage{animation:stageShake .22s linear}
     state.sessionCaught = [];
     state.castCount = 0;
     goalShown = false;
+    goalPromptShown = false;
+    continuedAfterGoal = false;
+    closeGoalPanel();
+    const endButton = $('#endFishingBtn');
+    if (endButton) endButton.classList.remove('hidden');
+    sessionFinished = false;
     updateSessionHud();
     document.body.classList.add('playing');
     el.titleScreen.classList.add('is-leaving');
@@ -2414,7 +2581,7 @@ body.screen-shake #stage{animation:stageShake .22s linear}
     hideFloatHint();
     el.biteAlert.classList.add('hidden');
     el.hookFeedback.classList.add('hidden');
-    el.reelPanel.classList.add('hidden');
+    if (el.reelPanel) el.reelPanel.classList.add('hidden');
     el.resultScreen.classList.add('hidden');
     el.dock.classList.remove('hidden');
     el.dock.style.animation = 'none';
@@ -2436,34 +2603,24 @@ body.screen-shake #stage{animation:stageShake .22s linear}
     audio.select();
   }
 
+
   function pickFish(baitKey) {
     const odds = BAITS[baitKey].odds;
-    let roll = Math.random() * 100;
-    let picked = FISH_ORDER[0];
-    let acc = 0;
-    for (let i = 0; i < FISH_ORDER.length; i++) {
-      const id = FISH_ORDER[i];
-      acc += odds[id];
-      if (roll <= acc) {
-        picked = id;
-        break;
-      }
-    }
-    const base = FISH[picked];
-    const t = Math.pow(Math.random(), 1.65);
+    const eligible = eligibleFishIds();
+    const total = eligible.reduce((sum, id) => sum + (odds[id] || 0), 0);
+    let roll = Math.random() * total, picked = eligible[0] || 'silver';
+    for (const id of eligible) { roll -= odds[id] || 0; if (roll <= 0) { picked = id; break; } }
+    const base = FISH[picked], t = Math.pow(Math.random(), 1.65);
     const lengthRaw = base.length[0] + (base.length[1] - base.length[0]) * t;
     const sizeT = (lengthRaw - base.length[0]) / (base.length[1] - base.length[0]);
     const weightRaw = base.weight[0] + (base.weight[1] - base.weight[0]) * Math.pow(sizeT, 2.2);
-    return Object.assign({}, base, {
-      length: Number(lengthRaw.toFixed(1)),
-      weight: Number(weightRaw.toFixed(2)),
-      fight: base.fight * rand(.94, 1.06)
-    });
+    return Object.assign({}, base, { length: Number(lengthRaw.toFixed(1)), weight: Number(weightRaw.toFixed(2)), fight: base.fight * rand(.94, 1.06) });
   }
 
   function castLine() {
     if (state.phase !== 'ready') return;
     if (state.albumOpen) return;
+    if (rod.usesLeft <= 0) rod.usesLeft = ROD_TYPES.simple.max;
     state.phase = 'casting';
     state.castCount++;
     state.fish = pickFish(state.bait);
@@ -2490,25 +2647,19 @@ body.screen-shake #stage{animation:stageShake .22s linear}
     state.phase = 'waiting';
     state.waitStart = now;
     const bait = BAITS[state.bait];
-    const baseDelay = rand(bait.biteDelay[0], bait.biteDelay[1]);
-    state.biteAt = now + baseDelay;
-    const times = [now + baseDelay * rand(.34, .4), now + baseDelay * rand(.63, .7)];
-    if (baseDelay > 4500 && Math.random() < .55) times.push(now + baseDelay * .82);
-    state.nibbleTimes = times;
+    const baitSpeed = state.bait === 'lure' ? .62 : state.bait === 'corn' ? .82 : 1;
+    const delay = rand(bait.biteDelay[0], bait.biteDelay[1]) * baitSpeed;
+    state.nibbleTimes = [now + delay * .28, now + delay * .52, now + delay * .76];
+    state.biteAt = now + delay;
     state.nibbleIndex = 0;
     state.lastNibbleAt = 0;
-    state.biteWindow = bait.biteWindow;
+    state.biteWindow = 3;
     audio.splash(false);
     spawnRipple(FLOAT_HOME.x, FLOAT_HOME.y + 12, 33, 7, .3);
     spawnSplash(FLOAT_HOME.x, FLOAT_HOME.y + 4, 13, .8);
-    hideInstruction();
-    updateWaitBait();
-    showWaitHud();
-    setWaitText('水面很安静', '盯住浮漂 · 沉下去就点击提竿');
-    setPhase('等待鱼讯');
-    if (state.castCount === 1) {
-      showToast('浮漂轻轻点动时先别急，等它整个沉下去。', 3400);
-    }
+    hideInstruction(); updateWaitBait(); showWaitHud();
+    setWaitText('等待咬钩', '鱼正在轻轻试探。浮标完全沉下并出现 ! 时，按一次 A。');
+    setPhase('盯住浮标');
   }
 
   function triggerNibble(now) {
@@ -2528,8 +2679,10 @@ body.screen-shake #stage{animation:stageShake .22s linear}
     hideFloatHint();
     spawnRipple(FLOAT_HOME.x, FLOAT_HOME.y + 12, 38, 9, .44);
     spawnSplash(FLOAT_HOME.x, FLOAT_HOME.y, 22, 1.15);
-    setWaitText('沉下去了！', '现在提竿');
+    setWaitText('沉下去了！', '3 秒内按 A 或空格提竿');
+    if (el.hookButton) el.hookButton.textContent = 'A / 空格 · 3 秒';
     el.biteAlert.classList.remove('hidden');
+    if (el.hookButton) el.hookButton.focus({ preventScroll: true });
     setPhase('鱼咬钩了！');
     document.body.classList.add('screen-shake');
     setTimeout(() => document.body.classList.remove('screen-shake'), 230);
@@ -2552,7 +2705,10 @@ body.screen-shake #stage{animation:stageShake .22s linear}
     setPhase('空钩');
     let title = '惊鱼了';
     let sub = '这次太早了';
-    if (reason === 'late') {
+    if (reason === 'fight') {
+      title = '鱼挣脱了';
+      sub = '你按得很及时，可它还是甩掉了钩。';
+    } else if (reason === 'late') {
       title = '慢了半拍';
       sub = '鱼吐掉钩，游走了。';
     } else if (state.lastNibbleAt && now - state.lastNibbleAt < 700) {
@@ -2570,61 +2726,24 @@ body.screen-shake #stage{animation:stageShake .22s linear}
 
   function hookFish() {
     if (state.phase !== 'bite') return;
-    const now = performance.now();
-    const fish = state.fish;
-    const zone = calculateSafeZone(fish);
-    state.phase = 'reel';
-    state.reelStart = now;
-    state.reelIntroEnd = now + 620;
-    state.timeLeft = 20;
-    state.tension = 44;
-    state.progress = 0.36;
-    state.overTime = 0;
-    state.slackTime = 0;
-    state.pulling = false;
-    // 星露谷式拉锯的初始位置
-    state.sdFish = 0.5;
-    state.sdBar = 0.36;
-    state.sdVel = 0;
-    state.sdDir = 1;
-    state.sdNext = 0.4;
-    state.holding = false;
-    state.nextPullAt = state.reelIntroEnd + rand(1500, 2300);
-    state.lastWarnAt = 0;
-    state.lastPullSplashAt = 0;
-    state.safeLow = zone.low;
-    state.safeHigh = zone.high;
-    state.holding = true;
-
-    audio.hook();
-    spawnSplash(FLOAT_HOME.x, FLOAT_HOME.y, 25, 1.2);
-    el.biteAlert.classList.add('hidden');
-    hideWaitHud();
-    hideInstruction();
-    hideFloatHint();
-    el.reelPanel.classList.add('hidden');
-    el.reelKicker.textContent = '中鱼了';
-    el.reelFishName = null;
-    el.reelTimer.textContent = '20.0';
-    el.tensionState.textContent = '稳住';
-    el.progressText.textContent = '0%';
-    el.tensionFill.style.width = '44%';
-    el.tensionNeedle.style.left = '44%';
-    el.progressFill.style.width = '0%';
-    el.pullWarning.textContent = '鱼在发力！松一松线';
-    setCssVar('--safe-left', zone.low + '%');
-    setCssVar('--safe-width', (zone.high - zone.low) + '%');
-    setPhase('收线中');
-    if (state.fish && state.fish.fight > 2) {
-      el.reelKicker.textContent = '中鱼了 · 有点沉';
+    const escapeChance = { uncommon: .25, rare: .5, legend: .7 }[state.fish.rarity] || 0;
+    if (Math.random() < escapeChance) {
+      missHook('fight');
+      return;
     }
-    // The initial pull-to-hook press doubles as the start of reeling.
-    audio.setReel(false);
-    el.hookFeedbackTitle.textContent = '中鱼了！';
-    el.hookFeedbackSub.textContent = '按住空格上浮 · 松手下沉';
+    state.phase = 'hooked';
+    state.hookAt = performance.now();
+    state.holding = false;
+    audio.hook();
+    spawnSplash(FLOAT_HOME.x, FLOAT_HOME.y + 20, 25, 1.2);
+    el.biteAlert.classList.add('hidden');
+    hideWaitHud(); hideInstruction(); hideFloatHint();
+    if (el.reelPanel) el.reelPanel.classList.add('hidden');
+    setPhase('钓到鱼了');
+    el.hookFeedbackTitle.textContent = '钓到了！';
+    el.hookFeedbackSub.textContent = '轻轻把鱼带上岸';
     el.hookFeedback.classList.remove('hidden');
-    setTimeout(() => el.hookFeedback.classList.add('hidden'), 1550);
-    showToast('按住空格上浮 · 松手下沉', 2300);
+    el.hookFeedback.classList.add('hidden');
   }
 
   function updateReel(now, dt) {
@@ -2632,7 +2751,7 @@ body.screen-shake #stage{animation:stageShake .22s linear}
 
     if (now < state.reelIntroEnd) {
       el.reelTimer.textContent = '20.0';
-      el.reelPanel.classList.remove('danger', 'pulling');
+      if (el.reelPanel) el.reelPanel.classList.remove('danger', 'pulling');
       return;
     }
 
@@ -2657,10 +2776,10 @@ body.screen-shake #stage{animation:stageShake .22s linear}
     }
 
     // 星露谷式：鱼在右侧竖条里乱窜，按住空格让绿块上浮去兜住它
-    const fishSpeed = 0.13 + state.fish.fight * 0.038;
+    const fishSpeed = 0.16 + state.fish.fight * 0.085;
     state.sdNext -= dt;
     if (state.sdNext <= 0) {
-      state.sdNext = rand(0.32, 0.85);
+      state.sdNext = rand(0.42, 0.95) / (0.85 + state.fish.fight * 0.16);
       state.sdDir = Math.random() < 0.5 ? -1 : 1;
     }
     state.sdFish = clamp(
@@ -2668,14 +2787,15 @@ body.screen-shake #stage{animation:stageShake .22s linear}
       0.02, 0.98,
     );
 
-    state.sdVel += (state.holding ? 1.95 : -1.65) * dt;
-    state.sdVel = clamp(state.sdVel, -1.15, 1.15);
-    const barH = 0.30;
+    state.sdVel += (state.holding ? 2.0 : -0.72) * dt;
+    state.sdVel = clamp(state.sdVel, -0.85, 0.85);
+    const barH = catchZoneHeight();
     state.sdBar = clamp(state.sdBar + state.sdVel * dt * 1.7, 0, 1 - barH);
     if (state.sdBar <= 0 || state.sdBar >= 1 - barH) state.sdVel *= 0.3;
 
     const inBar = state.sdFish >= state.sdBar && state.sdFish <= state.sdBar + barH;
-    state.progress = clamp(state.progress + (inBar ? 0.34 : -0.12) * dt, 0, 1);
+    const lossRate = state.tackle === 'bobber' ? 0.07 : 0.12;
+    state.progress = clamp(state.progress + (inBar ? 0.34 : -lossRate) * dt, 0, 1);
 
     audio.setReel(state.holding);
 
@@ -2696,8 +2816,8 @@ body.screen-shake #stage{animation:stageShake .22s linear}
     el.progressFill.style.width = (state.progress * 100) + '%';
     el.progressText.textContent = Math.round(state.progress * 100) + '%';
     el.reelTimer.textContent = state.timeLeft.toFixed(1);
-    el.reelPanel.classList.toggle('pulling', state.pulling);
-    el.reelPanel.classList.toggle('danger', tension > 88);
+    if (el.reelPanel) el.reelPanel.classList.toggle('pulling', state.pulling);
+    if (el.reelPanel) el.reelPanel.classList.toggle('danger', tension > 88);
 
     let status = '稳住';
     if (state.pulling) status = '鱼在发力';
@@ -2718,6 +2838,8 @@ body.screen-shake #stage{animation:stageShake .22s linear}
       best: Math.max(previous.best, fish.length)
     };
     saveCollection();
+    rod.usesLeft = rod.usesLeft <= 1 ? ROD_TYPES.simple.max : rod.usesLeft - 1;
+    saveRod(); updateRodUi();
     updateCollectionUi();
     const caught = {
       id: fish.id,
@@ -2736,7 +2858,7 @@ body.screen-shake #stage{animation:stageShake .22s linear}
   }
 
   function catchFish() {
-    if (state.phase !== 'reel') return;
+    if (state.phase !== 'hooked') return;
     state.phase = 'result';
     resetStageInteraction();
     const caught = recordCatch(state.fish);
@@ -2746,19 +2868,21 @@ body.screen-shake #stage{animation:stageShake .22s linear}
     if (!goalShown && state.sessionCaught.length >= SESSION_GOAL) {
       goalShown = true;
       clearTimeout(resultTimer);
-      resultTimer = setTimeout(() => showResult(true, caught), 320);
+      resultTimer = setTimeout(() => { showResult(true, caught); openAlbum(true); }, 320);
       setTimeout(() => {
-        openGoalPanel();
-        showToast('已经钓到 ' + SESSION_GOAL + ' 条了', 1800);
+        if (!goalPromptShown && !continuedAfterGoal && !state.albumOpen && state.phase === 'result') {
+          openGoalPanel();
+          showToast('已经钓到 ' + SESSION_GOAL + ' 条了', 1800);
+        }
       }, 900);
       return;
     }
-    el.reelPanel.classList.add('hidden');
+    if (el.reelPanel) el.reelPanel.classList.add('hidden');
     setPhase('已入篓');
     spawnRipple(FLOAT_HOME.x + 72, FLOAT_HOME.y + 105, 47, 10, .3);
     spawnSplash(FLOAT_HOME.x + 72, FLOAT_HOME.y + 100, 16, 1.3);
     clearTimeout(resultTimer);
-    resultTimer = setTimeout(() => showResult(true, caught), 320);
+    resultTimer = setTimeout(() => { showResult(true, caught); openAlbum(true); }, 320);
   }
 
   function failReel(reason) {
@@ -2772,7 +2896,7 @@ body.screen-shake #stage{animation:stageShake .22s linear}
     } else {
       audio.fail();
     }
-    el.reelPanel.classList.add('hidden');
+    if (el.reelPanel) el.reelPanel.classList.add('hidden');
     spawnRipple(FLOAT_HOME.x + 50, FLOAT_HOME.y + 105, 40, 9, .2);
     setPhase('空钩');
     clearTimeout(resultTimer);
@@ -2792,7 +2916,7 @@ body.screen-shake #stage{animation:stageShake .22s linear}
       const rarity = RARITY[fish.rarity];
       const index = FISH_ORDER.indexOf(data.id) + 1;
       el.resultKicker.textContent = 'CAUGHT IN THE DUSK';
-      el.resultNumber.textContent = 'NO. ' + String(index).padStart(2, '0') + ' / 05';
+      el.resultNumber.textContent = 'NO. ' + String(index).padStart(2, '0') + ' / ' + String(TOTAL_SPECIES).padStart(2, '0');
       el.resultName.textContent = fish.name;
       el.resultRarity.textContent = rarity.label;
       el.resultRarity.style.setProperty('--rarity-color', rarity.color);
@@ -2809,7 +2933,6 @@ body.screen-shake #stage{animation:stageShake .22s linear}
       el.newRecord.classList.toggle('hidden', !data.newRecord);
       el.resultFirst.classList.toggle('hidden', !data.firstCatch);
       el.retryBtn.querySelector('span').textContent = '再钓一竿';
-      showToast('已收入鱼篓 · ' + fish.name, 2600);
     } else {
       const reason = data || 'timeout';
       el.resultKicker.textContent = 'A QUIET ESCAPE';
@@ -2833,7 +2956,7 @@ body.screen-shake #stage{animation:stageShake .22s linear}
       el.resultFirst.classList.add('hidden');
     }
 
-    setTimeout(() => el.retryBtn.focus({ preventScroll: true }), 220);
+    setTimeout(() => (success ? el.albumClose : el.retryBtn).focus({ preventScroll: true }), 220);
   }
 
   function retry() {
@@ -2854,15 +2977,12 @@ body.screen-shake #stage{animation:stageShake .22s linear}
     } catch (e) {}
   }
 
-  /** 玩家点了「收竿回去 / 收竿」：让外层剧情直接往下走 */
-  function notifyAdvance() {
-    try {
-      window.parent && window.parent.postMessage({ source: 'oubujidao-minigame', type: 'advance' }, '*');
-    } catch (e) {}
-  }
-
   function finishGame() {
+    if (sessionFinished || state.phase === 'title') return;
     notifyFinished('manual');
+    closeGoalPanel();
+    const endButton = $('#endFishingBtn');
+    if (endButton) endButton.classList.add('hidden');
     closeAlbum();
     clearTimeout(resultTimer);
     resetStageInteraction();
@@ -2882,7 +3002,15 @@ body.screen-shake #stage{animation:stageShake .22s linear}
     hideFloatHint();
     el.toast.classList.remove('show');
     clearTimeout(toastTimer);
-    el.titleScreen.classList.remove('hidden', 'is-leaving');
+    // 结束交给外层统一卡片，不再回到标题页
+    try {
+      window.parent && window.parent.postMessage({
+        source: 'xiaoji-fishing',
+        type: 'fishing-done',
+        caught: state.sessionCaught.length,
+        species: FISH_ORDER.filter(id => collection[id] && collection[id].count > 0).length
+      }, '*');
+    } catch (e) {}
     updateCollectionUi();
     setPhase('湖边');
     audio.setReel(false);
@@ -2928,13 +3056,17 @@ body.screen-shake #stage{animation:stageShake .22s linear}
         if (now >= state.biteAt) startBite(now);
         break;
       case 'bite':
-        if (now - state.biteStart > state.biteWindow * 1000) missHook('late');
+        {
+          const left = Math.max(0, state.biteWindow * 1000 - (now - state.biteStart));
+          if (el.hookButton) el.hookButton.textContent = 'A / 空格 · ' + Math.ceil(left / 1000) + ' 秒';
+          if (left <= 0) missHook('late');
+        }
         break;
       case 'miss':
         if (now - state.missAt > 1950) enterReady();
         break;
-      case 'reel':
-        updateReel(now, dt);
+      case 'hooked':
+        if (now - state.hookAt >= 280) catchFish();
         break;
       default:
         break;
@@ -2944,9 +3076,22 @@ body.screen-shake #stage{animation:stageShake .22s linear}
   function loop(now) {
     const dt = Math.min(.05, Math.max(0, (now - lastFrame) / 1000));
     lastFrame = now;
-    updateGame(now, dt);
-    drawScene(now, dt);
-    requestAnimationFrame(loop);
+    try {
+      updateGame(now, dt);
+      drawScene(now, dt);
+    } catch (error) {
+      console.error('Fishing frame recovered:', error);
+      state.phase = 'ready';
+      state.fish = null;
+      hideWaitHud(); hideInstruction(); hideFloatHint();
+      el.biteAlert.classList.add('hidden');
+      el.hookFeedback.classList.add('hidden');
+      el.dock.classList.remove('hidden');
+      setPhase('选择鱼饵');
+      showToast('钓鱼状态已恢复，请再试一次。', 2500);
+    } finally {
+      requestAnimationFrame(loop);
+    }
   }
 
   /* ------------------------------------------------------------------ *
@@ -2979,71 +3124,49 @@ body.screen-shake #stage{animation:stageShake .22s linear}
       e.preventDefault();
       castLine();
     } else if (state.phase === 'waiting') {
-      e.preventDefault();
-      missHook('early');
+      e.preventDefault(); missHook('early');
     } else if (state.phase === 'bite') {
       e.preventDefault();
       hookFish();
-    } else if (state.phase === 'reel') {
-      e.preventDefault();
-      state.holding = true;
-      audio.setReel(true);
     }
   }
 
   function handleKeyDown(e) {
-    if (e.code === 'KeyM' && !e.repeat) {
-      toggleMute();
+    if (e.code === 'KeyM' && !e.repeat) { toggleMute(); return; }
+    if (e.code === 'Escape') { if (state.albumOpen) closeAlbum(); return; }
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+      if (!e.repeat && (state.phase === 'waiting' || state.phase === 'bite')) missHook('scared');
+      else if (!e.repeat && state.phase === 'ready') showToast('跑动会惊走鱼群，请慢慢靠近水边。', 1800);
       return;
     }
-    if (e.code === 'Escape') {
-      if (state.albumOpen) closeAlbum();
-      return;
-    }
-    if (e.code !== 'Space' || e.repeat) return;
+    if ((e.code !== 'Space' && e.code !== 'KeyA') || e.repeat) return;
     if (state.phase === 'result') return;
-    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.closest('#endFishingBtn, #goalPanel'))) return;
     e.preventDefault();
-
-    if (state.phase === 'title') {
-      startGame();
-    } else if (state.phase === 'ready') {
-      if (!state.albumOpen) castLine();
-    } else if (state.phase === 'waiting') {
-      missHook('early');
-    } else if (state.phase === 'bite') {
-      hookFish();
-    } else if (state.phase === 'reel') {
-      state.holding = true;
-      audio.setReel(true);
-    }
+    if (state.phase === 'title') startGame();
+    else if (state.phase === 'ready' && e.code === 'Space' && !state.albumOpen) castLine();
+    else if (state.phase === 'waiting') missHook('early');
+    else if (state.phase === 'bite') hookFish();
   }
 
-  function handleKeyUp(e) {
-    if (e.code !== 'Space') return;
-    if (state.phase === 'reel') {
-      state.holding = false;
-      audio.setReel(false);
-    }
-  }
+  function handleKeyUp(e) { /* one-button hook uses keydown only */ }
 
-  function handlePointerUp() {
-    if (state.phase === 'reel' && state.holding) {
-      state.holding = false;
-      audio.setReel(false);
-    }
-  }
+  function handlePointerUp() { /* no held reel control */ }
 
   let goalShown = false;
+  let goalPromptShown = false;
+  let continuedAfterGoal = false;
 
   function updateSessionHud() {
     const goal = $('#sessionGoal');
     const count = $('#sessionCount');
     if (goal) goal.textContent = String(SESSION_GOAL);
-    if (count) count.textContent = String(Math.min(state.sessionCaught.length, SESSION_GOAL));
+    if (count) count.textContent = String(state.sessionCaught.length);
   }
 
   function openGoalPanel() {
+    if (goalPromptShown) return;
+    goalPromptShown = true;
     const panel = $('#goalPanel');
     const num = $('#goalCount');
     if (num) num.textContent = String(state.sessionCaught.length);
@@ -3057,16 +3180,27 @@ body.screen-shake #stage{animation:stageShake .22s linear}
 
   function bindEvents() {
     el.startBtn.addEventListener('click', startGame);
+    $('#endFishingBtn').addEventListener('click', () => {
+      if (window.parent !== window) {
+        window.parent.postMessage({ source: 'xiaoji-fishing', type: 'fishing-exit' }, '*');
+        return;
+      }
+      finishGame();
+    });
+    if (el.hookButton) el.hookButton.addEventListener('click', e => { e.stopPropagation(); hookFish(); });
     // 「够一篓了」那块面板写在脚本后面，直接取元素会拿到 null，
     // 所以用事件委托：点在 #goalMore / #goalDone 上都接得住
     document.addEventListener('click', (e) => {
       const btn = e.target && e.target.closest ? e.target.closest('#goalMore, #goalDone') : null;
       if (!btn) return;
       audio.ui();
-      closeGoalPanel();
       if (btn.id === 'goalDone') {
-        notifyAdvance();
         finishGame();
+      } else {
+        closeGoalPanel();
+        continuedAfterGoal = true;
+        enterReady();
+        showToast('可以继续钓鱼，也可以随时结束。', 2400);
       }
     });
     el.castBtn.addEventListener('click', () => castLine());
@@ -3075,6 +3209,7 @@ body.screen-shake #stage{animation:stageShake .22s linear}
       if (!btn) return;
       selectBait(btn.dataset.bait);
     });
+
 
     el.stage.addEventListener('pointerdown', handleStagePointerDown);
     window.addEventListener('pointerup', handlePointerUp);
@@ -3094,7 +3229,6 @@ body.screen-shake #stage{animation:stageShake .22s linear}
     el.retryBtn.addEventListener('click', retry);
     el.finishBtn.addEventListener('click', () => {
       audio.ui();
-      notifyAdvance();
       finishGame();
     });
 
@@ -3120,13 +3254,16 @@ body.screen-shake #stage{animation:stageShake .22s linear}
     syncMuteUi();
     audio.setMuted(muted);
     updateBaitUi();
+    updateRodUi();
     updateCollectionUi();
     scaleStage();
     bindEvents();
+    // 开场交给外层统一卡片，这里直接开始
+    if (!waitForStoryStart(startGame)) startGame();
   window.__xiaojiFishing = {
     finish: () => finishGame(),
     caught: () => state.sessionCaught.length,
-    reel: () => ({ phase: state.phase, p: state.progress, fish: state.sdFish, bar: state.sdBar, hold: state.holding }),
+    reel: () => ({ phase: state.phase, usesLeft: rod.usesLeft, fish: state.fish && state.fish.id }),
   };
     requestAnimationFrame(loop);
   }
@@ -3138,13 +3275,9 @@ body.screen-shake #stage{animation:stageShake .22s linear}
       return {
         phase: state.phase,
         bait: state.bait,
-        tension: Math.round(state.tension * 10) / 10,
-        progress: Math.round(state.progress * 1000) / 1000,
-        timeLeft: Math.round(state.timeLeft * 10) / 10,
-        holding: state.holding,
-        pulling: state.pulling,
-        safeLow: state.safeLow,
-        safeHigh: state.safeHigh
+        fish: state.fish && state.fish.id,
+        usesLeft: rod.usesLeft,
+        rod: rod.type,
       };
     },
     getCollection: publicCollection,
@@ -3160,11 +3293,6 @@ body.screen-shake #stage{animation:stageShake .22s linear}
 
 </script>
 
-<div id="sessionHud" class="session-hud">
-  <span class="session-hud__label">本局</span>
-  <b id="sessionCount">0</b>
-  <span class="session-hud__goal">/ <i id="sessionGoal">3</i> 条</span>
-</div>
 <div id="goalPanel" class="goal-panel hidden">
   <div class="goal-card">
     <p class="goal-kicker">够一篓了</p>
@@ -3177,32 +3305,40 @@ body.screen-shake #stage{animation:stageShake .22s linear}
   </div>
 </div>
 <style>
-.session-hud{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;
-  display:flex;align-items:baseline;gap:6px;padding:6px 14px;border-radius:999px;
-  background:rgba(18,14,10,.62);border:1px solid rgba(255,214,150,.28);
+.session-hud{position:static;transform:none;z-index:auto;
+  display:flex;align-items:center;gap:6px;height:44px;box-sizing:border-box;padding:0 12px;border-radius:13px;white-space:nowrap;
+  background:repeating-linear-gradient(0deg,rgba(104,78,49,.025) 0 1px,transparent 1px 5px),#f3e7c9;
+  border:1px solid rgba(111,84,55,.32);box-shadow:0 4px 14px rgba(74,54,33,.12);
   font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif;font-size:12px;letter-spacing:.08em;
-  color:rgba(255,236,208,.85);backdrop-filter:blur(6px)}
-.session-hud b{font-size:16px;color:#ffe1a8;font-weight:600}
-.session-hud__goal{color:rgba(255,236,208,.55)}
+  color:#66543d;backdrop-filter:blur(4px)}
+.session-hud b{font-size:16px;color:#55432e;font-weight:700}
+.session-hud__goal{color:#887452}
 .session-hud__goal i{font-style:normal}
-.goal-panel{position:fixed;inset:0;z-index:70;display:grid;place-items:center;
-  background:rgba(6,6,10,.72);backdrop-filter:blur(3px)}
+body:not(.playing) .session-hud,body:not(.playing) .end-fishing-btn{display:none}
+.goal-panel{position:fixed;inset:0;z-index:85;display:grid;place-items:center;
+  background:rgba(56,47,34,.24);backdrop-filter:blur(3px)}
 .goal-panel.hidden{display:none}
 .goal-card{width:min(420px,84vw);padding:22px 24px;border-radius:16px;text-align:center;
-  background:linear-gradient(180deg,rgba(40,34,28,.97),rgba(24,20,17,.97));
-  border:1px solid rgba(255,214,150,.24);box-shadow:0 18px 50px rgba(0,0,0,.55);
-  color:#f6efe2;font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif}
-.goal-kicker{margin:0 0 6px;font-size:11px;letter-spacing:.18em;color:rgba(255,214,150,.75)}
-.goal-title{margin:0 0 8px;font-size:20px;font-weight:500}
-.goal-title b{color:#ffe1a8}
-.goal-lead{margin:0 0 16px;font-size:12.5px;color:rgba(246,239,226,.65)}
+  background:repeating-linear-gradient(0deg,rgba(104,78,49,.025) 0 1px,transparent 1px 5px),#f3e7c9;
+  border:1px solid rgba(111,84,55,.48);box-shadow:0 22px 62px rgba(48,36,23,.28),inset 0 1px 0 rgba(255,250,229,.86);
+  color:#4d3e2d;font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif}
+.goal-kicker{margin:0 0 6px;font-size:11px;letter-spacing:.18em;color:#8d744f}
+.goal-title{margin:0 0 8px;font-size:20px;font-weight:600;color:#4d402e}
+.goal-title b{color:#766348}
+.goal-lead{margin:0 0 16px;font-size:12.5px;color:#6f5c43}
 .goal-actions{display:flex;gap:10px;justify-content:center}
 .goal-actions button{flex:1;padding:10px 0;border-radius:10px;font-size:13px;cursor:pointer;
-  border:1px solid rgba(255,214,150,.28);background:rgba(255,236,208,.06);color:#f0e6d6;
+  border:1px solid rgba(111,84,55,.32);background:rgba(255,250,232,.56);color:#66543d;
   transition:background .2s,transform .1s}
-.goal-actions button:hover{background:rgba(255,236,208,.14)}
+.goal-actions button:hover{background:rgba(255,250,232,.86)}
 .goal-actions button:active{transform:scale(.98)}
-#goalDone{background:linear-gradient(180deg,#f4c46a,#e0a345);color:#2a1f10;border-color:transparent;font-weight:600}
+#goalDone{background:linear-gradient(145deg,#9b815b,#766348);color:#fff3d8;border-color:#8a6743;font-weight:600}
+.end-fishing-btn{position:static;align-self:center;flex:none;margin-left:auto;padding:0 18px;height:42px;border:1px solid #8a6743;border-radius:12px;
+  background:linear-gradient(145deg,#9b815b,#766348);box-shadow:0 8px 24px rgba(48,36,23,.24),inset 0 1px 0 rgba(255,248,224,.35);
+  color:#fff3d8;font:700 13px system-ui,-apple-system,"Noto Sans SC",sans-serif;white-space:nowrap;cursor:pointer}
+.end-fishing-btn:hover{filter:brightness(1.05)}
+@media(max-width:620px){.session-hud{height:40px;gap:4px;padding:0 8px;font-size:10px}.session-hud__label{display:none}.session-hud b{font-size:14px}.end-fishing-btn{height:38px;padding:0 12px;font-size:11px}}
+
 </style>
 </body>
 </html>

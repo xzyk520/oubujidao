@@ -61,8 +61,7 @@ export const CHAPTER_2: Step[] = [
   {
     bg: img('2.2-ward.jpg'),
     sec: '2.4',
-    fadeIn: 'black',
-    fadeMs: 800,
+    skipDip: true,
     wait: 1600,
     hit: 'steps',
   },
@@ -82,13 +81,17 @@ export const CHAPTER_2: Step[] = [
 
   /* ================= 2.5 打包 ================= */
 
-  { bg: img('2.5-room.jpg'), sec: '2.5', minigame: 'packing' },
+  { bg: img('2.5-room.jpg'), sec: '2.5', minigame: 'packing', amb: null },
 
   /* ================= 2.6 衣柜 ================= */
 
-  // 直接进礼物：中间不留空拍，画面和第一张卡片几乎同时到
-  d('2.6-gift.jpg', '小布', '生日快乐。听说你最近开始学画画了。希望你能用得上。——哥', {
+  {
+    bg: img('2.5-closet.jpg'),
     sec: '2.6',
+    text: '小吉打开了衣柜，里面整整齐齐摆了六个礼物。',
+    narration: true,
+  },
+  d('2.6-gift.jpg', '小布', '生日快乐。听说你最近开始学画画了。希望你能用得上。——哥', {
     tag: '卡片',
   }),
   d('2.6-gift.jpg', '小布', '生日快乐。听说你想学建筑。这个应该会有用。——哥', { tag: '卡片' }),

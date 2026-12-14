@@ -9,20 +9,22 @@ import { RainRun } from './BoatRain'
 import { BoatGame } from './BoatGame'
 import { HtmlMinigame } from './HtmlMinigame'
 import { MinigameGate } from './GameIntro'
+import { MiniResult } from './MiniResult'
+import { MINIGAME_REVEAL_MS, MinigameTransition, useMinigameTransition } from './MinigameTransition'
 import { SmoresGame } from './SmoresGame'
 import { Packing } from './Ch2Games'
 import { SlidePuzzle } from './Ch3Games'
-import { DeliveryRun } from './DeliveryRun'
+import { ScooterGame } from './ScooterGame'
 import { OfficeWalk } from './OfficeWalk'
 import { NightMarket } from './NightMarket'
 import { BalloonAim } from './BalloonAim'
 import { Uno } from './Uno'
 import { Firefly } from './Ch5Games'
-import { FishGame } from './FishGame'
+import { FishingGame } from './FishingGame'
 import { WindowFind } from './WindowFind'
 import { SplitScene } from '../components/SplitScene'
 import { RageMontage } from '../components/RageMontage'
-import { EndMontage } from '../components/EndMontage'
+import { EpilogueGame } from './EpilogueGame'
 import { PhoneInsert } from '../components/PhoneInsert'
 import { BreakFx } from '../components/BreakFx'
 import { VideoScene } from '../components/VideoScene'
@@ -82,6 +84,8 @@ interface Props {
 }
 
 export function StoryPlayer({ steps, startAt, act, onPersist, onComplete, onExit, settleBg }: Props) {
+  const { curtain, transition } = useMinigameTransition()
+  const minigameReturn = useRef<number | null>(null)
   const [index, setIndex] = useState(() => Math.min(Math.max(startAt, 0), steps.length - 1))
   /** 选项选完之后插入的几句台词，播完就回到主线 */
   const [branch, setBranch] = useState<Step[] | null>(null)
@@ -172,6 +176,15 @@ export function StoryPlayer({ steps, startAt, act, onPersist, onComplete, onExit
   const indexRef = useRef(index)
   indexRef.current = index
 
+  // Warm the next story image during the round so it is ready at the black frame.
+  const returnBackground = step?.minigame ? steps[index + 1]?.bg : undefined
+  useEffect(() => {
+    if (!returnBackground || returnBackground === step?.bg || returnBackground === 'black' || returnBackground === 'white') return
+    const image = new Image()
+    image.src = returnBackground
+    void image.decode().catch(() => {})
+  }, [returnBackground, step?.bg])
+
   /** 刚换步时的点击会被忽略，避免一次点击连跳两屏 */
   const lastChange = useRef(0)
   /** 跳过演出能落到的第一步：第一句没有名字的旁白 */
@@ -179,12 +192,13 @@ export function StoryPlayer({ steps, startAt, act, onPersist, onComplete, onExit
 
   const { shown, done, skip } = useTypewriter(textReady ? lineText : '')
 
-  function go(next: number) {
+  function go(next: number, fromMinigame = false) {
     if (next >= steps.length) {
       onComplete()
       return
     }
     setBranch(null)
+    minigameReturn.current = fromMinigame ? next : null
     lastChange.current = performance.now()
     setGameAwaitsClick(false)
     setIndex(next)
@@ -208,14 +222,14 @@ export function StoryPlayer({ steps, startAt, act, onPersist, onComplete, onExit
       setGameAwaitsClick(true)
       return
     }
-    setGameAwaitsClick(false)
-    go(indexRef.current + 1)
+    transition(() => go(indexRef.current + 1, true))
   }
 
   // 从存档/跳关直接落到一章中间：把这一步之前最后一次设置的环境音补上，
   // 否则会一直安静到下一个 amb 步才响（第二章整章下雨尤其明显）
   useEffect(() => {
     bgmKeyRef.current = null // 换章重来：清掉上一章专用的 BGM 标记
+    noBgmRef.current = false
     for (let i = Math.min(startAt, steps.length - 1); i >= 0; i -= 1) {
       const amb = steps[i].amb
       if (amb !== undefined) {
@@ -301,13 +315,14 @@ export function StoryPlayer({ steps, startAt, act, onPersist, onComplete, onExit
       return
     }
     setSettled(false)
-    const t2 = window.setTimeout(() => setSettled(true), BG_SETTLE_MS)
+    const settleTime = minigameReturn.current === index ? MINIGAME_REVEAL_MS : BG_SETTLE_MS
+    const t2 = window.setTimeout(() => setSettled(true), settleTime)
     return () => window.clearTimeout(t2)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, step?.bg, settleBg])
 
   function nextStep(force: boolean) {
-    if (!step || step.chapter || step.minigame || step.choice || step.video) return
+    if (!step || step.chapter || step.minigame || step.choice || step.video || step.fx === 'ending') return
     if (!force && performance.now() - lastChange.current < 110) return
     if (!force && step.text && !done) {
       skip()
@@ -388,6 +403,7 @@ export function StoryPlayer({ steps, startAt, act, onPersist, onComplete, onExit
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return
       if (step.choice) {
         const n = Number(e.key)
         if (n >= 1 && n <= step.choice.options.length) {
@@ -397,6 +413,7 @@ export function StoryPlayer({ steps, startAt, act, onPersist, onComplete, onExit
         }
       }
       if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') {
+        if (step.minigame || step.fx === 'ending') return
         e.preventDefault()
         advance()
       } else if (e.key === 'Escape') {
@@ -409,6 +426,7 @@ export function StoryPlayer({ steps, startAt, act, onPersist, onComplete, onExit
 
   // 每一章一条 BGM，循环铺满整章
   const chapterKey = (() => {
+    if (act && /^ch[1-6]$/.test(act)) return act
     for (const st of steps) {
       const m = /\/assets\/(ch\d)/.exec(st.bg ?? '')
       if (m) return m[1]
@@ -459,7 +477,7 @@ export function StoryPlayer({ steps, startAt, act, onPersist, onComplete, onExit
     if (!el) return
     // 剧情步自带 BGM 的段落（序章）由上面那条 effect 负责，这里不要抢
     if (step?.bgm) return
-    if (!bgmOn) {
+    if (!bgmOn || step?.minigame === 'scooter') {
       el.pause()
       return
     }
@@ -467,21 +485,20 @@ export function StoryPlayer({ steps, startAt, act, onPersist, onComplete, onExit
       el.pause()
       return
     }
-    // 这一章里已经用 step.bgm 换过专门的曲子（比如病房的 angerWard）：别再抢回章节默认曲
-    if (bgmKeyRef.current) return
-    if (!chapterKey) {
+    const key = bgmKeyRef.current ?? chapterKey
+    if (!key) {
       el.pause()
       return
     }
-    const src = `/bgm/${chapterKey}.mp3`
+    const src = BGM_FILES[key] ?? `/bgm/${key}.mp3`
     if (!el.src.endsWith(src)) {
       el.src = src
       el.currentTime = 0
     }
     el.loop = true
-    el.volume = 0.16 * bgmGain(chapterKey)
+    el.volume = 0.16 * bgmGain(key)
     void el.play().catch(() => {})
-  }, [chapterKey, bgmOn, index, step?.noBgm])
+  }, [chapterKey, bgmOn, index, step?.noBgm, step?.minigame])
 
   // 有台词配音时把 BGM 压低一点，避免盖住人声；过场/小游戏时也压
   useEffect(() => {
@@ -543,8 +560,9 @@ export function StoryPlayer({ steps, startAt, act, onPersist, onComplete, onExit
     : portraitOf(step.who, step.mood, step.tag, act, xiaodaoFormAt(steps, index))
 
   return (
+    <MinigameTransition.Provider value={transition}>
     <div className="prologue" onClick={advance}>
-      <Stage step={step} index={index} />
+      <Stage step={step} index={index} skipDip={step.skipDip || minigameReturn.current === index} />
 
       {portrait && textReady && (
         <img
@@ -608,7 +626,7 @@ export function StoryPlayer({ steps, startAt, act, onPersist, onComplete, onExit
       <audio ref={audioRef} preload="auto" />
       <audio ref={bgmRef} preload="auto" loop />
 
-      <div className="hud" onClick={(e) => e.stopPropagation()}>
+      <div className={step.minigame ? "hud hud--minigame" : "hud"} onClick={(e) => e.stopPropagation()}>
         <button
           type="button"
           className={bgmOn ? 'hud__btn is-on' : 'hud__btn'}
@@ -656,7 +674,7 @@ export function StoryPlayer({ steps, startAt, act, onPersist, onComplete, onExit
             onClick={() => {
               // 跳过的玩家按满分算：打气球这关默认十发全中，摊主那句「十个！恭喜！」才说得通
               if (step.minigame === 'shooting') setResult(10)
-              go(indexRef.current + 1)
+              minigameDone(true)
             }}
             title="直接结束这个小游戏，继续剧情"
           >
@@ -666,7 +684,7 @@ export function StoryPlayer({ steps, startAt, act, onPersist, onComplete, onExit
         <button type="button" className="hud__btn" onClick={() => setCodexOpen(true)}>
           图鉴 {collected.length}/{COLLECTIBLES.length}
         </button>
-        {!step.minigame && !step.chapter && (
+        {!step.minigame && !step.chapter && step.fx !== 'ending' && (
           <button type="button" className="hud__btn" onClick={() => setSkipOpen(true)}>
             跳过
           </button>
@@ -679,7 +697,7 @@ export function StoryPlayer({ steps, startAt, act, onPersist, onComplete, onExit
       {step.insert && <PhoneInsert key={step.insert + index} src={step.insert} typing={step.insertTyping} />}
 
       {step.fx === 'split' && <SplitScene key="split" />}
-      {step.fx === 'ending' && <EndMontage key="ending" onDone={() => go(indexRef.current + 1)} />}
+      {step.fx === 'ending' && <EpilogueGame key="ending" onDone={() => minigameDone(true)} />}
       {step.fx === 'rage' && (
         <RageMontage key="rage" onDone={() => go(indexRef.current + 1)} />
       )}
@@ -691,73 +709,54 @@ export function StoryPlayer({ steps, startAt, act, onPersist, onComplete, onExit
           src={step.video}
           text={step.videoText}
           endHold={step.endHold}
+          rate={step.video.includes('crystal') ? 0.8 : 1}
           onDone={() => go(indexRef.current + 1)}
         />
       )}
 
       {/* 小游戏：gameRun 一变就整块重挂，用来「再来一次」 */}
       <Fragment key={gameRun}>
-      {step.minigame === 'bike' && <BikeGame onDone={minigameDone} onRestart={replayGame} />}
+      {step.minigame === 'bike' && <BikeGame onDone={() => minigameDone(true)} onRestart={replayGame} />}
       {step.minigame === 'tiles' && (
-        <MinigameGate
-          kicker="GAME 2 · COLOR TILES"
-          title="四色方块"
-          lead="宿舍的灯关了，只有手机屏幕还亮着。这是他玩了很久的那个小游戏。"
-          rules={[
-            ['① 滑动', 'WASD 或方向键，整盘方块会朝这个方向滑一格。'],
-            ['② 消除', '四个同色挨在一起就成了，消掉之后会补新的。'],
-            ['③ 步数', '起始 8 步，每消一组补 1 步；清完一关补回 8 步。'],
-            ['④ 目标', '尽量多消几组，分数越高越好。'],
-          ]}
-          foot="步数用完这一局就结束"
-          cta="开始"
-        >
+        <MinigameGate game="tiles">
           <ColorTiles onDone={() => minigameDone(true)} onRestart={replayGame} />
         </MinigameGate>
       )}
       {step.minigame === 'chores' && (
-          <HtmlMinigame src="/minigames/overcooked.html" title="下班后的厨房" hint="下班后的夜晚 · 把该收拾的都收拾掉" onDone={minigameDone} />
-        )}
-      {step.minigame === 'boat' && (
-        <BoatGame onDone={minigameDone} voiceOn={voiceOn} />
-      )}
-      {step.minigame === 'rain' && (
-          <HtmlMinigame src="/minigames/runner.html" title="雨夜归途" hint="雨夜奔跑 · 一路跑回哥哥家" onDone={minigameDone} ownResult />
-        )}
-      {step.minigame === 'packing' && (
-        <MinigameGate
-          kicker="GAME 3 · PACKING"
-          title="收拾哥哥的房间"
-          lead="雨声被关在门外。小布的房间还保持着他离开时的样子，桌上、抽屉里都是东西。"
-          rules={[
-            ['① 点开', '点房间里的物件，会看到它背后的一段回忆。'],
-            ['② 看完', '四样东西都要看一遍。'],
-            ['③ 不用急', '没有倒计时，慢慢来。'],
-          ]}
-          foot="四段回忆拼起来，才是他这六年"
-          cta="开始收拾"
-        >
-          <Packing onDone={minigameDone} />
+        <MinigameGate game="chores" prewarm>
+          <HtmlMinigame game="chores" src="/minigames/overcooked.html" onDone={minigameDone} onRestart={replayGame} />
         </MinigameGate>
       )}
-      {step.minigame === 'office' && <OfficeWalk onDone={minigameDone} onRestart={replayGame} />}
+      {step.minigame === 'boat' && (
+        <MinigameGate game="boat" prewarm>
+          <BoatGame onDone={minigameDone} onRestart={replayGame} voiceOn={voiceOn} />
+        </MinigameGate>
+      )}
+      {step.minigame === 'rain' && (
+        <MinigameGate game="rain" prewarm>
+          <HtmlMinigame game="rain" src="/minigames/runner.html" onDone={minigameDone} onRestart={replayGame} />
+        </MinigameGate>
+      )}
+      {step.minigame === 'packing' && (
+        <MinigameGate game="packing">
+          <Packing onDone={() => minigameDone(true)} onRestart={replayGame} />
+        </MinigameGate>
+      )}
+      {step.minigame === 'office' && <OfficeWalk onDone={() => minigameDone(true)} onRestart={replayGame} />}
       {step.minigame === 'scooter' && (
-          <HtmlMinigame src="/minigames/delivery.html" title="小吉速递" hint="深夜送外卖 · 在时限内送完最后一单" onDone={minigameDone} ownResult />
-        )}
+        <MinigameGate game="scooter" prewarm>
+          <ScooterGame onDone={minigameDone} musicOn={bgmOn} />
+        </MinigameGate>
+      )}
+
+      {step.minigame === 'foodrun' && (
+        <MinigameGate game="foodrun" prewarm>
+          <NightMarket onDone={minigameDone} />
+        </MinigameGate>
+      )}
       {step.minigame === 'slide' && (
-        <MinigameGate
-          kicker="GAME 3 · SLIDE PUZZLE"
-          title="拼回去的图"
-          lead="凌晨两点，报告还差最后一点。屏幕上是他画过的那栋房子，被切成了几块。"
-          rules={[
-            ['① 移动', '点空格子旁边的方块，它会滑进空位。'],
-            ['② 还原', '把方块按顺序拼回去。'],
-            ['③ 计步', '步数会记着，但没有上限。'],
-          ]}
-          foot="拼完就下班"
-          cta="开始拼图"
-        >
-          <SlidePuzzle onDone={minigameDone} />
+        <MinigameGate game="slide">
+          <SlidePuzzle onDone={() => minigameDone(true)} onRestart={replayGame} />
         </MinigameGate>
       )}
       {step.minigame === 'shooting' && (
@@ -769,78 +768,38 @@ export function StoryPlayer({ steps, startAt, act, onPersist, onComplete, onExit
         />
       )}
       {step.minigame === 'uno' && (
-        <MinigameGate
-          kicker="GAME 2 · UNO"
-          title="夜市打牌"
-          lead="吃完摊子，几个人围着桌子摊开一副牌。输了的人请喝奶茶。"
-          rules={[
-            ['① 出牌', '打出一张和桌面同色或同数字的牌。'],
-            ['② 摸牌', '手上没有能接的牌，就得摸一张。'],
-            ['③ 输赢', '谁先把手上的牌出完，谁就赢。'],
-            ['④ 牌库', '整副 4 种颜色 × 数字 0–9，每种 4 张，摸完为止。'],
-            ['⑤ 对手', '三个同事都是真手牌，不会放水。'],
-          ]}
-          foot="输的人请奶茶"
-          cta="开始打牌"
-        >
-          <Uno onDone={minigameDone} />
+        <MinigameGate game="uno">
+          <Uno onDone={() => minigameDone(true)} onRestart={replayGame} />
         </MinigameGate>
       )}
-      {step.minigame === 'foodrun' && <NightMarket onDone={minigameDone} />}
+
       {step.minigame === 'fishing' && (
-          <HtmlMinigame src="/minigames/fishing.html" title="暮色垂钓" hint="钓鱼 · 钓上三条就算过了，想再坐一会儿也可以" onDone={minigameDone} />
-        )}
-      {step.minigame === 'marshmallow' && <SmoresGame onDone={minigameDone} />}
+        <MinigameGate game="fishing" prewarm>
+          <FishingGame onDone={minigameDone} />
+        </MinigameGate>
+      )}
+      {step.minigame === 'marshmallow' && (
+        <MinigameGate game="marshmallow" prewarm>
+          <SmoresGame onDone={minigameDone} />
+        </MinigameGate>
+      )}
       {step.minigame === 'firefly' && (
-        <MinigameGate
-          kicker="GAME 3 · FIREFLY CATCHING"
-          title="抓萤火虫"
-          lead="树林深处浮起一点一点的光。室友B掏出玻璃罐，说抓几只，待会儿再放回去。"
-          rules={[
-            ['① 点光点', '萤火虫飞得很快，光点飞到哪就点哪。'],
-            ['② 抓够', '凑够数量就收手，把罐子打开放它们走。'],
-            ['③ 不用急', '没有倒计时。'],
-          ]}
-          foot="抓够了就放它们回去"
-          cta="开始"
-        >
-          <Firefly onDone={minigameDone} />
+        <MinigameGate game="firefly">
+          <Firefly onDone={() => minigameDone(true)} onRestart={replayGame} />
         </MinigameGate>
       )}
       {step.minigame === 'window' && (
-        <MinigameGate
-          kicker="GAME 1 · LOOK OUT THE WINDOW"
-          title="车窗外的八样东西"
-          lead="晚上八点的公交车，窗外一帧一帧地过去。这一次，他没什么事要做，只是看着。"
-          rules={[
-            ['① 找东西', '车窗定住的那一帧里藏着 8 样东西。'],
-            ['② 对照清单', '按下面的清单把它们一个个点出来。'],
-            ['③ 限时', '一共 60 秒。'],
-          ]}
-          foot="点错不扣时间，慢慢找"
-          cta="开始找"
-        >
-          <WindowFind onDone={minigameDone} onRestart={replayGame} />
+        <MinigameGate game="window">
+          <WindowFind onDone={() => minigameDone(true)} onRestart={replayGame} />
         </MinigameGate>
       )}
 
       </Fragment>
 
       {gameAwaitsClick && step.minigame && (
-        <div className="mg-hold" onClick={(e) => e.stopPropagation()}>
-          <div className="mg-hold__card">
-            <p className="mg-hold__kicker">PAUSED</p>
-            <p className="mg-hold__lead">游戏结束</p>
-            <div className="mg-hold__actions">
-              <button type="button" className="btn" onClick={replayGame}>
-                再来一次
-              </button>
-              <button type="button" className="btn btn--primary" onClick={() => minigameDone(true)}>
-                继续
-              </button>
-            </div>
-          </div>
-        </div>
+        <MiniResult game={step.minigame} stats={['本局结束']}
+          onReplay={replayGame} onContinue={() => minigameDone(true)}
+        />
       )}
 
       {skipOpen && (
@@ -935,8 +894,10 @@ export function StoryPlayer({ steps, startAt, act, onPersist, onComplete, onExit
       )}
 
       {step.chapter && (
-        <ChapterCard card={step.chapter} onDone={onComplete} />
+        <ChapterCard card={step.chapter} onDone={onComplete} slowReveal={steps[index - 1]?.fx === 'ending'} />
       )}
+      <div ref={curtain} className="minigame-transition" aria-hidden="true" onClick={(event) => event.stopPropagation()} />
     </div>
+    </MinigameTransition.Provider>
   )
 }

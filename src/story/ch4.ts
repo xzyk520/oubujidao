@@ -45,7 +45,7 @@ export const CHAPTER_4: Step[] = [
   /* ================= 4.2 ================= */
 
   // 夜市这一段只留环境音，不放 BGM
-  d('4.2-shooting.jpg', '同事B', '等一下！这里！', { sec: '4.2', amb: 'market', noBgm: true }),
+  d('4.2-shooting.jpg', '同事B', '等一下！这里！', { sec: '4.2', amb: null }),
   d('4.2-shooting.jpg', '同事A', '你又要买什么？'),
   d('4.2-shooting.jpg', '同事B', '不是买东西，是赢东西。'),
   d('4.2-shooting.jpg', '同事B', '我要那个！'),
@@ -120,7 +120,7 @@ export const CHAPTER_4: Step[] = [
 
   // 离开夜市，BGM 恢复
   // 夜市跑腿：这里不要马路车流声
-  { bg: img('4.5-street.jpg'), sec: '4.5', minigame: 'foodrun', amb: null, noBgm: false },
+  { bg: img('4.5-street.jpg'), sec: '4.5', minigame: 'foodrun', amb: null },
 
   /* ================= 4.6 ================= */
 
@@ -187,33 +187,15 @@ export const CHAPTER_4: Step[] = [
   /* ================= 4.7 ================= */
 
   // 从这句起，小岛的立绘换成喜悦形态，一直用到本章结束
-  d('4.7-crystal-room.jpg', '小岛', '看起来真快乐。', { sec: '4.7', amb: null, xiaodao: 'joy' }),
-  d('4.7-crystal-room.jpg', '小吉', '是啊。'),
-  d('4.7-crystal-room.jpg', '小岛', '那你为什么以前很少想起这些事情？'),
+  d('4.7-crystal-room.jpg', '小岛', '当时的你，看起来……', { sec: '4.7', amb: null, xiaodao: 'joy' }),
+  d('4.7-crystal-room.jpg', '小吉', '真幸福。', { tag: '玩家内心' }),
   d(
     '4.7-crystal-room.jpg',
     '小吉',
-    '不知道。可能因为这些事情都太普通了吧。工作完成了，吃了顿饭，和朋友聊了聊天……我以前总觉得，要做成什么事情，才能算过得好。要有好工作，要有自己的作品，要有一个像样的家。好像只有做到这些，才有资格觉得自己过得不错。可是那天……',
+    '我都忘了，当时的我，没做什么大事，都可以这么开心。',
+    { tag: '玩家内心' },
   ),
-
-  // 剧本：选项 · 单选下一句台词「那天什么都…」
-  {
-    bg: img('4.7-crystal-room.jpg'),
-    choice: {
-      prompt: '那天……',
-      options: [
-        {
-          label: '那天什么都没发生。但我真的很开心。',
-          lines: [
-            d('4.7-crystal-room.jpg', '小吉', '那天什么都没发生。但我真的很开心。', { mood: '喜悦' }),
-          ],
-        },
-      ],
-    },
-  },
-  d('4.7-crystal-room.jpg', '小岛', '那不就很好吗？'),
-  d('4.7-crystal-room.jpg', '小岛', '我觉得，快乐好像一直都在这些小事情里面。'),
-  d('4.7-crystal-room.jpg', '小吉', '也许吧。'),
+  d('4.7-crystal-room.jpg', '小吉', '幸好，我跟我哥最后一次对话，不是吵架。', { tag: '玩家内心' }),
 
   /* ================= 4.8 ================= */
 

@@ -22,7 +22,7 @@ const d = (
 export const CHAPTER_1B: Step[] = [
   /* ================= 1.4 宿舍：旧游戏 ================= */
 
-  n('1.4-dorm.jpg', '你一个人在这里，把小时候的游戏又玩了一遍。', {
+  n('1.4-dorm.jpg', '你一个人在大学宿舍里，把小时候的游戏又玩了一遍。', {
     narration: true,
     sec: '1.4',
     amb: null,
@@ -38,7 +38,7 @@ export const CHAPTER_1B: Step[] = [
     sec: '1.6',
     tag: '内心',
     mood: '悲伤',
-    insert: img('phone-rank.jpg'),
+    insert: img('phone-rank-ch1.jpg'),
   }),
   // 先给一句旁白，点明这是小偶的朋友圈
   {
@@ -111,7 +111,7 @@ export const CHAPTER_1B: Step[] = [
     '1.8-tvoff.jpg',
     '小吉',
     '对于他来说，好像所有事情都这么容易，什么都能得到。真不公平。',
-    { tag: '记忆', mood: '愤怒' },
+    { tag: '内心', mood: '愤怒' },
   ),
 
   d('1.8-tvoff.jpg', '小岛', '你很生气。'),
