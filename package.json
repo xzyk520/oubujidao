@@ -1,7 +1,7 @@
 {
   "name": "shimeng",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "拾梦 —— 一场为唤醒好友而进入的梦境",
   "main": "electron/main.cjs",
